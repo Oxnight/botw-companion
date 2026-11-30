@@ -21,6 +21,10 @@ Studio, and PyCharm are not required.
 2. Run the installer. Keep the desktop-shortcut option enabled if desired.
 3. Open **BOTW Companion** from the desktop or Start menu.
 
+The installer offers English, French, and Russian. On first launch the Companion
+starts in that language, or in French while the language is not yet available in
+the application. A language chosen in the application is kept and takes priority.
+
 The per-user installation requires no administrator privileges and is stored
 in:
 

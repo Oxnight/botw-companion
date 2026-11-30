@@ -97,6 +97,35 @@ begin
   end;
 end;
 
+// The application starts in the language chosen here. An existing choice made
+// in the application is never replaced, and assisted updates leave it alone.
+procedure RememberInstallerLanguage;
+var
+  DataDirectory, PresentationFile, Language: String;
+begin
+  DataDirectory := GetEnv('BOTW_COMPANION_DATA_DIR');
+  if DataDirectory = '' then
+    DataDirectory := ExpandConstant('{localappdata}\BOTW Companion');
+  PresentationFile := AddBackslash(DataDirectory) + 'presentation.json';
+  if FileExists(PresentationFile) then
+    Exit;
+  case ActiveLanguage of
+    'french': Language := 'fr';
+    'russian': Language := 'ru';
+  else
+    Language := 'en';
+  end;
+  if not ForceDirectories(DataDirectory) or
+     not SaveStringToFile(PresentationFile, '{"language": "' + Language + '"}', False) then
+    Log('The installer language could not be saved.');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and not IsAssistedUpdate then
+    RememberInstallerLanguage;
+end;
+
 // Updates started from the application keep their previous page sequence.
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin

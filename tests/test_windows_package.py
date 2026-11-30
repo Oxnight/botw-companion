@@ -23,6 +23,20 @@ class WindowsPackageTests(unittest.TestCase):
         for locale, language in [('french', 'French'), ('russian', 'Russian')]:
             self.assertIn(f'Name: "{locale}"; MessagesFile: "compiler:Languages\\{language}.isl"', installer)
 
+    def test_installer_passes_its_language_without_replacing_a_choice(self):
+        installer = (self.windows / 'BOTW Companion.iss').read_text(encoding='utf-8')
+        for line in (
+            "DataDirectory := GetEnv('BOTW_COMPANION_DATA_DIR');",
+            r"DataDirectory := ExpandConstant('{localappdata}\BOTW Companion');",
+            "PresentationFile := AddBackslash(DataDirectory) + 'presentation.json';",
+            "if FileExists(PresentationFile) then",
+            "'french': Language := 'fr';",
+            "'russian': Language := 'ru';",
+            "Language := 'en';",
+            "if (CurStep = ssPostInstall) and not IsAssistedUpdate then",
+        ):
+            self.assertIn(line, installer)
+
     def test_installer_artwork_covers_every_display_scale(self):
         installer = (self.windows / "BOTW Companion.iss").read_text(encoding="utf-8")
         for line in (
