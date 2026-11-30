@@ -80,7 +80,9 @@ function normalizeSyncPresentation(source) {
 
 for (const locale of ['fr', 'en']) for (const name of ['app', 'route_planner']) {
   test(`${locale}/${name}: all baseline logic and symbolic presentation remain equivalent`, () => {
-    let source = fs.readFileSync(path.join(__dirname, '../botw_companion/web', name + '.js'), 'utf8');
+    // Windows checkouts use CRLF; the reviewed expressions below are written with LF.
+    let source = fs.readFileSync(path.join(__dirname, '../botw_companion/web', name + '.js'), 'utf8')
+      .replaceAll('\r\n', '\n');
     if (name === 'app') {
       // Check the exact display expressions before comparing the surrounding logic with v1.
       for (const {before, after} of expected.localized_quantity_expressions) {
