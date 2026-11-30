@@ -16,4 +16,6 @@ botw_companion/web/i18n.js text eol=lf
 *.icns binary
 *.ico binary
 *.png binary
+*.tiff binary
+macos/dmg/DS_Store binary
 *.webp binary

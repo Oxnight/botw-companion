@@ -118,7 +118,7 @@ manual accessibility review is still required.
 ## Building for Windows x64
 
 Install Visual Studio 2022 Build Tools with C++ and CMake, Python 3.12 x64, and
-Inno Setup 6. Then run:
+Inno Setup 6.7 or later. Then run:
 
 ```powershell
 .\tools\build_windows_app.ps1
@@ -140,6 +140,14 @@ brew install cmake
 
 The script builds arm64 JoyConDSU and SDL3, checks Mach-O dependencies, applies
 an ad hoc signature, and writes the DMG to `dist/`.
+
+## Installer artwork
+
+The Windows wizard images and the disk image background are committed, so native
+builds only copy them. To change them, edit `tools/build_installer_art.cjs` and
+run `node tools/build_installer_art.cjs` on macOS. After changing the background
+size or the icon positions, also run `./tools/build_dmg_layout.sh` in a logged-in
+session: it scripts Finder once and records `macos/dmg/DS_Store`.
 
 ## Generated data
 

@@ -17,6 +17,43 @@ class WindowsPackageTests(unittest.TestCase):
         script = (self.root / "tools/install_inno_setup_ci.ps1").read_text(encoding="utf-8")
         self.assertIn('release verify-asset $ReleaseTag $installer --repo "jrsoftware/issrc"', script)
 
+    def test_installer_uses_the_bundled_language_files_for_three_locales(self):
+        installer = (self.windows / 'BOTW Companion.iss').read_text(encoding='utf-8')
+        self.assertIn('Name: "english"; MessagesFile: "compiler:Default.isl"', installer)
+        for locale, language in [('french', 'French'), ('russian', 'Russian')]:
+            self.assertIn(f'Name: "{locale}"; MessagesFile: "compiler:Languages\\{language}.isl"', installer)
+
+    def test_installer_artwork_covers_every_display_scale(self):
+        installer = (self.windows / "BOTW Companion.iss").read_text(encoding="utf-8")
+        for line in (
+            "#if Ver < EncodeVer(6, 7, 0)",
+            "WizardStyle=modern dark windows11 hidebevels",
+            "WizardBackColor=#0b1115",
+            r"WizardBackImageFile=installer\wizard-back-*.png",
+            r"WizardImageFile=installer\wizard-side-*.png",
+            r"WizardSmallImageFile=installer\wizard-small-*.png",
+            "DisableWelcomePage=no",
+            "Result := (PageID = wpWelcome) and IsAssistedUpdate;",
+            "Heading.StyleElements := Heading.StyleElements - [seFont];",
+            "if IsDarkInstallMode then",
+            "WelcomeFontName=Georgia",
+            r"LicenseFile=..\LICENSE",
+        ):
+            self.assertIn(line, installer)
+        expected = {
+            "back": {(596, 432), (894, 648), (1192, 864), (1490, 1080)},
+            "side": {(202, 386), (269, 515), (336, 643), (403, 772),
+                     (430, 824), (498, 953), (534, 1022)},
+            "small": {(size, size) for size in (58, 77, 97, 116, 124, 143, 159)},
+        }
+        for kind, sizes in expected.items():
+            found = set()
+            for image in (self.windows / "installer").glob(f"wizard-{kind}-*.png"):
+                header = image.read_bytes()[:24]
+                self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+                found.add(struct.unpack(">II", header[16:24]))
+            self.assertEqual(found, sizes)
+
     @classmethod
     def setUpClass(cls):
         cls.root = Path(__file__).resolve().parents[1]
