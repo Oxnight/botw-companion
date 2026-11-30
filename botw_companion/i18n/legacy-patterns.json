@@ -6756,5 +6756,15 @@
     "source": "Configuration Windows invalide : ZXQ0QXZ",
     "message": "legacy-diagnostic-123",
     "preserve_values": []
+  },
+  {
+    "source": "Point ZXQ0QXZ",
+    "message": "guide-map-point-number",
+    "preserve_values": [
+      0
+    ],
+    "numeric_values": [
+      0
+    ]
   }
 ]

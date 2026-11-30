@@ -1210,6 +1210,15 @@
     "markup": [],
     "browser": true
   },
+  "rendercompletionblockers-category": {
+    "params": [
+      "name",
+      "count"
+    ],
+    "rich": true,
+    "markup": [],
+    "browser": true
+  },
   "rendercompletionblockers-more": {
     "params": [
       "value0"
@@ -17182,6 +17191,775 @@
   "guide-explore-sector": {
     "params": [
       "value0"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-hazard-charge": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-hazard-spin": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-hazard-laser": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-hazard-projectiles": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-rune-cryonis": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-optional-expansions": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-ancient-horse-gear": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-korok": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-bonus-shirt": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-bonus-ruby": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-aliza": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-damia": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-gruve": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-hoz": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-impa": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-magda": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-pirou": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-riju": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-shamae": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-sidon": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-trott": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-giver-zelda": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "guide-map-point-number": {
+    "params": [
+      "value0",
+      "number0"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "required": [
+      "value0"
+    ]
+  },
+  "tutorial-save-slot-detail": {
+    "params": [
+      "emulator",
+      "platform",
+      "slot"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "item-master-mode-label": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "manual-review-note": {
+    "params": [
+      "note"
+    ],
+    "rich": true,
+    "markup": [],
+    "browser": true
+  },
+  "map-pointer-position": {
+    "params": [
+      "x",
+      "z",
+      "scale"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "update-size-bytes": {
+    "params": [
+      "amount"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "update-size-kibibytes": {
+    "params": [
+      "amount"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "update-size-mebibytes": {
+    "params": [
+      "amount"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "update-size-per-second": {
+    "params": [
+      "amount"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "dsu-rate-hertz": {
+    "params": [
+      "value"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "dsu-time-milliseconds": {
+    "params": [
+      "value"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "cli-description": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-analyse": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-reste": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-surveille": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-interface": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-save-folder": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-json": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-map-mode": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-profile": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-category": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-interval": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-port": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-help-no-browser": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-item": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-armor-not-owned": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-armor-upgrade": {
+    "params": [
+      "level",
+      "materials"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "level"
+    ]
+  },
+  "cli-role-start": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-role-objective": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-role-memory": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-nearby": {
+    "params": [
+      "name"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-additional-locations": {
+    "params": [
+      "count"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "count"
+    ]
+  },
+  "cli-coordinates": {
+    "params": [
+      "x",
+      "z"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "x",
+      "z"
+    ]
+  },
+  "cli-latest-save": {
+    "params": [
+      "slot",
+      "date"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-platform": {
+    "params": [
+      "platform"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-save-path": {
+    "params": [
+      "path"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-remaining": {
+    "params": [
+      "count"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "count"
+    ]
+  },
+  "cli-map-visible": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-map-estimate": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-map-progress": {
+    "params": [
+      "done",
+      "total",
+      "percent",
+      "visibility"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "done",
+      "total",
+      "percent"
+    ]
+  },
+  "cli-map-dlc": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-map-base": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-map-automatic": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-map-forced": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-map-formula": {
+    "params": [
+      "formula",
+      "selection"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-profile-unavailable": {
+    "params": [
+      "label",
+      "reason"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-profile-progress": {
+    "params": [
+      "label",
+      "done",
+      "total",
+      "percent"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "done",
+      "total",
+      "percent"
+    ]
+  },
+  "cli-profile-mixed": {
+    "params": [
+      "label",
+      "done",
+      "automatic",
+      "manual",
+      "total"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "done",
+      "automatic",
+      "manual",
+      "total"
+    ]
+  },
+  "cli-reference-summary": {
+    "params": [
+      "categories",
+      "groups",
+      "incomplete"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "categories",
+      "groups",
+      "incomplete"
+    ]
+  },
+  "cli-watching": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-new-save": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-unknown-category": {
+    "params": [
+      "choices"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-remaining-in-category": {
+    "params": [
+      "label",
+      "count"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false,
+    "number_params": [
+      "count"
+    ]
+  },
+  "cli-error": {
+    "params": [
+      "detail"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "dsu-status-ready": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "dsu-status-waiting-controller": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "dsu-signal-excellent": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "dsu-signal-adequate": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "dsu-controller-name-unavailable": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "page-route-automatic-start": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "cli-arg-usage": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-commands": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-positionals": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-options": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-save-folder": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-category": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-seconds": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-port": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-error": {
+    "params": [
+      "program",
+      "detail"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-labeled-error": {
+    "params": [
+      "argument",
+      "detail"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-unrecognized": {
+    "params": [
+      "arguments"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-required": {
+    "params": [
+      "arguments"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-command-required": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-unknown-command": {
+    "params": [
+      "value",
+      "choices"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-missing-value": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-invalid-choice": {
+    "params": [
+      "value",
+      "choices"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-invalid-type": {
+    "params": [
+      "type",
+      "value"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-invalid-int": {
+    "params": [
+      "value"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-invalid-float": {
+    "params": [
+      "value"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-ambiguous": {
+    "params": [
+      "option",
+      "matches"
+    ],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "cli-arg-unexpected-value": {
+    "params": [
+      "value"
     ],
     "rich": false,
     "markup": [],

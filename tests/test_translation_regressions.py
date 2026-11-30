@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from botw_companion.analyzer import analyze
+from botw_companion.blood_moon import blood_moon_status
 from botw_companion.dsu.manager import DsuManager
 from botw_companion.english import english_presentation, translate_text, TECHNICAL_FIELDS
 from botw_companion.platforms import platform_metadata
@@ -41,6 +42,174 @@ def prose_failures(value, field='', path=''):
 
 
 class TranslationRegressionTests(unittest.TestCase):
+    def test_compendium_variants_retain_actor_numbers_and_localized_names(self):
+        raw = json.loads((ROOT / 'botw_companion/data/catalog.json').read_text(encoding='utf-8'))
+        reference = json.loads((ROOT / 'tests/fixtures/official_english_names.json').read_text(encoding='utf-8'))
+        by_name = {row['name']: row for row in raw['canonical']['compendium']}
+        by_actor = {row['id']: row for row in raw['compendium']}
+        for row in reference['names']:
+            if row['group'] == 'compendium':
+                expected = by_name[row['expected'].replace('’', "'")]
+                actual = by_actor[row['id']]
+                with self.subTest(actor=row['id']):
+                    for field in ('name', 'section', 'number', 'dlc_number', 'master_number', 'dlc_master_number'):
+                        self.assertEqual(actual[field], expected[field])
+        localized = {item['id']: item for item in load_catalog()['compendium']}
+        for family, noun in [('Sword', 'Glaive'), ('Lsword', 'Hache'), ('Spear', 'Lance'), ('Shield', 'Bouclier')]:
+            for level in (1, 2, 3):
+                actor = f'Weapon_{family}_{12 + level:03d}'
+                with self.subTest(actor=actor):
+                    self.assertEqual(localized[actor]['name'], f'{noun} de Gardien {level}.0')
+                    self.assertEqual(localized[actor]['number'], by_actor[actor]['number'])
+
+    def test_english_compendium_instructions_and_upgrade_diagnostics(self):
+        item = next(row for row in self.english['categories']['compendium']['elements'] if row['name'] == 'Donkey')
+        self.assertEqual(item['guide']['title'], 'Supporting guide - Donkey')
+        for entry in self.english['categories']['compendium']['elements']:
+            with self.subTest(actor=entry['id']):
+                self.assertEqual(entry['guide']['current_action'],
+                                 f"Find the subject - Look for {entry['name']} in the {entry['section']} section.")
+        self.assertEqual(translate_text(' → niveau 3 (10/15)'), ' → level 3 (10/15)')
+        self.assertEqual(translate_text('Le relais macOS n’a pas pu démarrer.'), 'The macOS update helper could not start.')
+
+    def test_english_lab_detail_distinguishes_map_coordinates_and_placement(self):
+        lab = next(item for item in self.english['map_layers'] if item['name'] == 'Akkala Ancient Tech Lab')
+        self.assertEqual(lab['placement_label'], 'Confirmed fixed placement')
+        self.assertEqual(lab['coverage_label'], 'Fixed placements confirmed in game data')
+        self.assertEqual(lab['location_status_label'], 'Confirmed coordinates')
+
+    def test_english_quest_start_and_locked_chest_instructions(self):
+        items = {item['tracking_id']: item for item in self.english['elements']}
+        quest = items['quetes_sanctuaires:theskullseye']['guide']
+        self.assertIn('near Akkala Ancient Tech Lab and then speak', quest['steps'][0]['instruction'])
+        self.assertIn('near Akkala Ancient Tech Lab and then speak', quest['current_action'])
+        chest = items['coffres_monde:MainField-562065515']['guide']
+        self.assertIn('Listen for the cue and watch for the locked chest to change color.',
+                      chest['detailed_steps'])
+        self.assertIn('Open the unlocked chest and save.', chest['detailed_steps'])
+        self.assertEqual(translate_text('Position intérieure X -0.0, Y 102.8, Z 123.5'),
+                         'Interior position X -0.0, Y 102.8, Z 123.5')
+        self.assertEqual(translate_text('Rejoins Position intérieure X -1.0, Y 2.0, Z 3.0.'),
+                         'Go to interior position X -1.0, Y 2.0, Z 3.0.')
+
+    def test_french_forest_labels_form_a_single_region_filter(self):
+        forest = "Grande forêt d'Hyrule"
+        rows = self.french['elements'] + self.french['map_layers']
+        regions = {item['region'] for item in rows if (item.get('region') or '').casefold() == forest.casefold()}
+        self.assertEqual(regions, {forest})
+        noia = next(item for item in rows if item['tracking_id'] == 'recompenses_uniques:cadeau-noia')
+        self.assertEqual(noia['region'], forest)
+        french_items = {item['tracking_id']: item for item in self.french['elements']}
+        english_items = {item['tracking_id']: item for item in self.english['elements']}
+        for name, giver, english_giver in (
+            ('afreezingrod', 'Almus', 'Kula'),
+            ('thekoroktrials', 'Papistus', 'Chio'),
+            ('legendaryrabbittrial', 'Pecanis', 'Peeks'),
+            ('riddlesofhyrule', 'Cernus', 'Walton'),
+        ):
+            with self.subTest(quest=name):
+                key = 'quetes_secondaires:' + name
+                french = french_items[key]
+                english = english_items[key]
+                self.assertEqual(french['quest_facts']['location'], forest)
+                self.assertIn(f'Donneur : {giver} - {forest}', french['guide']['preparation'])
+                self.assertIn(f'Quest giver: {english_giver} - Great Hyrule Forest',
+                              english['guide']['preparation'])
+
+    def test_blood_moon_before_leaving_the_great_plateau(self):
+        status = english_presentation(blood_moon_status({}))
+        self.assertEqual(status['status'], 'not_started')
+        self.assertEqual(status['status_label'], 'Available after leaving the Great Plateau')
+
+    def test_classified_envelope_name_and_guide_match_the_game(self):
+        catalog_key = 'unique_rewards:enveloppe-confidentielle'
+        tracking_key = 'recompenses_uniques:enveloppe-confidentielle'
+        french_names = json.loads((ROOT / 'botw_companion/locales/fr/game.json').read_text())['names_by_id']
+        self.assertEqual(french_names[catalog_key], 'Enveloppe secrète')
+        expected = (
+            (self.french, 'Enveloppe secrète', 'Accompagnement - Enveloppe secrète',
+             'Obtiens l’enveloppe secrète, puis effectue une sauvegarde.'),
+            (self.english, 'Classified Envelope', 'Supporting guide - Classified Envelope',
+             'Obtain the Classified Envelope, then save the game.'),
+        )
+        for report, name, title, instruction in expected:
+            with self.subTest(name=name):
+                item = next(item for item in report['elements'] if item['tracking_id'] == tracking_key)
+                self.assertEqual(item['name'], name)
+                self.assertEqual(item['flag'], 'HatenoMini_CameraBoy_GetReward')
+                self.assertEqual(item['guide']['title'], title)
+                self.assertIn(instruction, [step['instruction'] for step in item['guide']['steps']])
+        self.assertEqual(translate_text('Enveloppe confidentielle'), 'Classified Envelope')
+
+    def test_french_hylian_shield_name_by_actor(self):
+        item = next(item for item in self.french['elements']
+                    if item['tracking_id'] == 'compendium:Weapon_Shield_030')
+        self.assertEqual(item['name'], "Bouclier d'Hylia")
+        self.assertEqual(item['guide']['title'], "Accompagnement - Bouclier d'Hylia")
+
+    def test_final_trial_display_name_uses_the_champions_ballad(self):
+        data = ROOT / 'botw_companion/data'
+        raw = json.loads((data / 'catalog.json').read_text(encoding='utf-8'))
+        maps = json.loads((data / 'cartography_reference.json').read_text(encoding='utf-8'))
+        chests = [item for item in raw['dungeon_chests'] if item['secteur'] == 'FinalTrial']
+        self.assertEqual(len(chests), 7)
+        for report, label in (
+            (self.french, "Épreuve finale de l'Ode aux Prodiges"),
+            (self.english, "Final Trial (The Champions' Ballad)"),
+        ):
+            rows = {row['id']: row for row in report['categories']['coffres_donjons']['elements']}
+            for chest in chests:
+                with self.subTest(chest=chest['id'], label=label):
+                    item = rows[chest['id']]
+                    self.assertEqual(item['interior_map_label'], label)
+                    self.assertEqual(item['secteur'], label)
+                    self.assertEqual(item['tracking_id'], 'coffres_donjons:' + chest['id'])
+                    self.assertEqual(item['flag'], chest['flag'])
+                    self.assertEqual(item['content_origin'], 'champions_ballad')
+                    self.assertTrue(item['dlc'])
+                    source = maps['dungeon_chests'][str(chest['hash'])]
+                    self.assertEqual(source['interior_map'], 'FinalTrial')
+                    self.assertEqual(tuple(item['interior_position'][key] for key in 'xyz'),
+                                     tuple(source['interior_position'][key] for key in 'xyz'))
+
+    def test_chest_sector_wording_preserves_existing_english_summaries(self):
+        french = {item['tracking_id']: item for item in self.french['elements']}
+        english = {item['tracking_id']: item for item in self.english['elements']}
+        cases = {
+            'coffres_donjons:MainFieldDungeon-1443111722': ("dans le secteur ", "Épreuve finale de l'Ode aux Prodiges"),
+            'coffres_monde:MainField-1007253771': ("dans le secteur ", "E-4 près de l'embarcadère"),
+            'coffres_donjons:MainFieldDungeon-456917981': ("de ", "Vah'Ruta"),
+        }
+        for key, (prefix, sector) in cases.items():
+            with self.subTest(key=key):
+                summary = french[key]['guide']['summary']
+                self.assertTrue(summary.startswith('Coffre persistant ' + prefix + sector))
+                # The wording that earlier reports stored must keep its translation.
+                legacy = summary.replace('Coffre persistant dans le secteur ', 'Coffre persistant de ', 1)
+                previous = summary.replace("près de l'embarcadère", 'près des quais')
+                legacy = legacy.replace("près de l'embarcadère", 'près de Quais')
+                if previous != summary:
+                    self.assertEqual(english[key]['guide']['summary'], translate_text(previous))
+                self.assertEqual(english[key]['guide']['summary'], translate_text(legacy))
+
+    def test_tingle_tights_use_the_breath_of_the_wild_name(self):
+        tights_id = 'Armor_174_Lower'
+        chest_id = 'MainField-2377598779'
+        french = {item['id']: item['name'] for item in self.french['elements']
+                  if item.get('id') in (tights_id, chest_id)}
+        english = {item['id']: item['name'] for item in self.english['elements']
+                   if item.get('id') in (tights_id, chest_id)}
+        self.assertEqual(french[tights_id], 'Chausses de Tingle')
+        self.assertEqual(french[chest_id], 'Coffre - Chausses de Tingle')
+        chest = next(item for item in self.french['elements'] if item.get('id') == chest_id)
+        self.assertEqual(chest['filter_type'], 'coffre_vetement')
+        self.assertEqual(english[tights_id], "Tingle's Tights")
+        self.assertEqual(english[chest_id], "Treasure Chest - Tingle's Tights")
+        guide = next(item['guide'] for item in self.english['elements'] if item.get('id') == chest_id)
+        self.assertEqual(guide['title'], "Supporting guide - Treasure Chest - Tingle's Tights")
+        self.assertEqual(translate_text('Cagoule de Tingle ; Combinaison de Tingle ; Chausses de Tingle'),
+                         "Tingle's Hood ; Tingle's Shirt ; Tingle's Tights")
+
     def test_nintendo_expansion_terms_accept_both_apostrophe_forms(self):
         # Publisher references, independently of the application dictionary:
         # https://www.nintendo.com/fr-fr/Jeux/Jeux-Nintendo-Switch/The-Legend-of-Zelda-Breath-of-the-Wild-1173609.html

@@ -2916,5 +2916,869 @@
       "name": "ExpressionStatement",
       "sha256": "510df6b9fd931d00a4119601b9db35f271a7d05f1f4388966d1c44a9c31c0fcf"
     }
+  ],
+  "reviewed_text": {
+    "en": {
+      "renderdetails-physical-chest-recorded-in-the-game-data": {
+        "before": "PLACEHOLDER16ENDPLACEHOLDER15ENDPLACEHOLDER0ENDPLACEHOLDER14ENDPLACEHOLDER13ENDPLACEHOLDER1END physical chestPLACEHOLDER2END recorded in the game data.PLACEHOLDER12ENDPLACEHOLDER11ENDPLACEHOLDER5ENDPLACEHOLDER10ENDPLACEHOLDER9ENDThese coordinates belong to PLACEHOLDER6END: they are intentionally kept separate from the Hyrule map.PLACEHOLDER8ENDPLACEHOLDER7END",
+        "after": "PLACEHOLDER16ENDPLACEHOLDER15ENDPLACEHOLDER0ENDPLACEHOLDER14ENDPLACEHOLDER13ENDPLACEHOLDER1END physical chestPLACEHOLDER2END recorded in the game data.PLACEHOLDER12ENDPLACEHOLDER11ENDPLACEHOLDER5ENDPLACEHOLDER10ENDPLACEHOLDER9ENDThese coordinates refer to “PLACEHOLDER6END” and aren’t shown on the map of Hyrule.PLACEHOLDER8ENDPLACEHOLDER7END"
+      },
+      "app-contact-information": {
+        "before": "Contact information",
+        "after": "Custom coordinates"
+      },
+      "updatesync-candidate": {
+        "before": " • candidate PLACEHOLDER0END",
+        "after": " • candidate slot PLACEHOLDER0END"
+      },
+      "checksync-re-read-save-unchanged-content": {
+        "before": "Re-read save - unchanged content",
+        "after": "Save checked again. No changes found."
+      },
+      "renderbloodmoon-the-trigger-is-currently-subject-to-postponement": {
+        "before": " The trigger is currently subject to postponement.",
+        "after": " The Blood Moon may be delayed."
+      },
+      "renderbloodmoon-estimated-time-remaining-since-the-last-save": {
+        "before": "Estimated time remaining since the last save before the actual trigger.",
+        "after": "Estimated time until the Blood Moon, based on the latest save."
+      },
+      "renderbloodmoon-estimation-unavailable": {
+        "before": "Estimation unavailable",
+        "after": "Estimate unavailable"
+      },
+      "renderbloodmoon-no-value-exploitable-in-the-last-save": {
+        "before": "No value exploitable in the last save.",
+        "after": "The last save contains no usable timer data."
+      },
+      "renderbloodmoon-validated-cycle-programmed": {
+        "before": "Validated cycle  =  programmed",
+        "after": "Current cycle • scheduled"
+      },
+      "renderbloodmoon-the-blood-moon-is-validated-it-will": {
+        "before": "The blood moon is validated: it will be triggered at the next authorized midnight.",
+        "after": "The Blood Moon is scheduled for the next eligible midnight."
+      },
+      "renderbloodmoon-validated": {
+        "before": "Validated",
+        "after": "Scheduled"
+      },
+      "app-the-golden-ring-reproduces-the-official-botw": {
+        "before": "The golden ring reproduces the official BOTW map; the green ring measures the automatically verifiable objectives of the chosen profile.",
+        "after": "The gold ring shows the official BOTW map completion percentage. The green ring shows the share of completed objectives among those the Companion can check automatically in the selected profile."
+      },
+      "app-internal-or-untrusted-targets-remain-in-the": {
+        "before": "Internal or untrusted targets remain in the list rather than being arbitrarily placed on Hyrule.",
+        "after": "Indoor objectives and objectives without reliable coordinates stay in the list instead of being placed at arbitrary points on the map of Hyrule."
+      },
+      "app-keep-your-personal-validations": {
+        "before": "Keep your personal validations",
+        "after": "Keep your personal records"
+      },
+      "app-manual-tracking-notes-and-exports-complete-the": {
+        "before": "Manual tracking, notes and exports complete the automatic analysis without changing the official counter.",
+        "after": "Manual tracking, notes and exports supplement the automatic analysis without changing the official percentage."
+      },
+      "app-the-planner-located-below-then-allows-to": {
+        "before": "The planner located below then allows to group these objectives into sessions and optimize the indicative order.",
+        "after": "Use the route planner below to group these objectives into sessions and find an approximate order."
+      },
+      "renderbloodmoon-the-counter-decreases-only-during-active-play": {
+        "before": "The counter decreases only during active play and is updated with each save.PLACEHOLDER0END",
+        "after": "The estimated time remaining decreases during active play and is recalculated from each save.PLACEHOLDER0END"
+      },
+      "rendersavepreview-preview-of-slot-mode-saved-on": {
+        "before": "Preview of slot PLACEHOLDER0END, PLACEHOLDER1END mode, saved on PLACEHOLDER2END",
+        "after": "Preview of slot PLACEHOLDER0END, PLACEHOLDER1END, saved on PLACEHOLDER2END"
+      },
+      "renderroute-premier-objective": {
+        "before": "premier objective",
+        "after": "first objective"
+      },
+      "downloadroute-premier-objective": {
+        "before": "premier objective",
+        "after": "first objective"
+      },
+      "renderroute-departure": {
+        "before": "Departure: PLACEHOLDER0END",
+        "after": "Start: PLACEHOLDER0END"
+      },
+      "downloadroute-departure": {
+        "before": "Departure: PLACEHOLDER0END",
+        "after": "Start: PLACEHOLDER0END"
+      },
+      "renderroute-add-goals-from-results-or-a-record": {
+        "before": "PLACEHOLDER1ENDAdd goals from results or a record.PLACEHOLDER0END",
+        "after": "PLACEHOLDER1ENDAdd objectives from the search results or an objective’s details.PLACEHOLDER0END"
+      },
+      "renderitems-result": {
+        "before": "PLACEHOLDER0END resultPLACEHOLDER1END",
+        "after": "PLACEHOLDER0END results"
+      },
+      "renderupdatedownload-of": {
+        "before": "PLACEHOLDER0END of PLACEHOLDER1END (PLACEHOLDER2END%)",
+        "after": "PLACEHOLDER0END of PLACEHOLDER1END (PLACEHOLDER2END)"
+      },
+      "installverifiedupdate-a-separate-macos-stable-will-check-the": {
+        "before": "A separate macOS stable will check the DMG Apple Silicon, replace the app, ",
+        "after": "A separate update helper will verify the Apple Silicon disk image, replace the app, "
+      },
+      "installverifiedupdate-then-restart-it-macos-can-ask-for": {
+        "before": "Then restart it. macOS can ask for your permission.",
+        "after": "and restart it. macOS may ask for your permission."
+      },
+      "app-save-and-slot-analyzed": {
+        "before": "save and Slot Analyzed",
+        "after": "Active save and slot"
+      },
+      "app-understand-the-detection-of-ryujinx-or-cemu": {
+        "before": "Understand the detection of Ryujinx or Cemu and the choice of the slot.",
+        "after": "How the Companion detects Ryujinx or Cemu and selects a save slot."
+      },
+      "app-if-the-wrong-part-appears-check-the": {
+        "before": "If the wrong part appears, check the emulator's save path and then use \"Read now\".",
+        "after": "If the wrong save appears, check the emulator’s save path and select “Read now”."
+      },
+      "app-synchronization-of-the-save": {
+        "before": "Synchronization of the save",
+        "after": "Save synchronization"
+      },
+      "checksync-new-save-analyzed-and-updated-catalog": {
+        "before": "New save analyzed and updated catalog",
+        "after": "New save analyzed and catalog updated"
+      },
+      "app-interval-pause-immediate-and-historical-reading": {
+        "before": "Interval, pause, immediate and historical reading.",
+        "after": "Check interval, pause, manual checks and history."
+      },
+      "app-the-counters-on-the-right-indicate-the": {
+        "before": "The counters on the right indicate the progress detected in each category. The caption at the bottom recalls the difference between doing, going, finished and informative.",
+        "after": "The counters on the right show progress in each category. The legend explains which objectives are still to do, in progress, completed or informational."
+      },
+      "app-after-choosing-the-categories-in-the-left": {
+        "before": "After choosing the categories in the left column, the search accepts a name, a region or a term present in a file.",
+        "after": "Select categories on the left, then search by name, region or a term in the objective details."
+      },
+      "app-a-lens-can-be-automatic-manual-mixed": {
+        "before": "A lens can be automatic, manual, mixed or informative. The scope banner indicates the limits of the active filter in order to avoid incorrect interpretation.",
+        "after": "An objective can be automatic, manual, mixed or informational. The scope banner explains what the active filter includes."
+      },
+      "app-blood-looney": {
+        "before": "Blood Looney",
+        "after": "Blood Moon"
+      },
+      "app-a-moon-can-be-programmed-and-then": {
+        "before": "A moon can be programmed and then postponed if the conditions of the game do not allow the kinematics at midnight.",
+        "after": "A Blood Moon can be scheduled for midnight and then postponed if the game cannot play the cutscene."
+      },
+      "app-updates-consults-the-latest-release-compatible-with": {
+        "before": "\"Updates\" consults the latest release compatible with a short time. The download starts only after confirmation, can resume after a cut and must be checked before any installation.",
+        "after": "“Updates” checks for the latest compatible release. The download starts only after you confirm and can resume if interrupted. The app verifies the download before installation."
+      },
+      "app-check-the-save-retained": {
+        "before": "Check the save retained",
+        "after": "Check the selected save"
+      },
+      "app-their-totals-are-different-expands-the-blocking": {
+        "before": "Their totals are different. Expands the blocking elements to understand precisely what is missing from the completion profile.",
+        "after": "The totals differ. Expand the remaining objectives to see what your completion profile still needs."
+      },
+      "app-the-automatic-manual-mixed-and-informative-states": {
+        "before": "The automatic, manual, mixed and informative states remain distinct so as never to confuse a save proof with a personal box.",
+        "after": "The status distinguishes automatic, manual, mixed and informational objectives, so you can tell what the save confirms and what you checked yourself."
+      },
+      "app-move-and-zooms-the-map-then-selects": {
+        "before": "Move and zooms the map, then selects a marker or result to open its detailed sheet.",
+        "after": "Pan and zoom the map, then select a marker or a search result to see its details."
+      },
+      "rendermanualreview-no-lens-manually-checked": {
+        "before": "No lens manually checked.",
+        "after": "No objectives have been checked manually."
+      },
+      "rendercompletionblockers-items-prevent-100-completion": {
+        "before": "PLACEHOLDER0END items prevent 100% completion",
+        "after": "PLACEHOLDER0END left to reach 100% completion"
+      },
+      "rendermap-step": {
+        "before": "Step PLACEHOLDER0END : PLACEHOLDER1END",
+        "after": "Step PLACEHOLDER0END: PLACEHOLDER1END"
+      },
+      "item-master-mode-label": {
+        "before": "mode expert",
+        "after": "Master Mode"
+      },
+      "manual-review-note": {
+        "before": "Note : PLACEHOLDER0END",
+        "after": "Note: PLACEHOLDER0END"
+      },
+      "renderbloodmoon-current-cycle-unscheduled": {
+        "before": "Current cycle  =  unscheduled",
+        "after": "Current cycle • not scheduled"
+      },
+      "armorline-materials-ready": {
+        "before": "  =  materials ready",
+        "after": " • materials ready"
+      },
+      "armorline-not-possessed": {
+        "before": "  =  not possessed",
+        "after": " • not owned"
+      },
+      "app-a-connection-is-used-only-when-you": {
+        "before": "A connection is used only when you request an update check or open an external source. A network failure does not block the Companion.",
+        "after": "The Companion can check for updates at startup. You can also check manually, request a download or open an external source. Offline features remain available if the connection fails."
+      },
+      "app-expand-items-preventing-100-to-see-exactly": {
+        "before": "Expand “items preventing 100%” to see exactly what is missing from the selected profile.",
+        "after": "Expand the list of remaining objectives to see what is left to complete in the selected profile."
+      },
+      "app-start-with-a-category-then-refine-with": {
+        "before": "Start with a category, then refine with the search: the map and the list use exactly the same perimeter.",
+        "after": "Start with a category, then narrow the results with search. The list and map use the same filters. Only objectives with a known position appear on the map."
+      },
+      "app-select-a-compatible-controller-then-activate-the": {
+        "before": "Select a compatible controller, then activate the engine only when your emulator needs to receive its movements.",
+        "after": "Select a compatible controller, then start the DSU server when your emulator needs motion data from the controller."
+      },
+      "app-the-emulator-must-be-configured-for-the": {
+        "before": "The emulator must be configured for the local DSU server 127.0.0.1:26760. The engine remains disabled by default and stops cleanly with the Companion.",
+        "after": "Configure the emulator to use the local DSU server at 127.0.0.1:26760. The DSU server is off by default and stops when the Companion closes."
+      },
+      "app-your-save-is-not-sent-only-updates": {
+        "before": "Your save is not sent. Only updates and external sources use the Internet, when you request them.",
+        "after": "Your game save is never uploaded. The Companion can check for updates at startup. You choose whether to download an update or open an external source."
+      },
+      "app-markers-return-the-status-of-filtered-objectives": {
+        "before": "Markers return the status of filtered objectives. Selecting a marker opens the same record as its entry in the list.",
+        "after": "Markers show the status of filtered objectives. Selecting a marker opens the same details as selecting the objective in the list."
+      },
+      "app-some-objectives-take-place-in-an-interior": {
+        "before": "Some objectives take place in an interior or do not have reliable coordinates: they remain accessible in the list without false location on Hyrule.",
+        "after": "Indoor objectives and objectives without reliable coordinates remain accessible in the list. The map does not assign them arbitrary locations."
+      },
+      "app-automatic-proof-comes-from-the-save-it": {
+        "before": "Automatic proof comes from the save; it never asserts an action that the game data does not allow to distinguish.",
+        "after": "The Companion uses the save to confirm only what the game data supports."
+      },
+      "app-limit-or-manual-validation-statements-are-voluntary": {
+        "before": "Limit or manual validation statements are voluntary: they avoid turning a lack of evidence into a false result.",
+        "after": "Notes about limitations and manual tracking explain what the save cannot confirm on its own."
+      },
+      "app-regularly-save-all-data-if-you-plan": {
+        "before": "Regularly “Save all data” if you plan to change computers.",
+        "after": "Use “Back up all data” regularly, especially before switching computers."
+      },
+      "app-lock-mandatory-steps-before-optimizing-to-keep": {
+        "before": "Lock mandatory steps before optimizing to keep the order of important appointments.",
+        "after": "Lock steps before optimizing when they need to stay in a specific order."
+      },
+      "app-frequent-checking-does-not-speed-up-the": {
+        "before": "Frequent checking does not speed up the emulator writing; 30 seconds is suitable in most cases.",
+        "after": "Checking more often does not make the emulator save sooner. A 30-second interval works for most players."
+      },
+      "app-the-companions-local-services-only-listen-to": {
+        "before": "The Companion’s local services only listen to 127.0.0.1, i.e. your own computer.",
+        "after": "The Companion’s services listen on 127.0.0.1, so they are accessible only from your computer."
+      },
+      "app-quickly-choose-the-families-of-objectives-displayed": {
+        "before": "Quickly choose the families of objectives displayed.",
+        "after": "Choose which categories of objectives to display."
+      },
+      "app-the-column-to-the-left-of-the": {
+        "before": "The column to the left of the screen includes the big families: travel and places, quests and memories, treasures and other objectives.",
+        "after": "The sidebar groups objectives into categories such as travel and locations, quests and memories, and treasures."
+      },
+      "app-filters-separate-states-additional-content-game-modes": {
+        "before": "Filters separate states, additional content, game modes, locations, variants, and regions.",
+        "after": "Filter by progress, DLC, game mode, location, variant, or region."
+      },
+      "app-drag-and-drop-the-map-use-the": {
+        "before": "Drag and drop the map, use the wheel or buttons to zoom, and the home button to return to the overview.",
+        "after": "Drag the map to pan. Use the scroll wheel or the zoom buttons to zoom. Select “See the full map” to return to the overview."
+      },
+      "app-the-guides-may-include-external-sources-their": {
+        "before": "The guides may include external sources. Their consultation requires the Internet, but the essential content of the sheet is already embedded.",
+        "after": "Each guide contains the essential information and is available offline. Opening an external source requires an internet connection."
+      },
+      "app-you-can-review-validations-add-notes-and": {
+        "before": "You can review validations, add notes, and remove a checkbox from the control panel.",
+        "after": "Review completed objectives, add notes, or clear a check mark in the manual tracking panel."
+      },
+      "app-exports-allow-you-to-transfer-or-save": {
+        "before": "Exports allow you to transfer or save your validations and Companion data. An import checks the format before replacing the local data.",
+        "after": "Export your manual tracking records or Companion data to back them up or move them to another device. The Companion checks the file format before importing."
+      },
+      "app-create-order-and-maintain-gaming-sessions": {
+        "before": "Create, order and maintain gaming sessions.",
+        "after": "Create route sessions and organize their stops."
+      },
+      "app-the-calculation-is-indicative-it-does-not": {
+        "before": "The calculation is indicative: it does not simulate terrain, weather, climbing, enemies or resources consumed. Sessions can be duplicated, imported or exported.",
+        "after": "The suggested route is an estimate. It does not account for terrain, weather, climbing, enemies, or resources used along the way. You can duplicate, import, or export sessions."
+      },
+      "app-the-diagnosis-measures-frequency-delay-jitter-loss": {
+        "before": "The diagnosis measures frequency, delay, jitter, loss and recalibration. Insufficient quality can come from Bluetooth, standby or another application using the controller.",
+        "after": "Diagnostics track frequency, latency, jitter, losses, and recalibration. Bluetooth, sleep mode, or another app using the controller can affect signal quality."
+      },
+      "app-set-the-controller-to-stand-still-during": {
+        "before": "Set the controller to stand still during calibration and avoid running multiple DSU servers on the same port.",
+        "after": "Keep the controller still during calibration. Avoid running more than one DSU server on the same port."
+      },
+      "app-in-the-process-of-detection": {
+        "before": "in the process of detection",
+        "after": "Detecting…"
+      },
+      "app-the-estimate-follows-the-known-active-play": {
+        "before": "The estimate follows the known active play time. A cinematic can be postponed if conditions are not met at midnight.",
+        "after": "The estimate is based on active play time recorded in the save. The cutscene can be postponed if the conditions are not met at midnight."
+      },
+      "renderhelpoverview-good-start": {
+        "before": "PLACEHOLDER1ENDGOOD STARTPLACEHOLDER0END",
+        "after": "PLACEHOLDER1ENDGETTING STARTEDPLACEHOLDER0END"
+      },
+      "rendercompletionblockers-there-is-nothing-to-prevent-the-100": {
+        "before": "There is nothing to prevent the 100%",
+        "after": "No objectives left to reach 100%"
+      },
+      "renderfilterscopenotice-all-modes-are-displayed-placement-exclusive-to": {
+        "before": "All modes are displayed: PLACEHOLDER0END placementPLACEHOLDER1END exclusive to Master Mode included.",
+        "after": "Showing all modes. Master Mode-only placements: PLACEHOLDER0END."
+      },
+      "renderhelpchapter-to-remember": {
+        "before": "PLACEHOLDER4ENDPLACEHOLDER3ENDTo rememberPLACEHOLDER2ENDPLACEHOLDER0ENDPLACEHOLDER1END",
+        "after": "PLACEHOLDER4ENDPLACEHOLDER3ENDTipPLACEHOLDER2ENDPLACEHOLDER0ENDPLACEHOLDER1END"
+      },
+      "app-pause-suspends-automatic-readings-without-stopping-the": {
+        "before": "“Pause” suspends automatic readings without stopping the application. “Read now” triggers an immediate check.",
+        "after": "“Pause” suspends automatic checks without stopping the application. “Read now” triggers an immediate check."
+      },
+      "app-controller-calibration-diagnosis-and-emulator": {
+        "before": "Controller, calibration, diagnosis and emulator.",
+        "after": "Controller, calibration, diagnostics and emulator."
+      },
+      "renderfilterscopenotice-common-placements-and-placements-exclusive-to-master": {
+        "before": "Common placements and placements exclusive to Master Mode are displayed.",
+        "after": "Common placements and Master Mode exclusive placements can be displayed."
+      },
+      "select-this-sheet-belongs-to-another-revision-of": {
+        "before": "This sheet belongs to another revision of the save",
+        "after": "This detail panel belongs to another revision of the save"
+      },
+      "helpfor-reach-the-top-and-examine-the-sheikah": {
+        "before": "PLACEHOLDER0END Reach the top and examine the Sheikah terminal. The next save will automatically validate the tower.",
+        "after": "PLACEHOLDER0END Reach the top, then examine the Sheikah terminal. The next save will validate the tower automatically."
+      },
+      "helpfor-reach-the-marker-and-then-trigger-the": {
+        "before": "PLACEHOLDER0END Reach the marker and then trigger the scene. A simple visit to the place is not enough: the cinematic must have been recorded.",
+        "after": "PLACEHOLDER0END Reach the marker, then trigger the scene. Simply visiting the place is not enough: the cutscene must have been recorded."
+      },
+      "helpfor-defeat-this-hinox-then-save-your-game": {
+        "before": "PLACEHOLDER0END Defeat this Hinox, then save your game. Its individual flag is used for Kilton’s Medal of Honor.",
+        "after": "PLACEHOLDER0END Defeat this Hinox, then save your game. This victory counts towards Kilton’s Medal of Honor."
+      },
+      "renderdetails-this-state-never-removes-this-farm-point": {
+        "before": "This state never removes this farm point from its category: the enemy reappears at the blood moon.",
+        "after": "This status never removes this farming point from its category: the enemy reappears at the Blood Moon."
+      },
+      "downloadroute-indicative-distance-the-strategy-organizes-the-objectives": {
+        "before": "Indicative distance: the strategy organizes the objectives but does not simulate any terrain, weather, climbing or dangers.",
+        "after": "Indicative distance: the strategy orders the objectives but does not simulate terrain, weather, climbing or hazards."
+      },
+      "renderupdatedownload-checking": {
+        "before": "Checking...",
+        "after": "Checking…"
+      },
+      "renderupdatedownload-downloading": {
+        "before": "Downloading...",
+        "after": "Downloading…"
+      },
+      "renderupdatedownload-update-status-available": {
+        "before": "Update status available",
+        "after": "Available update status"
+      },
+      "installverifiedupdate-secure-shutdown-before-installation": {
+        "before": "Secure shutdown before installation...",
+        "after": "Shutting down safely before installation…"
+      },
+      "checkforupdates-checking": {
+        "before": "Checking...",
+        "after": "Checking…"
+      },
+      "app-the-two-numbers-do-not-have-the": {
+        "before": "The two numbers do not have the same total or role, and the formula or profile selector allows you to examine the base set, the DLC and the specialized profiles.",
+        "after": "The two figures therefore have neither the same total nor the same purpose. The formula or profile selector lets you view the base game, the DLC and the specialized profiles."
+      },
+      "app-manual-tracking-completes-the-analysis-without-changing": {
+        "before": "Manual tracking completes the analysis without changing the official percentage or claiming to come from the game save.",
+        "after": "Manual tracking supplements the analysis without changing the official percentage or claiming to come from the game save."
+      },
+      "app-add-filtered-results-or-a-specific-goal": {
+        "before": "Add filtered results or a specific goal to a session, and then choose an optional starting point.",
+        "after": "Add filtered results or a specific objective to a session, then choose an optional starting point."
+      },
+      "app-the-estimate-depends-on-the-last-save": {
+        "before": "The estimate depends on the last save read: a paused game, a menu or an unsaved period can explain a gap with real time.",
+        "after": "The estimate depends on the last save read: a paused game, a menu or unsaved play can explain a difference from real time."
+      },
+      "app-updates-help-and-closure": {
+        "before": "Updates, help and closure",
+        "after": "Updates, help and quitting"
+      },
+      "app-detected-emulator": {
+        "before": "Detected Emulator",
+        "after": "Detected emulator"
+      },
+      "app-find-out-what-interests-you": {
+        "before": "Find out what interests you",
+        "after": "Find what interests you"
+      },
+      "app-activate-the-gyroscope-only-if-necessary": {
+        "before": "Activate the gyroscope only if necessary",
+        "after": "Enable the gyroscope only if needed"
+      },
+      "app-the-help-button-allows-you-to-find": {
+        "before": "The Help button allows you to find all 13 chapters, including side filters, DSU configuration, routes, save files and updates.",
+        "after": "The Help button gives access to all 13 chapters, including sidebar filters, DSU setup, routes, save files and updates."
+      },
+      "migratebrowserpreferences-migration-of-preferences-is-impossible": {
+        "before": "Migration of preferences is impossible",
+        "after": "Unable to migrate preferences"
+      },
+      "saveroutestate-routes-cannot-be-recorded": {
+        "before": "Routes cannot be recorded",
+        "after": "Unable to save routes"
+      },
+      "renderbloodmoon-exact-measurement-of-the-last-save": {
+        "before": "Exact measurement of the last save",
+        "after": "Exact value from the latest save"
+      },
+      "renderdsusources-combine-the-two-joy-cons": {
+        "before": " Combine the two Joy-Cons.",
+        "after": " - pair both Joy-Con controllers"
+      },
+      "renderdsusources-no-gyroscope-usable-by-sdl3": {
+        "before": "PLACEHOLDER0ENDPLACEHOLDER1END =  no gyroscope usable by SDL3",
+        "after": "PLACEHOLDER0ENDPLACEHOLDER1END • no gyroscope usable by SDL3"
+      },
+      "renderdsudiagnostic-inactive-diagnostic": {
+        "before": "Inactive diagnostic",
+        "after": "Diagnostics inactive"
+      },
+      "renderdsudiagnostic-waiting-for-the-emulator": {
+        "before": "Waiting for the Emulator",
+        "after": "Waiting for the emulator"
+      },
+      "renderdsudiagnostic-udp-invalid-requests": {
+        "before": "PLACEHOLDER0END UDP • PLACEHOLDER1END Invalid requests",
+        "after": "PLACEHOLDER0END UDP • PLACEHOLDER1END invalid requests"
+      },
+      "renderdsu-inaccessible-dsu-status": {
+        "before": "Inaccessible DSU status",
+        "after": "DSU status unavailable"
+      },
+      "refreshdsu-inaccessible-dsu-status": {
+        "before": "Inaccessible DSU status",
+        "after": "DSU status unavailable"
+      },
+      "refreshdsu-inaccessible-dsu-status-2": {
+        "before": "Inaccessible DSU status",
+        "after": "DSU status unavailable"
+      },
+      "toggledsu-dsu-server-enabled-leaves-the-controller-motionless": {
+        "before": "DSU server enabled - leaves the controller motionless",
+        "after": "DSU server enabled - keep the controller still"
+      },
+      "load-inaccessible-preferences": {
+        "before": "Inaccessible Preferences",
+        "after": "Preferences unavailable"
+      },
+      "load-inaccessible-routes": {
+        "before": "Inaccessible routes",
+        "after": "Routes unavailable"
+      },
+      "load-the-save-has-changed-during-catalog-loading": {
+        "before": "The save has changed during catalog loading; refreshes the page",
+        "after": "The save changed while the catalog was loading; refresh the page"
+      },
+      "load-old-route-transferred-in-the-application-data": {
+        "before": "Old route transferred in the application data",
+        "after": "Previous route moved to the application data folder"
+      },
+      "load-back-up-and-restore-manual-tracking-and": {
+        "before": "Back up and restore manual tracking and routes",
+        "after": "Save, manual tracking and routes reloaded"
+      },
+      "renderall-markers-on": {
+        "before": "PLACEHOLDER0END Markers on PLACEHOLDER1END",
+        "after": "PLACEHOLDER0END of PLACEHOLDER1END markers"
+      },
+      "renderall-formula-basic-game": {
+        "before": "Formula basic game",
+        "after": "Base game formula"
+      },
+      "renderall-places-towers-creatures": {
+        "before": "Places + towers + creatures",
+        "after": "Locations + towers + Divine Beasts"
+      },
+      "renderall-shrines-dlc": {
+        "before": "Shrines DLC",
+        "after": "DLC shrines"
+      },
+      "renderall-unavailable-for-this-save": {
+        "before": "PLACEHOLDER0END Unavailable for this save",
+        "after": "PLACEHOLDER0END unavailable for this save"
+      },
+      "updatesync-first-reading-pending": {
+        "before": "First Reading Pending",
+        "after": "Waiting for the first read"
+      },
+      "checksync-immediate-reading-required": {
+        "before": "Immediate reading required",
+        "after": "Immediate read requested"
+      },
+      "renderfilternav-map-filters-all-none": {
+        "before": "PLACEHOLDER10ENDPLACEHOLDER9ENDMap FiltersPLACEHOLDER8ENDPLACEHOLDER7ENDPLACEHOLDER6ENDAllPLACEHOLDER5ENDPLACEHOLDER4ENDNonePLACEHOLDER3ENDPLACEHOLDER2ENDPLACEHOLDER1ENDPLACEHOLDER0END",
+        "after": "PLACEHOLDER10ENDPLACEHOLDER9ENDMap filtersPLACEHOLDER8ENDPLACEHOLDER7ENDPLACEHOLDER6ENDAllPLACEHOLDER5ENDPLACEHOLDER4ENDNonePLACEHOLDER3ENDPLACEHOLDER2ENDPLACEHOLDER1ENDPLACEHOLDER0END"
+      },
+      "armorline-level-4": {
+        "before": " • Level PLACEHOLDER0END/4",
+        "after": " • level PLACEHOLDER0END/4"
+      },
+      "renderitems-filtered-elements": {
+        "before": "Filtered elements",
+        "after": "Filtered objectives"
+      },
+      "renderitems-of": {
+        "before": "of",
+        "after": "from"
+      },
+      "renderitems-at": {
+        "before": "at",
+        "after": "to"
+      },
+      "renderfilterscopenotice-the-reference-counters-require-verification": {
+        "before": "PLACEHOLDER1ENDThe reference counters require verification.PLACEHOLDER0END",
+        "after": "PLACEHOLDER1ENDThe reference counters need checking.PLACEHOLDER0END"
+      },
+      "helpfor-identified-content": {
+        "before": " Identified Content: PLACEHOLDER0END.",
+        "after": " Identified contents: PLACEHOLDER0END."
+      },
+      "helpfor-the-dungeon": {
+        "before": "the Dungeon",
+        "after": "of the dungeon"
+      },
+      "helpfor-the-shrine": {
+        "before": "the Shrine",
+        "after": "of the shrine"
+      },
+      "frenchsourcename-viewer-of-botw-event-flows": {
+        "before": "Viewer of BOTW event flows",
+        "after": "BOTW event flow viewer"
+      },
+      "renderdetails-internal-map-and-list": {
+        "before": "Internal map and list",
+        "after": "Interior map and list"
+      },
+      "renderdetails-farm-blood-moon": {
+        "before": "Farm blood moon",
+        "after": "Blood Moon farming"
+      },
+      "renderdetails-developments": {
+        "before": "Developments",
+        "after": "Changes"
+      },
+      "renderdetails-test": {
+        "before": "Test",
+        "after": "Trial"
+      },
+      "renderdetails-treasure-chest": {
+        "before": "Treasure Chest",
+        "after": "Chest"
+      },
+      "renderdetails-to-be-checked": {
+        "before": "To be checked",
+        "after": "To check"
+      },
+      "renderdetails-proof-of-the-quest-flow-nodes-actions": {
+        "before": "PLACEHOLDER8ENDPLACEHOLDER7ENDPROOF OF THE QUEST FLOWPLACEHOLDER6ENDPLACEHOLDER5ENDPLACEHOLDER0END nodes • PLACEHOLDER1END actions • PLACEHOLDER2END dialogue referencesPLACEHOLDER4ENDPLACEHOLDER3END",
+        "after": "PLACEHOLDER8ENDPLACEHOLDER7ENDQUEST PROGRESS EVIDENCEPLACEHOLDER6ENDPLACEHOLDER5ENDPLACEHOLDER0END nodes • PLACEHOLDER1END actions • PLACEHOLDER2END dialogue referencesPLACEHOLDER4ENDPLACEHOLDER3END"
+      },
+      "renderdetails-notes": {
+        "before": "Notes",
+        "after": "Good to know"
+      },
+      "renderdetails-the-validation-remains-after-a-new-analysis": {
+        "before": "The validation remains after a new analysis of the save.",
+        "after": "The completion is kept after the save is analyzed again."
+      },
+      "renderdetails-limit-of-coverage": {
+        "before": "PLACEHOLDER6ENDPLACEHOLDER5ENDLimit of coveragePLACEHOLDER4ENDPLACEHOLDER3ENDPLACEHOLDER0ENDPLACEHOLDER2ENDPLACEHOLDER1END",
+        "after": "PLACEHOLDER6ENDPLACEHOLDER5ENDCoverage limitPLACEHOLDER4ENDPLACEHOLDER3ENDPLACEHOLDER0ENDPLACEHOLDER2ENDPLACEHOLDER1END"
+      },
+      "savemanualbyid-manual-validation-registered": {
+        "before": "Manual validation registered",
+        "after": "Manual completion saved"
+      },
+      "savemanualbyid-manual-validation-cancelled": {
+        "before": "Manual Validation Cancelled",
+        "after": "Manual completion cleared"
+      },
+      "importmanualfile-restored-tracking-routes-and-preferences": {
+        "before": "Restored tracking, routes and preferences",
+        "after": "Tracking, routes and preferences restored"
+      },
+      "importmanualfile-imported-and-merged-manual-tracking": {
+        "before": "Imported and merged manual tracking",
+        "after": "Manual tracking imported and merged"
+      },
+      "createroutesession-duplicate-session": {
+        "before": "Duplicate session",
+        "after": "Session duplicated"
+      },
+      "importroutefile-imported-session-without-removing-existing-routes": {
+        "before": "Imported session without removing existing routes",
+        "after": "Session imported without removing existing routes"
+      },
+      "app-automatic-pause-synchronization": {
+        "before": "Automatic pause synchronization",
+        "after": "Automatic synchronization paused"
+      },
+      "app-selection-of-the-cancelled-departure": {
+        "before": "Selection of the cancelled departure",
+        "after": "Starting point selection cancelled"
+      },
+      "app-first-open-a-localised-file": {
+        "before": "First open a localised file",
+        "after": "Open the details of an objective with coordinates first"
+      },
+      "app-applied-start-coordinates": {
+        "before": "Applied Start Coordinates",
+        "after": "Starting coordinates applied"
+      },
+      "app-empty-all-the-steps-of-this-session": {
+        "before": "Empty all the steps of this session?",
+        "after": "Remove all steps from this session?"
+      },
+      "renderdetails-sector": {
+        "before": "Sector",
+        "after": "Category"
+      },
+      "page-save": {
+        "before": "SAVE ",
+        "after": "SAVE: "
+      },
+      "helpfor-this-chest-has-a-permanent-flag-opening": {
+        "before": "PLACEHOLDER0END This chest has a permanent flag: opening it will be detected in your next save.PLACEHOLDER1END",
+        "after": "PLACEHOLDER0END The game remembers that this chest was opened: it will be detected in your next save.PLACEHOLDER1END"
+      },
+      "helpfor-explore-the-area-before-leaving-this-chest": {
+        "before": "Explore the PLACEHOLDER0END area before leaving. This chest has a permanent flag and will be marked as completed after you save.",
+        "after": "Explore the PLACEHOLDER0END area before leaving. The game remembers that this chest was opened: it will be marked as completed after you save."
+      },
+      "helpfor-walk-through-this-area-until-its-name": {
+        "before": "PLACEHOLDER0END Walk through this area until its name appears on screen. Being nearby or flying over it may not trigger the flag.",
+        "after": "PLACEHOLDER0END Walk through this area until its name appears on screen. Being nearby or flying over it may not be enough for the game to record the discovery."
+      },
+      "helpfor-start-at-the-first-marker-then-check": {
+        "before": "PLACEHOLDER0END Start at the first marker, then check the objectives below. The Companion checks the official completion flag, not just whether the quest has started.",
+        "after": "PLACEHOLDER0END Start at the first marker, then check the objectives below. The Companion waits for the game to mark the quest as completed, not just started."
+      }
+    },
+    "fr": {
+      "renderitems-with-coordinates": {
+        "before": "PLACEHOLDER0END localisés",
+        "after": "Avec coordonnées : PLACEHOLDER0END"
+      },
+      "renderdetails-physical-chest-recorded-in-the-game-data": {
+        "before": "PLACEHOLDER16ENDPLACEHOLDER15ENDPLACEHOLDER0ENDPLACEHOLDER14ENDPLACEHOLDER13ENDPLACEHOLDER1END coffrePLACEHOLDER2END physiquePLACEHOLDER3END référencéPLACEHOLDER4END dans les données du jeu.PLACEHOLDER12ENDPLACEHOLDER11ENDPLACEHOLDER5ENDPLACEHOLDER10ENDPLACEHOLDER9ENDCes coordonnées appartiennent à PLACEHOLDER6END : elles ne sont volontairement pas superposées à la carte d'Hyrule.PLACEHOLDER8ENDPLACEHOLDER7END",
+        "after": "PLACEHOLDER16ENDPLACEHOLDER15ENDPLACEHOLDER0ENDPLACEHOLDER14ENDPLACEHOLDER13ENDPLACEHOLDER1END coffrePLACEHOLDER2END physiquePLACEHOLDER3END référencéPLACEHOLDER4END dans les données du jeu.PLACEHOLDER12ENDPLACEHOLDER11ENDPLACEHOLDER5ENDPLACEHOLDER10ENDPLACEHOLDER9ENDCes coordonnées se rapportent à « PLACEHOLDER6END » et ne figurent pas sur la carte d’Hyrule.PLACEHOLDER8ENDPLACEHOLDER7END"
+      },
+      "updatesync-candidate": {
+        "before": " • candidat PLACEHOLDER0END",
+        "after": " • slot candidat PLACEHOLDER0END"
+      },
+      "app-the-golden-ring-reproduces-the-official-botw": {
+        "before": "L’anneau doré reproduit la carte officielle de BOTW ; l’anneau vert mesure les objectifs automatiquement vérifiables du profil choisi.",
+        "after": "L’anneau doré affiche le pourcentage officiel de complétion de la carte de BOTW. L’anneau vert indique la part des objectifs terminés parmi ceux que le Companion peut vérifier automatiquement dans le profil choisi."
+      },
+      "renderbloodmoon-the-counter-decreases-only-during-active-play": {
+        "before": "Le compteur baisse uniquement pendant le jeu actif et se recale à chaque sauvegarde.PLACEHOLDER0END",
+        "after": "Le temps restant estimé diminue pendant le jeu actif et est recalculé à partir de chaque sauvegarde.PLACEHOLDER0END"
+      },
+      "renderbloodmoon-estimated-time-remaining-since-the-last-save": {
+        "before": "Temps restant estimé depuis la dernière sauvegarde avant le déclenchement réel.",
+        "after": "Estimation du temps avant la Lune de sang, d’après la dernière sauvegarde."
+      },
+      "renderupdatedownload-of": {
+        "before": "PLACEHOLDER0END sur PLACEHOLDER1END (PLACEHOLDER2END %)",
+        "after": "PLACEHOLDER0END sur PLACEHOLDER1END (PLACEHOLDER2END)"
+      },
+      "rendercompletionblockers-items-prevent-100-completion": {
+        "before": "PLACEHOLDER0END éléments empêchent le 100 %",
+        "after": "PLACEHOLDER0END à terminer pour atteindre 100 %"
+      },
+      "app-a-connection-is-used-only-when-you": {
+        "before": "Une connexion est utilisée uniquement lorsque tu demandes une vérification de mise à jour ou ouvres une source externe. Une panne de réseau ne bloque pas le Companion.",
+        "after": "Le Companion peut vérifier les mises à jour au démarrage. Tu peux aussi lancer une vérification, demander un téléchargement ou ouvrir une source externe. Une panne de réseau ne bloque pas les fonctions hors ligne."
+      },
+      "app-expand-items-preventing-100-to-see-exactly": {
+        "before": "Déplie « éléments empêchant le 100 % » pour voir précisément ce qui manque au profil sélectionné.",
+        "after": "Déplie la liste des objectifs restants pour voir ce qui manque au profil sélectionné."
+      },
+      "app-start-with-a-category-then-refine-with": {
+        "before": "Commence par une catégorie, puis affine avec la recherche : la carte et la liste utilisent exactement le même périmètre.",
+        "after": "Commence par une catégorie, puis affine avec la recherche. La liste et la carte utilisent les mêmes filtres. La carte n’affiche que les objectifs dont la position est connue."
+      },
+      "app-select-a-compatible-controller-then-activate-the": {
+        "before": "Sélectionne une manette compatible, puis active le moteur seulement lorsque ton émulateur doit recevoir ses mouvements.",
+        "after": "Sélectionne une manette compatible, puis démarre le serveur DSU lorsque ton émulateur a besoin des données de mouvement de la manette."
+      },
+      "app-the-emulator-must-be-configured-for-the": {
+        "before": "L’émulateur doit être configuré pour le serveur DSU local 127.0.0.1:26760. Le moteur reste désactivé par défaut et s’arrête proprement avec le Companion.",
+        "after": "Configure l’émulateur pour utiliser le serveur DSU local à l’adresse 127.0.0.1:26760. Le serveur DSU est désactivé par défaut et s’arrête avec le Companion."
+      },
+      "app-your-save-is-not-sent-only-updates": {
+        "before": "Ta sauvegarde n’est pas envoyée. Seules les mises à jour et les sources externes utilisent Internet, lorsque tu les demandes.",
+        "after": "Ta sauvegarde n’est pas envoyée. Le Companion peut vérifier les mises à jour au démarrage. C’est toi qui choisis de télécharger une mise à jour ou d’ouvrir une source externe."
+      },
+      "app-their-totals-are-different-expands-the-blocking": {
+        "before": "Leurs totaux sont différents. Déplie les éléments bloquants pour comprendre précisément ce qui manque au profil de complétion.",
+        "after": "Leurs totaux sont différents. Déplie la liste des objectifs restants pour voir ce qui manque au profil de complétion."
+      },
+      "app-internal-or-untrusted-targets-remain-in-the": {
+        "before": "Les objectifs intérieurs ou sans coordonnées fiables restent dans la liste plutôt que d’être placés arbitrairement sur Hyrule.",
+        "after": "Les objectifs en intérieur ou sans coordonnées fiables restent consultables dans la liste et ne sont pas placés arbitrairement sur la carte d’Hyrule."
+      },
+      "app-frequent-checking-does-not-speed-up-the": {
+        "before": "Une vérification fréquente n’accélère pas l’écriture de l’émulateur ; 30 secondes convient dans la plupart des cas.",
+        "after": "Vérifier plus souvent n’accélère pas l’écriture de la sauvegarde. Un intervalle de 30 secondes convient dans la plupart des cas."
+      },
+      "app-the-guides-may-include-external-sources-their": {
+        "before": "Les guides peuvent inclure des sources externes. Leur consultation nécessite Internet, mais le contenu essentiel de la fiche est déjà embarqué.",
+        "after": "Les fiches contiennent l’essentiel du guide et restent consultables hors ligne. Une connexion est nécessaire pour ouvrir les sources externes."
+      },
+      "app-the-diagnosis-measures-frequency-delay-jitter-loss": {
+        "before": "Le diagnostic mesure fréquence, retard, jitter, pertes et recalibrations. Une qualité insuffisante peut venir du Bluetooth, de la veille ou d’une autre application utilisant la manette.",
+        "after": "Le diagnostic suit la fréquence, la latence, les variations d’intervalle, les pertes et les recalibrations. Le Bluetooth, la mise en veille ou une autre application qui utilise la manette peuvent perturber le signal."
+      },
+      "app-set-the-controller-to-stand-still-during": {
+        "before": "Pose la manette immobile pendant la calibration et évite de lancer plusieurs serveurs DSU sur le même port.",
+        "after": "Garde la manette immobile pendant la calibration. Évite de lancer plusieurs serveurs DSU sur le même port."
+      },
+      "rendercompletionblockers-more": {
+        "before": " • +PLACEHOLDER0END autres",
+        "after": " • Autres objectifs : PLACEHOLDER0END"
+      },
+      "renderfilterscopenotice-all-modes-are-displayed-placement-exclusive-to": {
+        "before": "Affichage volontaire de tous les modes : PLACEHOLDER0END placementPLACEHOLDER1END exclusifPLACEHOLDER2END au mode Expert est inclus.",
+        "after": "Tous les modes sont affichés. Placements réservés au mode expert : PLACEHOLDER0END."
+      },
+      "renderfilterscopenotice-placements-exclusive-to-master-mode-are-hidden": {
+        "before": "Les placements exclusifs au mode Expert sont masqués.",
+        "after": "Les placements réservés au mode expert sont masqués."
+      },
+      "renderfilterscopenotice-common-placements-and-placements-exclusive-to-master": {
+        "before": "Les placements communs et exclusifs au mode Expert sont affichables.",
+        "after": "Les placements communs et ceux réservés au mode expert peuvent être affichés."
+      },
+      "load-the-save-has-changed-during-catalog-loading": {
+        "before": "La sauvegarde a changé pendant le chargement du catalogue; actualise la page",
+        "after": "La sauvegarde a changé pendant le chargement du catalogue ; actualise la page"
+      },
+      "renderitems-near": {
+        "before": "près de PLACEHOLDER0END",
+        "after": "près PLACEHOLDER0END"
+      },
+      "renderdetails-near": {
+        "before": "Près de PLACEHOLDER0ENDPLACEHOLDER1END",
+        "after": "Près PLACEHOLDER0ENDPLACEHOLDER1END"
+      },
+      "renderdetails-sector": {
+        "before": "Secteur",
+        "after": "Rubrique"
+      },
+      "helpfor-this-chest-has-a-permanent-flag-opening": {
+        "before": "PLACEHOLDER0END Le coffre possède un flag permanent : son ouverture sera détectée à la prochaine sauvegarde.PLACEHOLDER1END",
+        "after": "PLACEHOLDER0END Le jeu mémorise l’ouverture de ce coffre : elle sera détectée à la prochaine sauvegarde.PLACEHOLDER1END"
+      },
+      "helpfor-explore-the-area-before-leaving-this-chest": {
+        "before": "Explore le secteur PLACEHOLDER0END avant de le quitter. Ce coffre possède un flag permanent et sera validé automatiquement après sauvegarde.",
+        "after": "Explore le secteur PLACEHOLDER0END avant de le quitter. Le jeu mémorise l’ouverture de ce coffre : il sera validé automatiquement après sauvegarde."
+      },
+      "helpfor-walk-through-this-area-until-its-name": {
+        "before": "PLACEHOLDER0END Traverse précisément cette zone à pied jusqu’à ce que son nom apparaisse à l’écran. Une simple proximité ou un survol peut ne pas déclencher le flag.",
+        "after": "PLACEHOLDER0END Traverse précisément cette zone à pied jusqu’à ce que son nom apparaisse à l’écran. Une simple proximité ou un survol peut ne pas suffire pour que le jeu enregistre la découverte."
+      },
+      "helpfor-start-at-the-first-marker-then-check": {
+        "before": "PLACEHOLDER0END Commence par le marqueur de départ puis consulte les objectifs détaillés ci-dessous. Le compagnon attend le flag officiel de fin, pas seulement l’activation de la quête.",
+        "after": "PLACEHOLDER0END Commence par le marqueur de départ puis consulte les objectifs détaillés ci-dessous. Le compagnon attend que le jeu marque la quête comme terminée, pas seulement qu’elle soit activée."
+      },
+      "helpfor-defeat-this-hinox-then-save-your-game": {
+        "before": "PLACEHOLDER0END Abats ce Hinox puis effectue une sauvegarde. Son flag individuel est celui utilisé pour la médaille de Kilton.",
+        "after": "PLACEHOLDER0END Abats ce Hinox puis effectue une sauvegarde. Cette victoire compte pour la médaille de Kilton."
+      }
+    }
+  },
+  "localized_quantity_expressions": [
+    {
+      "before": "`${Math.round(bytes)} o`",
+      "after": "BOTWI18n.t(\"update-size-bytes\", {amount: String(Math.round(bytes))})"
+    },
+    {
+      "before": "`${(bytes / 1024).toFixed(1)} Ko`",
+      "after": "BOTWI18n.t(\"update-size-kibibytes\", {amount: formatDecimal(bytes / 1024, 1)})"
+    },
+    {
+      "before": "`${(bytes / 1024 ** 2).toFixed(1)} Mo`",
+      "after": "BOTWI18n.t(\"update-size-mebibytes\", {amount: formatDecimal(bytes / 1024 ** 2, 1)})"
+    },
+    {
+      "before": "String(progress.toFixed(1))",
+      "after": "formatPercent(progress, 1)"
+    },
+    {
+      "before": "String((mapState.scale / mapState.minScale).toFixed(1))",
+      "after": "formatDecimal(mapState.scale / mapState.minScale, 1)"
+    },
+    {
+      "before": "` • ${formatUpdateBytes(state.bytes_per_second)}/s`",
+      "after": "` • ${BOTWI18n.t(\"update-size-per-second\", {amount: formatUpdateBytes(state.bytes_per_second)})}`"
+    },
+    {
+      "before": "mapScore.pourcentage_affiche",
+      "after": "formatPercent(mapScore.pourcentage, 2)"
+    },
+    {
+      "before": "score.pourcentage.toFixed(1) + \" %\"",
+      "after": "formatPercent(score.pourcentage, 1)"
+    },
+    {
+      "before": "`${Math.round(\n            Number(moon.timer_progress_percent) || 0\n        )} %`",
+      "after": "formatPercent(Math.round(Number(moon.timer_progress_percent) || 0), 0)"
+    },
+    {
+      "before": "function dsuMetric(value, digits = 1, suffix = \"\") {\n    const numeric = Number(value);\n    return Number.isFinite(numeric) ? `${numeric.toFixed(digits)}${suffix}` : \"-\";\n}",
+      "after": "function dsuMetric(value, digits, unit) {\n    const numeric = Number(value);\n    if (!Number.isFinite(numeric)) return \"-\";\n    const formatted = formatDecimal(numeric, digits);\n    return unit === \"hertz\"\n        ? BOTWI18n.t(\"dsu-rate-hertz\", {value: formatted})\n        : BOTWI18n.t(\"dsu-time-milliseconds\", {value: formatted});\n}"
+    },
+    {
+      "before": "function renderDsuDiagnostic(state) {\n    const diagnostic = state?.diagnostic || {\n        status: \"inactive\",\n        label: BOTWI18n.t(\"renderdsudiagnostic-inactive-diagnostic\", {}),\n        summary: BOTWI18n.t(\"renderdsudiagnostic-enable-the-gyroscope-to-measure-signal-quality\", {})\n    };\n    const telemetry = state?.telemetry || {};\n    const quality = $(\"#dsuQuality\");\n    quality.textContent = diagnostic.label;\n    quality.className = `quality-${diagnostic.status}`;\n    $(\"#dsuQualitySummary\").textContent = diagnostic.summary;\n    $(\"#dsuReceivedRate\").textContent = dsuMetric(telemetry.received_hz, 1, \" Hz\");\n    $(\"#dsuSentRate\").textContent = Number(telemetry.clients || 0) === 0 && telemetry.sent_hz !== undefined\n        ? BOTWI18n.t(\"renderdsudiagnostic-waiting-for-the-emulator\", {})\n        : dsuMetric(telemetry.sent_hz, 1, \" Hz\");\n    $(\"#dsuSampleAge\").textContent = dsuMetric(telemetry.sample_age_ms, 1, \" ms\");\n    $(\"#dsuReceivedJitter\").textContent = telemetry.received_jitter_mean_ms === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-avg-max\", {value0: String(dsuMetric(telemetry.received_jitter_mean_ms, 2, \" ms\")), value1: String(dsuMetric(telemetry.received_jitter_max_ms, 2, \" ms\"))});\n    $(\"#dsuSentJitter\").textContent = telemetry.sent_jitter_mean_ms === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-avg-max-2\", {value0: String(dsuMetric(telemetry.sent_jitter_mean_ms, 2, \" ms\")), value1: String(dsuMetric(telemetry.sent_jitter_max_ms, 2, \" ms\"))});\n    $(\"#dsuTimestampErrors\").textContent = telemetry.duplicate_timestamps === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-duplicates-timestamps-out-of-order\", {value0: String(dsuCounter(telemetry.duplicate_timestamps)), value1: String(dsuCounter(telemetry.regressive_timestamps))});\n    $(\"#dsuSentPackets\").textContent = dsuCounter(telemetry.sent_packets);\n    $(\"#dsuNetworkErrors\").textContent = telemetry.send_errors === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-udp-invalid-requests\", {value0: String(dsuCounter(telemetry.send_errors)), value1: String(dsuCounter(telemetry.invalid_requests))});\n    $(\"#dsuReconnects\").textContent = telemetry.disconnects === undefined\n        ? \"-\"\n        : `${dsuCounter(telemetry.disconnects)} / ${dsuCounter(telemetry.reconnects)}`;\n    $(\"#dsuCalibrations\").textContent = telemetry.calibrations_valid === undefined\n        ? \"-\"\n        : `${dsuCounter(telemetry.calibrations_valid)} / ${dsuCounter(telemetry.calibrations_rejected)}`;\n}",
+      "after": "function renderDsuDiagnostic(state) {\n    const diagnostic = state?.diagnostic || {\n        status: \"inactive\",\n        label: BOTWI18n.t(\"renderdsudiagnostic-inactive-diagnostic\", {}),\n        summary: BOTWI18n.t(\"renderdsudiagnostic-enable-the-gyroscope-to-measure-signal-quality\", {})\n    };\n    const telemetry = state?.telemetry || {};\n    const quality = $(\"#dsuQuality\");\n    quality.textContent = diagnostic.label;\n    quality.className = `quality-${diagnostic.status}`;\n    $(\"#dsuQualitySummary\").textContent = diagnostic.summary;\n    $(\"#dsuReceivedRate\").textContent = dsuMetric(telemetry.received_hz, 1, \"hertz\");\n    $(\"#dsuSentRate\").textContent = Number(telemetry.clients || 0) === 0 && telemetry.sent_hz !== undefined\n        ? BOTWI18n.t(\"renderdsudiagnostic-waiting-for-the-emulator\", {})\n        : dsuMetric(telemetry.sent_hz, 1, \"hertz\");\n    $(\"#dsuSampleAge\").textContent = dsuMetric(telemetry.sample_age_ms, 1, \"milliseconds\");\n    $(\"#dsuReceivedJitter\").textContent = telemetry.received_jitter_mean_ms === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-avg-max\", {value0: String(dsuMetric(telemetry.received_jitter_mean_ms, 2, \"milliseconds\")), value1: String(dsuMetric(telemetry.received_jitter_max_ms, 2, \"milliseconds\"))});\n    $(\"#dsuSentJitter\").textContent = telemetry.sent_jitter_mean_ms === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-avg-max-2\", {value0: String(dsuMetric(telemetry.sent_jitter_mean_ms, 2, \"milliseconds\")), value1: String(dsuMetric(telemetry.sent_jitter_max_ms, 2, \"milliseconds\"))});\n    $(\"#dsuTimestampErrors\").textContent = telemetry.duplicate_timestamps === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-duplicates-timestamps-out-of-order\", {value0: String(dsuCounter(telemetry.duplicate_timestamps)), value1: String(dsuCounter(telemetry.regressive_timestamps))});\n    $(\"#dsuSentPackets\").textContent = dsuCounter(telemetry.sent_packets);\n    $(\"#dsuNetworkErrors\").textContent = telemetry.send_errors === undefined\n        ? \"-\"\n        : BOTWI18n.t(\"renderdsudiagnostic-udp-invalid-requests\", {value0: String(dsuCounter(telemetry.send_errors)), value1: String(dsuCounter(telemetry.invalid_requests))});\n    $(\"#dsuReconnects\").textContent = telemetry.disconnects === undefined\n        ? \"-\"\n        : `${dsuCounter(telemetry.disconnects)} / ${dsuCounter(telemetry.reconnects)}`;\n    $(\"#dsuCalibrations\").textContent = telemetry.calibrations_valid === undefined\n        ? \"-\"\n        : `${dsuCounter(telemetry.calibrations_valid)} / ${dsuCounter(telemetry.calibrations_rejected)}`;\n}"
+    },
+    {
+      "before": "value0: String(x.nearby)",
+      "after": "value0: String(x.nearby_phrase || x.nearby)"
+    },
+    {
+      "before": "value0: String(p.nearby),",
+      "after": "value0: String(p.nearby_phrase || p.nearby),"
+    },
+    {
+      "before": "`<li><b>${esc(category.label)} : ${category.remaining.toLocaleString(BOTWI18n.formatLocale)}</b>` +",
+      "after": "`<li><b>${BOTWI18n.t(\"rendercompletionblockers-category\", {name: String(esc(category.label)), count: String(category.remaining.toLocaleString(BOTWI18n.formatLocale))})}</b>` +"
+    },
+    {
+      "before": "x.content_origin !== \"base\"\n                                ? x.content_origin_label",
+      "after": "x.content_origin !== \"base\" && !(x.mode_expert && x.content_origin === \"master_mode\")\n                                ? x.content_origin_label"
+    }
   ]
 }

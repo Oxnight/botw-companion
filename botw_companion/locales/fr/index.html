@@ -173,7 +173,7 @@
 
                     <div>
                         <p class="metricLabel">
-                            SYNCHRONISATION RYUJINX
+                            SYNCHRONISATION DE LA SAUVEGARDE
                         </p>
 
                         <h2 id="syncStatus">
@@ -478,7 +478,7 @@
                     ></div>
 
                     <details id="completionBlockers" class="completionBlockers">
-                        <summary id="completionBlockerSummary">Éléments empêchant le 100 %</summary>
+                        <summary id="completionBlockerSummary">Objectifs à terminer pour atteindre 100 %</summary>
                         <ul id="completionBlockerList"></ul>
                     </details>
                 </div>
@@ -560,7 +560,7 @@
                     id="manualReviewSearch"
                     type="search"
                     aria-label="Rechercher dans les validations manuelles"
-                    placeholder="Rechercher un objectif, une note, une région…"
+                    placeholder="Objectif, note ou région"
                 >
 
                 <select
@@ -584,7 +584,7 @@
                 id="search"
                 type="search"
                 aria-label="Rechercher un objectif"
-                placeholder="Rechercher un sanctuaire, une quête, une région…"
+                placeholder="Rechercher un objectif"
             >
 
             <select id="status" aria-label="Filtrer par état de progression">
@@ -627,11 +627,11 @@
                 </option>
 
                 <option value="expansion">
-                    Expansion Pass complet
+                    Pass d'extension complet
                 </option>
 
                 <option value="expansion_bonus">
-                    Bonus Expansion Pass
+                    Bonus du pass d'extension
                 </option>
 
                 <option value="master_trials">
@@ -679,7 +679,7 @@
                 </option>
 
                 <option value="map_and_list">
-                    Affichables sur Hyrule
+                    Sur la carte d’Hyrule
                 </option>
 
                 <option value="interior_only">
@@ -1106,6 +1106,6 @@
 
     <script src="/route_planner.js?lang=fr"></script>
     <script src="/browser_session.js"></script>
-    <script src="/app.js?lang=fr"></script>
+    <script id="applicationEntry" type="text/plain" data-src="/app.js?lang=fr"></script>
 </body>
 </html>

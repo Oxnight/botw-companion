@@ -21,7 +21,7 @@ BOTW_TOOLS_SOURCE = "botw-tools - données internes du jeu"
 BOTW_TOOLS_URL = "https://github.com/MrCheeze/botw-tools"
 PLACE_ALIASES = {
     "UMiiVillageShopYadoya": "Tarrey Town - auberge",
-    "UMiiVillageShopYorozu": "Tarrey Town - magasin général",
+    "UMiiVillageShopYorozu": "Tarrey Town - commerce",
 }
 
 
@@ -82,13 +82,17 @@ def marker_index(data: list[dict], category: str) -> dict[str, dict]:
     return {norm(marker["name"]): marker for marker in markers(data, category)}
 
 
+# Map markers carry English character names where the French game uses another one.
+FRENCH_CHARACTER_NAMES = {"Drak": "Forjann"}
+
+
 def objective_label(marker: dict) -> str:
     fragment = marker.get("link", "").partition("#")[2]
     numbered = re.fullmatch(r"Objective\s+(\d+)", fragment)
     if numbered:
         return f"Objectif {numbered.group(1)}"
     if fragment and fragment != "Objective":
-        return f"Objectif - {fragment}"
+        return f"Objectif - {FRENCH_CHARACTER_NAMES.get(fragment, fragment)}"
     suffix = re.search(r"Objective\s+(\d+)$", marker.get("id", ""))
     return f"Objectif {suffix.group(1)}" if suffix else "Objectif"
 

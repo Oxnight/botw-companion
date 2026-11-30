@@ -583,5 +583,8 @@
   },
   "page-static-session-2": {
     "kind": "text"
+  },
+  "page-route-automatic-start": {
+    "kind": "attribute"
   }
 }

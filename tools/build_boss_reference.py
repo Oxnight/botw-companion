@@ -11,7 +11,7 @@ from pathlib import Path
 
 SOURCES = {
     "object_map": {"name": "BOTW Object Map", "url": "https://objmap.zeldamods.org/"},
-    "compendium": {"name": "Compendium d'Hyrule - ennemis BOTW", "url": "https://www.zeldadungeon.net/wiki/Breath_of_the_Wild_Hyrule_Compendium"},
+    "compendium": {"name": "Encyclopédie d'Hyrule - ennemis BOTW", "url": "https://www.zeldadungeon.net/wiki/Breath_of_the_Wild_Hyrule_Compendium"},
     "hinox": {"name": "Zelda Dungeon - Hinox", "url": "https://www.zeldadungeon.net/wiki/Hinox"},
     "talus": {"name": "Zelda Dungeon - Lithorok", "url": "https://www.zeldadungeon.net/wiki/Stone_Talus"},
     "frost_talus": {"name": "Zelda Dungeon - Cryorok", "url": "https://www.zeldadungeon.net/wiki/Frost_Talus"},
@@ -170,7 +170,7 @@ STRATEGIES = {
         ["Approche par le côté et coupe ses six pattes une à une : chaque destruction l'interrompt et réduit sa mobilité.",
          "Vise son œil pour interrompre la charge du laser, puis frappe son corps pendant l'étourdissement.",
          "À distance, renvoie le laser avec une garde parfaite au moment du flash et du signal sonore.",
-         "Une flèche antique dans l'œil peut l'éliminer immédiatement ; ramasse les pièces avant la prochaine lune de sang."],
+         "Une flèche archéonique dans l'œil peut l'éliminer immédiatement ; ramasse les pièces avant la prochaine lune de sang."],
         "Œil ; pattes destructibles", ["Laser", "Mobilité élevée", "Écrasement au contact"],
         ["Vis, ressorts, rouages, arbres et cœurs antiques"], ["object_map", "enemies", "compendium"]),
     "decayed_guardian": _strategy(
@@ -179,7 +179,7 @@ STRATEGIES = {
         ["Approche en gardant un obstacle entre son œil et Link jusqu'à son activation.",
          "Tire dans l'œil pour interrompre le laser et profite de l'étourdissement pour attaquer.",
          "Comme il ne peut pas se déplacer, utilise la distance ou renvoie son laser avec une garde parfaite.",
-         "Répète l'interruption ; une flèche antique dans l'œil constitue l'élimination la plus rapide."],
+         "Répète l'interruption ; une flèche archéonique dans l'œil constitue l'élimination la plus rapide."],
         "Œil", ["Laser", "Activation tardive de certaines carcasses"],
         ["Pièces antiques, avec probabilité dépendant de la carcasse"], ["object_map", "enemies", "compendium"]),
     "guardian_skywatcher": _strategy(
@@ -188,7 +188,7 @@ STRATEGIES = {
         ["Reste sous couvert et vise successivement ses trois hélices ; leur destruction finit par le mettre au sol.",
          "Interromps la charge du laser avec une flèche dans l'œil lorsque l'angle est dégagé.",
          "Une fois au sol, attaque son corps avec une arme antique ou renvoie son laser par garde parfaite.",
-         "Pour une élimination directe, place une flèche antique exactement dans l'œil."],
+         "Pour une élimination directe, place une flèche archéonique exactement dans l'œil."],
         "Œil ; trois hélices destructibles", ["Laser aérien", "Déplacement qui complique la visée", "Chute de la carcasse"],
         ["Assortiment de pièces antiques"], ["object_map", "enemies", "compendium"]),
     "guardian_turret": _strategy(
@@ -197,7 +197,7 @@ STRATEGIES = {
         ["Utilise l'architecture du château pour rompre son ciblage et choisis une sortie courte vers sa ligne de vue.",
          "Vise l'œil pour interrompre le laser et profite de chaque étourdissement pour attaquer.",
          "À distance, renvoie le rayon avec une garde parfaite au moment du flash ; la tourelle ne peut pas te poursuivre.",
-         "Une flèche antique dans l'œil permet une destruction immédiate si tu disposes d'un angle sûr."],
+         "Une flèche archéonique dans l'œil permet une destruction immédiate si tu disposes d'un angle sûr."],
         "Œil", ["Portée supérieure", "Laser", "Angles croisés avec d'autres Gardiens du château"],
         ["Assortiment de pièces antiques"], ["object_map", "enemies", "compendium"]),
     "scout_2": _strategy(

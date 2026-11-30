@@ -14,7 +14,7 @@
       "display_names": {
         "en": "French"
       },
-      "revision": "4c17902fca3d0498de31ebed363cab68e43dc18518dda37ebee127bd869e2e46"
+      "revision": "15e5bcfbd11442aedd9fe7396e74fb13fdda1613906a8087b76af3be1cf68541"
     },
     "en": {
       "schema": 1,
@@ -25,7 +25,7 @@
       "aliases": [],
       "fallback": null,
       "enabled": true,
-      "revision": "e2d8608b6e531602e2b4b1cfa4d90bf29ae05d2f4ee148d0bf51bf56dfda4e7f"
+      "revision": "c1a9cf24a80aa70dc710d75d59e500ff41759583ffdc65c1367b8c132f9b167e"
     }
   },
   "aliases": {

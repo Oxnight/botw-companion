@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 import json
 import re
 import unittest
+from unittest.mock import patch
 
 from botw_companion.analyzer import analyze
 from botw_companion.english import english_presentation, translate_text, TECHNICAL_FIELDS
@@ -89,6 +90,29 @@ class EnglishTests(unittest.TestCase):
                     self.assertEqual(json.loads(response.read())['erreur'], expected)
                 finally:
                     connection.close()
+
+    def test_presentation_failure_keeps_the_localized_emergency_message(self):
+        fixture = server_fixture.ServerSecurityTests()
+        with fixture.running_server() as (_, port, _), patch('botw_companion.server.present', side_effect=OSError):
+            for language, expected in [('fr', 'Les ressources de traduction ne sont pas disponibles.'),
+                                       ('en', 'Localization resources are unavailable.')]:
+                connection = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+                try:
+                    connection.request('GET', '/api/version?lang=' + language)
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 503)
+                    self.assertEqual(response.getheader('Content-Language'), language)
+                    self.assertEqual(json.loads(response.read())['erreur'], expected)
+                finally:
+                    connection.close()
+
+    def test_dsu_diagnostics_use_whole_labels_and_keep_device_names(self):
+        payload = {'state_label': 'En attente de la manette', 'diagnostic': {'label': 'Correct'},
+                   'controllers': [{'name': 'Contrôleur inconnu'}, {'name': 'Manette de démonstration'}]}
+        translated = english_presentation(payload)
+        self.assertEqual(translated['state_label'], 'Waiting for the controller')
+        self.assertEqual(translated['diagnostic']['label'], 'Adequate')
+        self.assertEqual(translated['controllers'], [{'name': 'Unknown controller'}, {'name': 'Manette de démonstration'}])
 
     def test_official_identifiers_resolve_variants_and_keep_guides_consistent(self):
         original = {'id': 'Weapon_Lsword_015', 'name': 'Hache de Gardien 1.0',

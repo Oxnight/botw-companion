@@ -19,8 +19,6 @@ TECHNICAL_FIELDS = frozenset({
 TECHNICAL_VALUE = re.compile(r'(?:[a-z][a-z0-9_]*:[A-Za-z0-9_:.-]+|[a-z][a-z0-9]*_[a-z0-9_]+)\Z')
 
 
-# Legacy reports carry source text rather than message IDs. Keep their display
-# translation separate from personal data and protocol values.
 class Presenter:
     def __init__(self, locale, reference=None, format_message=None):
         self.locale = locale
@@ -60,6 +58,10 @@ class Presenter:
 
     @lru_cache(maxsize=32768)
     def translate_text(self, value: str) -> str:
+        # A sentence that already quotes a name must not quote a quoted game title twice.
+        return re.sub(r'««([^«»]+)»»', r'«\1»', self._translate_text(value))
+
+    def _translate_text(self, value: str) -> str:
         # Dynamic diagnostics may contain user paths or URLs. Translating a game
         # name inside one would change the resource that the message identifies.
         if re.match(r'^(?:[A-Za-z]:[\\/]|/|~[\\/]|\\\\|https?://)', value):
@@ -72,6 +74,10 @@ class Presenter:
             return compiled[value]
         if TECHNICAL_VALUE.fullmatch(value):
             return value
+        # A guide step title joined to its detail: translate each part by itself.
+        head = 'Progression interne détectée'
+        if value.startswith(head + ' - '):
+            return f"{self.translate_text(head)} - {self.translate_text(value[len(head) + 3:])}"
         binding = self.reference.get('exact_messages', {}).get(value)
         if binding:
             return self.format_message(binding['message'], self.locale, **binding['values'])
@@ -105,12 +111,24 @@ class Presenter:
                     else controller for controller in value]
         if field in TECHNICAL_FIELDS or field.endswith(('_flag', '_path', '_id', '_url', '_sha256')):
             return value
+        # A compendium tab shares its French name with an ordinary word.
+        if field == 'section' and value in ('Animaux', 'Armes'):
+            return self.translate_text(f'Onglet du compendium « {value} »')
+        # The map filter uses the plural; a compendium entry names one creature.
+        if field == 'name' and value == 'Lézalfos':
+            return self.translate_text('Nom du compendium « Lézalfos »')
         if field == 'strategy' and isinstance(value, str) and value in {'distance', 'region', 'manual'}:
             return value
         if isinstance(value, str) and TECHNICAL_VALUE.fullmatch(value):
             return value
+        # Lists are joined the French way; other languages take no space before ";".
+        if isinstance(value, str) and ' ; ' in value:
+            return self.translate_text(value).replace(' ; ', '; ')
         if isinstance(value, dict):
             result = {key: self.present(child, key) for key, child in value.items()}
+            # Only French agrees the article; other languages show the place name itself.
+            if 'nearby_phrase' in result:
+                result['nearby_phrase'] = result.get('nearby')
             # Completion profiles use 'scope' for display prose; other scope
             # fields remain protocol identifiers.
             if (isinstance(value.get('progress'), dict) and 'label' in value

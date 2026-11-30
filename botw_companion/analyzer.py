@@ -8,6 +8,7 @@ from collections.abc import Iterable
 
 from .guide_enrichment import build_map_guide
 from .guides import build_guide
+from .french_places import near
 from .localization import localize_editorial_text
 from .quest_walkthroughs import QUEST_SOURCE_BY_CATEGORY, QUEST_WALKTHROUGHS
 from .resources import (load_cartography_reference, load_catalog,
@@ -20,7 +21,7 @@ from .resources import (load_cartography_reference, load_catalog,
 ORIGIN_LABELS = {
     "base": "Jeu de base",
     "amiibo": "Extension amiibo",
-    "expansion_bonus": "Bonus de l'Expansion Pass",
+    "expansion_bonus": "Bonus du pass d'extension",
     "master_trials": "DLC 1 - Les épreuves légendaires",
     "champions_ballad": "DLC 2 - L'Ode aux Prodiges",
     "master_mode": "Mode expert",
@@ -78,7 +79,9 @@ def _apply_solution_reference(catalog: dict) -> dict:
                     item["quest_walkthrough"]["steps"] = [
                         re.sub(
                             r"(?:le )?sanctuaire de [A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’\-]*(?: [A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'’\-]*)*",
-                            shrine_name,
+                            # "au" and "du" already carry the article.
+                            lambda match, name=shrine_name: name.removeprefix("le ")
+                            if match.string[:match.start()].endswith(("au ", "du ")) else name,
                             step,
                         )
                         for step in item["quest_walkthrough"]["steps"]
@@ -108,13 +111,13 @@ def _apply_solution_reference(catalog: dict) -> dict:
         ]
     chest_reference = load_chest_reference()
     castle_locations = {
-        "Watch Tower": "Tour de guet", "Guards' Chambers": "Quartiers des gardes",
-        "Docks": "Quais", "Lockup": "Geôles", "East Passage": "Passage est",
-        "Second Gatehouse": "Deuxième corps de garde", "First Gatehouse": "Premier corps de garde",
-        "Castle Tower": "Tour du château", "Guards' Chambers Annex": "Annexe des quartiers des gardes",
-        "East Hallway": "Couloir est", "Observation Room Balcony": "Balcon de la salle d'observation",
-        "Stairs": "Escaliers", "Zelda's Room": "Chambre de Zelda", "West Passage": "Passage ouest",
-        "Library": "Bibliothèque", "King's Study": "Cabinet du roi",
+        "Watch Tower": "Tour de guet", "Guards' Chambers": "Salle d'armes",
+        "Docks": "Embarcadère", "Lockup": "Geôles", "East Passage": "Galerie est",
+        "Second Gatehouse": "Seconds quartiers", "First Gatehouse": "Troisièmes quartiers",
+        "Castle Tower": "Tour du château", "Guards' Chambers Annex": "Annexe de la salle d'armes",
+        "East Hallway": "Couloir est", "Observation Room Balcony": "Balcon de l'observatoire",
+        "Stairs": "Escaliers", "Zelda's Room": "Appartements de Zelda", "West Passage": "Galerie ouest",
+        "Library": "Bibliothèque", "King's Study": "Étude du roi",
     }
     for item in catalog.get("world_chests", []):
         access = chest_reference["world_chests"][str(item["hash"])]
@@ -342,7 +345,7 @@ def _dlc_detection(flags: dict[str, object]) -> dict:
     return {
         "detected": bool(evidence),
         "evidence": evidence,
-        "method": "preuves persistantes de l'Expansion Pass dans la sauvegarde",
+        "method": "preuves persistantes du pass d'extension dans la sauvegarde",
     }
 
 
@@ -359,7 +362,7 @@ def _evaluate_dlc_features(items: Iterable[dict], flags: dict[str, object]) -> d
             "statut": ("active dans cette sauvegarde" if used else
                        "disponible - sauvegarde distincte" if item.get("separate_save") else
                        "disponible dans l'interface de la carte") if dlc_available else
-                      "Expansion Pass non détecté",
+                      "Pass d'extension non détecté",
         })
         item.pop("usage_flags", None)
         elements.append(item)
@@ -375,7 +378,7 @@ FILTER_GROUP_LABELS = {
     "collections": "Collections et équipement",
     "monstres": "Monstres et farm",
     "bosses": "Boss et victoires permanentes",
-    "dlc": "Expansion Pass et contenus additionnels",
+    "dlc": "Pass d'extension et contenus additionnels",
     "progression": "Progression permanente",
     "services": "Services et points utiles",
     "manuel": "Objectifs à valider manuellement",
@@ -402,7 +405,7 @@ CATEGORY_FILTERS = {
     "quetes_secondaires": ("quetes", "quetes_secondaires", "Quêtes secondaires"),
     "souvenirs": ("quetes", "souvenirs", "Souvenirs"),
     "korogus": ("collections", "korogus", "Korogus"),
-    "compendium": ("collections", "compendium", "Compendium"),
+    "compendium": ("collections", "compendium", "Encyclopédie"),
     "armures": ("collections", "armures", "Armures possédées"),
     "armures_max": ("collections", "armures_max", "Armures 4 étoiles"),
     "equipements_particuliers": ("collections", "equipements_particuliers", "Équipements particuliers"),
@@ -418,7 +421,7 @@ CATEGORY_FILTERS = {
     "medailles_kilton": ("progression", "medailles_kilton", "Médailles de Kilton"),
     "recompenses_uniques": ("progression", "recompenses_uniques", "Récompenses uniques"),
     "objets_speciaux": ("progression", "objets_speciaux", "Objets spéciaux et DLC"),
-    "bonus_expansion": ("dlc", "bonus_expansion", "Trois coffres bonus de l'Expansion Pass"),
+    "bonus_expansion": ("dlc", "bonus_expansion", "Trois coffres bonus du pass d'extension"),
     "ameliorations_prodiges": ("dlc", "ameliorations_prodiges", "Pouvoirs des Prodiges +"),
     "fonctionnalites_dlc": ("dlc", "fonctionnalites_dlc", "Mode Empreintes et mode Expert"),
     "tresors_chiens": ("manuel", "tresors_chiens", "Trésors indiqués par les chiens"),
@@ -521,8 +524,8 @@ def _apply_cartography_reference(catalog: dict) -> dict:
     gear_points = {
         "filet-royal": (-1449.49, 1269.01, "Relais de l'Orée de la Plaine"),
         "selle-royale": (-1449.49, 1269.01, "Relais de l'Orée de la Plaine"),
-        "filet-chevalier": (-231.20, 3259.88, "Camp d'archerie montée"),
-        "selle-chevalier": (-231.20, 3259.88, "Camp d'archerie montée"),
+        "filet-chevalier": (-231.20, 3259.88, "Guichet de tir à l'arc"),
+        "selle-chevalier": (-231.20, 3259.88, "Guichet de tir à l'arc"),
         "filet-extravagant": (529.25, 3462.80, "Relais des Alpages - parcours d'obstacles"),
         "selle-extravagante": (529.25, 3462.80, "Relais des Alpages - parcours d'obstacles"),
     }
@@ -559,7 +562,7 @@ def _enrich_service_names(catalog: dict) -> None:
     labels = {
         "statue_deesse": "Statue de la Déesse", "marmite": "Marmite", "radeau": "Radeau",
         "kilton": "Boutique de Kilton", "auberge": "Auberge",
-        "boutique_armures": "Boutique d'armures", "magasin_general": "Magasin général",
+        "boutique_armures": "Boutique de vêtements", "magasin_general": "Commerce",
         "bijouterie": "Bijouterie",
     }
     anchors = [item for item in [*catalog.get("locations", []), *catalog.get("map_layers", [])]
@@ -589,7 +592,7 @@ def _enrich_service_names(catalog: dict) -> None:
                 item["x"] - anchor["x"], item["z"] - anchor["z"]))
             distance = round(math.hypot(item["x"] - nearest["x"], item["z"] - nearest["z"]))
             item["technical_name"] = item["name"]
-            item["name"] = f"{item.get('subtype') or label} - près de {nearest['name']}"
+            item["name"] = f"{item.get('subtype') or label} - près {near(nearest['name'])}"
             item["nearby"] = nearest["name"]
             item["nearby_distance_m"] = distance
 
@@ -623,9 +626,7 @@ def _scope_metadata(item: dict) -> None:
             "coverage_scope": "confirmed_subset",
             "coverage_label": "Placements fixes uniquement - rencontres dynamiques exclues",
             "coverage_note": (
-                "Ce point appartient aux placements fixes du jeu. Les Yigas générés "
-                "dynamiquement par AutoPlacementMgr n'ont pas de coordonnées stables "
-                "et ne sont pas prétendus exhaustifs."
+                "Ce point fait partie des emplacements fixes du jeu. Les autres Yigas apparaissent selon la zone et l'avancée de la quête : ils n'ont pas de position fixe et la liste n'est pas exhaustive."
             ),
         })
     elif layer_type in {"enemy_sentry", "enemy_guardian_scout", "quest_objective"}:
@@ -714,9 +715,12 @@ def _evaluate_manual(items: Iterable[dict], category: str) -> dict:
 
 def _treasure_filter(item: dict) -> tuple[str, str]:
     text = f"{item.get('name', '')} {item.get('contenu', '')}".lower()
+    # Horse gear keeps the wording its rules were written for.
+    for gear in ("filet", "selle"):
+        text = text.replace(f"{gear} archéonique", f"{gear} antique")
     rules = (
         (("royal guard", "garde royal", "master sword", "épée de légende", "travel medallion", "amulette de téléportation", "maracas de noïa", "sept joyaux"), "unique", "Objets uniques"),
-        (("armor", "shirt", "tunic", "trousers", "boots", "helmet", "helm", "mask", "armure", "tunique", "pantalon", "bottes", "casque", "masque", "grèves", "coiffe", "culotte", "couronne", "cagoule", "collant", "combinaison", "maillot", "doublet", "gilet", "bandana", "gants", "souliers"), "vetement", "Vêtements"),
+        (("armor", "shirt", "tunic", "trousers", "boots", "helmet", "helm", "mask", "armure", "tunique", "pantalon", "bottes", "casque", "masque", "grèves", "coiffe", "culotte", "couronne", "cagoule", "collant", "chausses", "combinaison", "maillot", "doublet", "gilet", "bandana", "gants", "souliers"), "vetement", "Vêtements"),
         (("bow", "arc"), "arc", "Arcs"),
         (("shield", "bouclier"), "bouclier", "Boucliers"),
         (("spear", "lance", "halberd", "hallebarde", "trident", "javelot", "harpon", "fourche"), "lance", "Lances"),
@@ -765,7 +769,7 @@ def _prepare_map_layers(items: Iterable[dict]) -> list[dict]:
         "enemy_chuchu": ("monstres", "chuchus", "Chuchus"),
         "enemy_keese": ("monstres", "chauves_souris", "Chauves-souris"),
         "enemy_octorok": ("monstres", "octos", "Octos"),
-        "enemy_sky_octorok": ("monstres", "octos_aeriens", "Octos aériens - mode expert"),
+        "enemy_sky_octorok": ("monstres", "octos_aeriens", "Octociels - mode expert"),
         "enemy_wizzrobe": ("monstres", "sorciers", "Sorciers"),
         "enemy_yiga": ("monstres", "yigas", "Yigas fixes"),
         "enemy_lynel": ("monstres", "lynels", "Lynels"),
@@ -786,8 +790,8 @@ def _prepare_map_layers(items: Iterable[dict]) -> list[dict]:
         "radeau": ("services", "radeaux", "Radeaux"),
         "kilton": ("services", "kilton", "Kilton"),
         "auberge": ("services", "auberges", "Auberges"),
-        "boutique_armures": ("services", "boutiques_armures", "Boutiques d'armures"),
-        "magasin_general": ("services", "magasins_generaux", "Magasins généraux"),
+        "boutique_armures": ("services", "boutiques_armures", "Boutiques de vêtements"),
+        "magasin_general": ("services", "magasins_generaux", "Commerces"),
         "bijouterie": ("services", "bijouteries", "Bijouteries"),
         "quest_objective": ("quetes", "objectifs_quete", "Objectifs et destinations de quête"),
     }
@@ -896,8 +900,7 @@ def _filter_scope_audit(items: list[dict], groups: list[dict], save_mode: str) -
             "id": "yigas_dynamiques", "label": "Rencontres dynamiques de Yigas",
             "placement_kind": "dynamic_unmapped", "mapped_count": 0,
             "claim": (
-                "AutoPlacementMgr choisit les apparitions selon la zone et l'état de la quête ; "
-                "elles n'ont pas de coordonnées permanentes et sont volontairement exclues."
+                "Le jeu choisit ces apparitions selon la zone et l'état de la quête ; elles n'ont pas de position permanente et sont volontairement exclues."
             ),
             "source_url": "https://zeldamods.org/wiki/Yiga_Clan_member_spawns",
         }],
@@ -1015,7 +1018,7 @@ def _official_map(catalog: dict, flags: dict[str, object]) -> dict:
                          "aucune progression DLC détectée ; formule jeu de base sélectionnée automatiquement",
         "visible_dans_le_jeu": _done(flags.get("GameClear")),
         "condition_affichage": "Le jeu affiche ce compteur après la première victoire contre Ganon.",
-        "note": "Compteur de carte officiel : chaque marqueur a le même poids. Les quêtes, coffres, souvenirs et le compendium n'y participent pas.",
+        "note": "Compteur de carte officiel : chaque marqueur a le même poids. Les quêtes, coffres, souvenirs et l'encyclopédie n'y participent pas.",
     }
 
 
@@ -1338,7 +1341,7 @@ def _guide_audit(items: list[dict], map_layers: list[dict]) -> dict:
             "BotW Unexplored et Zelda Dungeon pour les correspondances, parcours et contrôles individuels",
             "ObjMap pour les paramètres individuels et groupes d'acteurs des 1 361 coffres du monde",
             "Zelda Dungeon pour les propriétés des coffres et les mécanismes des sanctuaires et donjons",
-            "Compendium d'Hyrule et fiches Zelda Dungeon pour les variantes, points faibles et phases des boss",
+            "Encyclopédie d'Hyrule et fiches Zelda Dungeon pour les variantes, points faibles et phases des boss",
         ],
     }
 
@@ -1351,7 +1354,7 @@ def _nomenclature_audit(items: list[dict], map_layers: list[dict]) -> dict:
     forbidden = tuple(reference.get("forbidden_visible_tokens", [])) + (
         "rouge/de base", "bleu/intermédiaire", "blanc/noir", "main_quests",
         "shrine_quests", "side_quests", "pyschologique", "quans s'arrêter",
-        "Malanya", "Filet archéonique", "Selle archéonique", "Bouclier Hylien",
+        "Malanya", "Filet antique", "Selle antique", "Bouclier Hylien",
         "Hyrule central",
     )
     issues = []
@@ -1427,7 +1430,7 @@ def _nomenclature_audit(items: list[dict], map_layers: list[dict]) -> dict:
         actual = compendium_by_id.get(internal_id)
         if actual is None:
             issues.append({"tracking_id": internal_id, "champ": "compendium",
-                           "valeur": None, "motif": "entrée du compendium absente"})
+                           "valeur": None, "motif": "entrée de l'encyclopédie absente"})
             continue
         for field, expected_value in expected.items():
             if actual.get(field) != expected_value:
@@ -1456,6 +1459,18 @@ def _nomenclature_audit(items: list[dict], map_layers: list[dict]) -> dict:
     }
 
 
+def _add_nearby_phrases(value) -> None:
+    """Give the French interface each place name already agreed after "près"."""
+    if isinstance(value, dict):
+        if isinstance(value.get("nearby"), str) and value["nearby"]:
+            value["nearby_phrase"] = near(value["nearby"])
+        for child in value.values():
+            _add_nearby_phrases(child)
+    elif isinstance(value, list):
+        for child in value:
+            _add_nearby_phrases(child)
+
+
 def analyze(flags: dict[str, object], inventory: list[dict] | None = None,
             save_context: dict | None = None,
             *, use_precompiled_nomenclature_audit: bool = True) -> dict:
@@ -1478,7 +1493,7 @@ def analyze(flags: dict[str, object], inventory: list[dict] | None = None,
         ("hinox", "Hinox", "hinoxes", "flags", False),
         ("talus", "Lithoroks", "taluses", "flags", False),
         ("moldarquors", "Moldarquors", "moldugas", "flags", False),
-        ("compendium", "Compendium d'Hyrule", "compendium", "flags", False),
+        ("compendium", "Encyclopédie d'Hyrule", "compendium", "flags", False),
         ("armures", "Armures améliorables possédées", "armor_owned", "armor", False),
         ("armures_max", "Armures au niveau maximal", "armor_owned", "armor_max", False),
         ("equipements_particuliers", "Équipements particuliers possédés", "special_armor", "inventory", False),
@@ -1492,9 +1507,9 @@ def analyze(flags: dict[str, object], inventory: list[dict] | None = None,
         # These two views detail achievements already counted elsewhere.
         ("creatures_divines", "Créatures divines", "divine_beasts", "flags", True),
         ("bosses_scenarises", "Boss scénarisés et DLC", "scripted_bosses", "flags", True),
-        ("bonus_expansion", "Coffres bonus de l'Expansion Pass", "expansion_bonus_chests", "flags", True),
+        ("bonus_expansion", "Coffres bonus du pass d'extension", "expansion_bonus_chests", "flags", True),
         ("ameliorations_prodiges", "Pouvoirs des Prodiges améliorés", "champion_upgrades", "flags", True),
-        ("fonctionnalites_dlc", "Fonctionnalités de l'Expansion Pass", "dlc_features", "features", True),
+        ("fonctionnalites_dlc", "Fonctionnalités du pass d'extension", "dlc_features", "features", True),
         ("tresors_chiens", "Trésors indiqués par les chiens", "manual_dogs", "manual", True),
     )
     categories = {}
@@ -1540,7 +1555,7 @@ def analyze(flags: dict[str, object], inventory: list[dict] | None = None,
     filter_groups = _filter_groups(all_items)
     save_mode = "expert" if effective_context.get("mode") == "expert" else "normal"
     cartography_audit = _cartography_quality_audit(all_items, catalog.get("cartography_audit", {}))
-    return {
+    report = {
         "schema_version": 17,
         "categories": categories,
         "synthese": {
@@ -1580,9 +1595,11 @@ def analyze(flags: dict[str, object], inventory: list[dict] | None = None,
             "cartographique_informatif": [group["label"] for group in _filter_groups(map_layers)],
             "manuel": ["Trésors de chiens"],
             "non_mesurable_fiablement": [
-                "Tous les coffres du monde (beaucoup n'ont pas de flag permanent)",
+                "Tous les coffres du monde (le jeu ne mémorise pas l'ouverture de beaucoup d'entre eux)",
                 "Tous les ennemis ordinaires (réapparition à la lune de sang)",
                 "Objets consommables et armes cassables",
             ],
         },
     }
+    _add_nearby_phrases(report)
+    return report

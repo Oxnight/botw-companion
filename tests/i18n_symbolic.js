@@ -1,4 +1,5 @@
 const vm = require('node:vm');
+const assert = require('node:assert/strict');
 const {localize} = require('./i18n_context.js');
 const entities = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&#39;': "'"};
 const decode = value => value.replace(/&(?:amp|lt|gt|quot|#x27|#39);/g, entity => entities[entity]);
@@ -16,7 +17,7 @@ function concat(parts) {
   return result.length === 1 ? result[0] : {concat: result};
 }
 
-function normalized(tree, locale) {
+function normalized(tree, locale, reviewedText = {}) {
   // Compare expression ASTs and literal text after resolving message wrappers.
   // Browser tests cover rendering and escaping beyond this comparison.
   const context = localize(vm.createContext({}), locale);
@@ -53,7 +54,11 @@ function normalized(tree, locale) {
         values[property.key.name] = `PLACEHOLDER${i}END`;
         expressions[i] = normalize(property.value);
       });
-      const text = decode(context.BOTWI18n.t(key, values));
+      let text = decode(context.BOTWI18n.t(key, values));
+      if (Object.hasOwn(reviewedText, key)) {
+        assert.equal(text, reviewedText[key].after, key);
+        text = reviewedText[key].before;
+      }
       return concat(text.split(/(PLACEHOLDER\d+END)/g).map(value =>
         /^PLACEHOLDER\d+END$/.test(value) ? expressions[value.match(/\d+/)[0]] : value));
     }

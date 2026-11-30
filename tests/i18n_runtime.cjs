@@ -8,11 +8,38 @@ const runtime = fs.readFileSync('botw_companion/web/i18n.js', 'utf8');
 const language = fs.readFileSync('botw_companion/web/language.js', 'utf8');
 const session = fs.readFileSync('botw_companion/web/browser_session.js', 'utf8');
 
+test('completion blockers accept both a single objective and several objectives', () => {
+  for (const [locale, label] of [['en', 'left to reach 100% completion'], ['fr', 'à terminer pour atteindre 100 %']]) {
+    const context = vm.createContext({});
+    localize(context, locale);
+    for (const count of [1, 2]) {
+      assert.equal(context.BOTWI18n.t('rendercompletionblockers-items-prevent-100-completion', {value0: String(count)}), count + ' ' + label);
+    }
+  }
+});
+
+test('the results button uses the singular only for a single remaining result', () => {
+  const cases = [
+    ['en', 'Show 1 more result • 1 remaining', 'Show 2 more results • 2 remaining'],
+    ['fr', 'Afficher 1 résultat supplémentaire • 1 restant', 'Afficher 2 résultats supplémentaires • 2 restants'],
+  ];
+  for (const [locale, singular, plural] of cases) {
+    const {BOTWI18n} = localize(vm.createContext({}), locale);
+    for (const [count, expected] of [[1, singular], [2, plural]]) {
+      assert.equal(BOTWI18n.t('renderitems-show-more-results-remaining', {
+        count, value0: String(count), value1: String(count), value2: count === 1 ? '' : 's',
+        value3: '</button>', value4: '<button>',
+      }), '<button>' + expected + '</button>');
+    }
+  }
+});
+
 for (const damaged of [undefined, {locale: {id: 'fr', format_locale: 'fr'}, registry: {locales: {fr: {}}}, contract: {missing: {params: []}}, messages: 'broken = {'}]) {
   test(`${damaged ? 'malformed' : 'missing'} catalog: bounded localized emergency UI and no storage/session actions`, () => {
     let ready, rendered, replacements = 0;
-    const document = {querySelector: () => ({content: 'Synthetic emergency 日本語'}),
+    const document = {currentScript: {}, querySelector: () => ({content: 'Synthetic emergency 日本語'}),
       addEventListener(type, callback) {assert.equal(type, 'DOMContentLoaded'); ready = callback;},
+      getElementById() {assert.fail('The application entry must stay inert on catalog failure');},
       createElement: tag => ({tag, append(value) {this.child = value;}}),
       body: {replaceChildren(node) {rendered = node; replacements++;}}};
     const context = vm.createContext({document, BOTWLocaleData: damaged});
@@ -26,6 +53,26 @@ for (const damaged of [undefined, {locale: {id: 'fr', format_locale: 'fr'}, regi
     assert.equal(rendered.child.child.textContent, 'Synthetic emergency 日本語');
   });
 }
+
+test('a verified catalog starts the classic app script only for the current document', () => {
+  for (const navigating of [false, true]) {
+    let ready;
+    const scripts = [];
+    const entry = {dataset: {src: '/app.js?lang=en'}, replaceWith: script => scripts.push(script)};
+    const document = {
+      currentScript: {}, documentElement: {dataset: navigating ? {languageNavigation: 'true'} : {}},
+      addEventListener(type, callback) {assert.equal(type, 'DOMContentLoaded'); ready = callback;},
+      getElementById(id) {assert.equal(id, 'applicationEntry'); return entry;},
+      createElement(tag) {assert.equal(tag, 'script'); return {};},
+    };
+    const context = localize(vm.createContext({document}), 'en');
+    assert.equal(context.BOTWI18n.failed, false);
+    assert.equal(scripts.length, 0);
+    ready();
+    assert.equal(scripts.length, navigating ? 0 : 1);
+    if (!navigating) assert.equal(scripts[0].src, '/app.js?lang=en');
+  }
+});
 
 test('catalog scripts contain only JSON assignment and runtime requires no eval or network', () => {
   for (const locale of ['fr', 'en']) {
@@ -71,7 +118,11 @@ test('browser selection keeps URL, cookie, storage and document precedence with 
   }
 });
 
-for (const [locale, expected] of [['fr', 'Cet onglet BOTW Companion n’est plus actif'], ['en', 'This BOTW Companion tab is inactive']]) {
+for (const [locale, title, body] of [
+  ['fr', 'Cet onglet BOTW Companion n’est plus actif',
+    'L’application mise à jour est ouverte dans un autre onglet. Tu peux fermer celui-ci.'],
+  ['en', 'This BOTW Companion tab is inactive', 'The updated app is open in another tab. You can close this one.'],
+]) {
   test(`${locale}: retired-tab explanation uses resources available before report loading`, () => {
     let rendered, replacements = 0;
     const document = {createElement: tag => ({tag, append(...values) {this.children = values;}}),
@@ -82,7 +133,9 @@ for (const [locale, expected] of [['fr', 'Cet onglet BOTW Companion n’est plus
     vm.runInContext(session.slice(session.indexOf('    function retire()'), session.indexOf('    function begin(')), context);
     vm.runInContext('retire(); retire();', context);
     assert.equal(replacements, 1);
-    assert.equal(rendered.children[0].children[0].textContent, expected);
+    const [heading, explanation] = rendered.children[0].children;
+    assert.equal(heading.textContent, title);
+    assert.equal(explanation.textContent, body);
   });
 }
 

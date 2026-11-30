@@ -1,6 +1,10 @@
+import re
 import unittest
 
+from pathlib import Path
+
 from botw_companion.analyzer import analyze
+from botw_companion.french_places import near
 from botw_companion.resources import (load_catalog, load_nomenclature_reference,
                                       load_solution_reference)
 
@@ -14,6 +18,94 @@ class FrenchLocalizationTests(unittest.TestCase):
         self.assertEqual(by_id("side_quests", "miskothegreatbandit")["name"], "Le trésor de Lambda")
         self.assertEqual(by_id("memories", "apremonition")["name"], "Le présage")
         self.assertEqual(by_id("armor_owned", "Armor_116_Upper")["name"], "Tunique de Prodige")
+
+    def test_french_interface_receives_the_agreed_place_phrase(self):
+        from botw_companion.i18n.presentation import present
+        items = [item for item in analyze({})["map_layers"] if item.get("nearby")]
+        self.assertTrue(items)
+        self.assertTrue(all(item["nearby_phrase"] == near(item["nearby"]) for item in items))
+        # Every report is built by analyze(), so no place name may lack its phrase.
+        pending = [analyze({})]
+        while pending:
+            value = pending.pop()
+            if isinstance(value, dict):
+                if value.get("nearby"):
+                    self.assertEqual(value.get("nearby_phrase"), near(value["nearby"]))
+                pending.extend(value.values())
+            elif isinstance(value, list):
+                pending.extend(value)
+        shown = present(items[0], "en")
+        self.assertEqual(shown["nearby_phrase"], shown["nearby"])
+
+    def test_joined_progress_step_leaves_no_french_behind(self):
+        from botw_companion.i18n.presentation import translate_text
+        step = "Progression interne détectée - Le journal a enregistré : Fleur obtenue."
+        self.assertEqual(translate_text(step, "en"),
+                         "Internal progress detected - The quest log recorded: Flower obtained.")
+
+    def test_russian_game_titles_are_quoted_once(self):
+        import json
+        from pathlib import Path
+        game = json.loads((Path(__file__).resolve().parents[1] / "botw_companion/locales/ru/game.json").read_text(encoding="utf-8"))
+        for section, prefixes in (("trials_by_id", ("",)), ("names_by_id", ("main_quests:", "side_quests:", "shrine_quests:"))):
+            for identity, name in game[section].items():
+                if identity.startswith(prefixes):
+                    self.assertRegex(name, r"^«[^«»]+»$", identity)
+
+    def test_armor_outside_any_set_is_not_called_a_set(self):
+        text = repr(analyze({}))
+        self.assertIn("Pièce hors ensemble", text)
+        self.assertNotIn("l'ensemble sans ensemble", text)
+
+    def test_sword_trial_rooms_use_the_game_enemy_names(self):
+        from botw_companion.resources import load_solution_reference
+        text = " ".join(f"{room['enemies']} {room['strategy']}" for room in load_solution_reference()["trial_rooms"])
+        for unofficial in ("Sorcier météore", "crache-", "juniors", "argenté", "Octo des rochers", "Octos d'eau"):
+            self.assertNotIn(unofficial, text)
+
+    def test_every_macos_update_state_message_has_an_exact_translation(self):
+        import json
+        root = Path(__file__).resolve().parents[1] / "botw_companion"
+        relay = (root / "macos_update_relay.sh").read_text(encoding="utf-8")
+        messages = set(re.findall(r'write_state \w+ "([^"]+)"', relay))
+        self.assertGreaterEqual(len(messages), 24)
+        prose = json.loads((root / "locales/en/prose.json").read_text(encoding="utf-8"))["strings"]
+        self.assertEqual(messages - prose.keys(), set())
+
+    def test_joined_lists_follow_each_language_punctuation(self):
+        from botw_companion.i18n.presentation import present
+        item = {"contenu": "Rubis ; Opale brute"}
+        self.assertNotIn(" ; ", present(item, "en")["contenu"])
+        self.assertEqual(present(item, "fr")["contenu"], item["contenu"])
+
+    def test_armor_upgrade_quantities_match_the_game_recipes(self):
+        # Checked against the game's recipe files; the third-party tracker used
+        # to build the catalog disagreed on these ten quantities.
+        by_name = {entry["name"]: entry for entry in load_catalog()["armor_owned"]}
+        amounts = lambda name, level: sorted(m["quantity"] for m in by_name[name]["recettes"][level])
+        self.assertEqual(amounts("Bottes des sables", "3"), [2, 15])
+        self.assertEqual(amounts("Bottes des sables", "4"), [4, 15])
+        self.assertEqual(amounts("Casque de pierre", "2"), [3, 4])
+        self.assertEqual(amounts("Casque de pierre", "4"), [2, 5])
+        self.assertEqual(amounts("Casque de soldat", "3"), [2, 2])
+        self.assertEqual(amounts("Casque de soldat", "4"), [2, 2])
+        for name in ("Armure de soldat", "Jambières de soldat"):
+            self.assertEqual(amounts(name, "3"), [1, 3])
+            self.assertEqual(amounts(name, "4"), [2, 2])
+
+    def test_compendium_tabs_use_the_game_names_in_every_language(self):
+        from botw_companion.i18n.presentation import present
+        entries = analyze({})["categories"]["compendium"]["elements"]
+        sections = {item["section"] for item in entries}
+        self.assertEqual(sections, {"Animaux", "Monstres", "Matériaux", "Armes", "Trésors"})
+        shown = {item["section"]: present(item, "en")["section"] for item in entries}
+        self.assertEqual(shown, {"Animaux": "Creatures", "Monstres": "Monsters", "Matériaux": "Materials",
+                                 "Armes": "Equipment", "Trésors": "Treasure"})
+
+    def test_zora_is_lowercase_only_as_an_adjective(self):
+        from botw_companion.localization import localize_editorial_text
+        self.assertEqual(localize_editorial_text("Retourne au domaine Zora."), "Retourne au domaine Zora.")
+        self.assertEqual(localize_editorial_text("Zora Armor"), "Armure zora")
 
     def test_localization_does_not_change_technical_ids(self):
         import json
@@ -54,7 +146,7 @@ class FrenchLocalizationTests(unittest.TestCase):
         self.assertEqual(reference["locale"], "fr-FR")
         self.assertGreaterEqual(len(reference["exact"]), 100)
         self.assertEqual(len(reference["armor_recipe_materials_by_id"]), 81)
-        self.assertEqual(len(reference["compendium_overrides_by_id"]), 9)
+        self.assertEqual(len(reference["compendium_overrides_by_id"]), 12)
         self.assertTrue(reference["forbidden_visible_tokens"])
         self.assertTrue(reference["sources"])
 
@@ -113,7 +205,7 @@ class FrenchLocalizationTests(unittest.TestCase):
         self.assertTrue(audit["champs_de_fiches_controles_recursivement"])
         self.assertEqual(audit["recettes_armures_controlees"], 514)
         self.assertEqual(audit["materiaux_recettes_uniques"], 81)
-        self.assertEqual(audit["variantes_gardien_controlees"], 9)
+        self.assertEqual(audit["variantes_gardien_controlees"], 12)
         self.assertEqual(audit["statut"], "complet")
         self.assertEqual(audit["anomalies"], [])
 
@@ -154,7 +246,14 @@ class FrenchLocalizationTests(unittest.TestCase):
         import re
         self.assertEqual(len(bosses), 84)
         self.assertFalse(any(re.search(r" \d+$", item["name"]) for item in bosses))
-        self.assertTrue(all(" - près de " in item["name"] and item.get("nearby") for item in bosses))
+        self.assertTrue(all(item.get("nearby") and item["name"].endswith(" - près " + near(item["nearby"]))
+                            for item in bosses))
+        self.assertFalse(any(re.search(r"près de [A-ZÀ-ÝÎ][a-zà-ÿ]+ (de|du|des) ", item["name"]) for item in bosses))
+        self.assertEqual(near("Quais"), "des quais")
+        self.assertEqual(near("Relais du lac"), "du relais du lac")
+        self.assertEqual(near("Île Finalis"), "de l'île Finalis")
+        self.assertEqual(near("Ancien parc de la forêt"), "de l'ancien parc de la forêt")
+        self.assertEqual(near("Vah'Ruta"), "de Vah'Ruta")
 
 
 if __name__ == "__main__":

@@ -341,6 +341,24 @@ class WindowsLauncherTests(unittest.TestCase):
         self.assertEqual((reserved, kind), (0, 1))
         self.assertGreaterEqual(count, 8)
 
+    def test_source_install_scripts_speak_the_windows_language(self):
+        windows = Path(__file__).resolve().parents[1] / "windows"
+        raw = (windows / "Installer BOTW Companion.ps1").read_bytes()
+        # Windows PowerShell 5.1 needs the byte order mark for non-ASCII text.
+        self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+        installer = raw.decode("utf-8-sig")
+        tables = {}
+        for language in ("en", "fr", "ru"):
+            block = installer.split(f"    {language} = @{{", 1)[1].split("\n    }", 1)[0]
+            tables[language] = [line.split("=", 1)[0].strip() for line in block.splitlines() if "=" in line]
+        self.assertEqual(tables["en"], tables["fr"])
+        self.assertEqual(tables["en"], tables["ru"])
+        self.assertIn("Get-UICulture", installer)
+        self.assertIn("messages.txt", installer)
+        launcher = (windows / "BOTW Companion.vbs").read_bytes()
+        launcher.decode("ascii")  # Windows Script Host cannot read UTF-8.
+        self.assertIn(b"messages.txt", launcher)
+
     def test_installer_default_configuration_is_valid_json_shape(self):
         root = Path(__file__).resolve().parents[1]
         text = (root / "windows" / "Installer BOTW Companion.ps1").read_text(encoding="utf-8")

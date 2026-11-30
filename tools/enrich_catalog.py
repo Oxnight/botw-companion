@@ -22,6 +22,24 @@ def norm(value: str) -> str:
     return re.sub(r"[^a-z0-9]", "", value)
 
 
+def compendium_entries(canonical, flags, actor_names):
+    # Punctuation varies across sources, but each trailing + denotes another weapon.
+    def key(name):
+        return norm(name), len(name) - len(name.rstrip("+"))
+
+    comp_by_name = {key(item["name"]): item for item in canonical}
+    compendium = []
+    for flag in sorted(n for n in flags if n.startswith("IsRegisteredPictureBook_")):
+        actor = flag.removeprefix("IsRegisteredPictureBook_")
+        display = actor_names.get(actor, actor)
+        meta = comp_by_name.get(key(display))
+        if meta:
+            compendium.append({**meta, "id": actor, "flag": flag, "detection": "exacte"})
+    if len(compendium) != 394:
+        raise RuntimeError(f"Compendium incomplet : {len(compendium)}/394")
+    return sorted(compendium, key=lambda x: x["dlc_master_number"])
+
+
 SIDE_FLAGS = [
     "MinamihateeluMini_touzoku_Finish", "OldKorok_Help_Finish",
     "HutagoHatago_Ch_001_Finish", "Kakariko_Cha_003_Finish",
@@ -239,20 +257,9 @@ def main() -> None:
                      "detection": "flag exact du journal"})
     catalog["side_quests"] = side
 
-    # The internal names of the 394 compendium flags map unambiguously to the
-    # canonical English name. Distribute the link, not the raw third-party data.
     actor_names = json.loads(args.names.read_text())
-    comp_by_name = {norm(item["name"]): item for item in catalog["canonical"]["compendium"]}
-    compendium = []
-    for flag in sorted(n for n in hash_names.values() if n.startswith("IsRegisteredPictureBook_")):
-        actor = flag.removeprefix("IsRegisteredPictureBook_")
-        display = actor_names.get(actor, actor)
-        meta = comp_by_name.get(norm(display))
-        if meta:
-            compendium.append({**meta, "id": actor, "flag": flag, "detection": "exacte"})
-    if len(compendium) != 394:
-        raise RuntimeError(f"Compendium incomplet : {len(compendium)}/394")
-    catalog["compendium"] = sorted(compendium, key=lambda x: x["dlc_master_number"])
+    catalog["compendium"] = compendium_entries(
+        catalog["canonical"]["compendium"], hash_names.values(), actor_names)
 
     world_chests, dungeon_chests = [], []
     known_flags = set(hash_names.values())

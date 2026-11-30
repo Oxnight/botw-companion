@@ -661,8 +661,8 @@ async function runDesktop(browser, baseUrl, browserName) {
     "La date du slot sélectionné n'est pas rendue");
   assert(await page.locator("#saveCaptionFallback").isVisible(),
     "Le remplacement accessible de caption.jpg doit rester visible lorsque l'image manque");
-  assert((await page.locator("#completionBlockerSummary").textContent()).includes("empêchent le 100 %"),
-    "La liste des éléments qui empêchent le 100 % n'est pas rendue");
+  assert((await page.locator("#completionBlockerSummary").textContent()).includes("à terminer pour atteindre 100 %"),
+    "Le résumé des éléments à terminer pour atteindre 100 % n'est pas rendu");
   assert(await page.locator("#completionBlockerList li").count() > 0,
     "Le détail des catégories incomplètes est vide");
 
@@ -802,15 +802,15 @@ async function runDesktop(browser, baseUrl, browserName) {
   progress(browserName, "bureau:dsu");
   await page.waitForFunction(() => !document.querySelector("#toggleDsu").disabled);
   await page.locator("#toggleDsu").click();
-  await page.waitForFunction(() => document.querySelector("#dsuStatus").textContent.includes("prêt"));
+  await page.waitForFunction(() => document.querySelector("#dsuStatus").textContent === "Gyroscope prêt");
   await page.waitForFunction(() => document.querySelector("#dsuQuality").textContent === "Excellent");
-  assert((await page.locator("#dsuReceivedRate").textContent()).includes("199.8 Hz"),
+  assert(await page.locator("#dsuReceivedRate").textContent() === "199,8\u00a0Hz",
     "La fréquence gyro reçue n'est pas rendue");
   await page.locator("#dsuDiagnostic").evaluate(element => { element.open = true; });
   assert(await page.locator(".dsuMetrics").isVisible(),
     "Les mesures détaillées du gyroscope ne s'affichent pas");
   await page.locator("#toggleDsu").click();
-  await page.waitForFunction(() => document.querySelector("#dsuStatus").textContent === "Désactivé");
+  await page.waitForFunction(() => document.querySelector("#dsuStatus").textContent === "Gyroscope désactivé");
 
   progress(browserName, "bureau:rechargement");
   documentReloadStarted = true;

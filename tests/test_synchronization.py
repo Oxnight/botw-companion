@@ -276,6 +276,42 @@ class ReliableSaveSyncTests(unittest.TestCase):
         self.assertTrue(any("Passage du slot 0 au slot 1" in event["message"]
                             for event in result["synchronisation"]["events"]))
 
+    def test_slot_change_during_read_preserves_the_last_success_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "botw_companion.save.load_hashes", return_value={HASH: (3, "LastSaveTime_Lower")}
+        ):
+            root = Path(tmp)
+            fake_slot(root, "1", 10)
+            replacement = root / "7"
+
+            def read(path):
+                data = path.read_bytes()
+                if path.parent.name == "6" and path.name == "game_data.sav" and not replacement.exists():
+                    fake_slot(root, "7", 30)
+                return data
+
+            sync = ReliableSaveSync(
+                root, lambda: self.fail("Expected a snapshot"), stability_delay=0, read_bytes=read,
+                snapshot_payload_factory=lambda snapshot: {"result": snapshot.slot_path.name},
+            )
+            first = sync.check(include_report=True)
+            fake_slot(root, "6", 20)
+            failed = sync.check(include_report=True)
+            recovered = sync.check(include_report=True)
+
+        before = first["synchronisation"]
+        after = failed["synchronisation"]
+        self.assertFalse(failed["changed"])
+        self.assertEqual(failed["report"]["result"], "1")
+        self.assertEqual(after["status"], "ecriture_en_cours")
+        self.assertEqual(after["candidate_slot"], "6")
+        for key in ("slot", "save_mode", "save_timestamp", "last_success_at", "fingerprint", "report_revision"):
+            self.assertEqual(after[key], before[key], key)
+        self.assertEqual([event for event in after["events"] if event["kind"] == "succes"],
+                         [event for event in before["events"] if event["kind"] == "succes"])
+        self.assertEqual(recovered["report"]["result"], "7")
+        self.assertEqual(recovered["synchronisation"]["report_revision"], before["report_revision"] + 1)
+
     def test_incomplete_new_slot_is_reported_without_switching_backwards(self):
         with tempfile.TemporaryDirectory() as tmp, patch(
             "botw_companion.save.load_hashes", return_value={HASH: (3, "LastSaveTime_Lower")}

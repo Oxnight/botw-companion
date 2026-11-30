@@ -2,8 +2,23 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from unicodedata import normalize
 
+from .french_places import near
 from .guide_enrichment import enrich_guide
+
+
+def _verified(label: str) -> str:
+    """Agree the French participle with the puzzle family it describes."""
+    if label.startswith("Arbres "):
+        return "vérifiés"
+    masculine = ("Parcours", "Gland", "Motif", "Cercle", "Gros rocher", "Moulinet", "Ballon", "Rocher")
+    return "vérifié" if label.startswith(masculine) else "vérifiée"
+
+
+def _of(name: str) -> str:
+    """French "de" before a name, elided before a vowel."""
+    return f"d’{name}" if name[:1] in "AEÉÈIOUaeéèiou" else f"de {name}"
 
 
 def _step(title: str, instruction: str, state: str = "a_faire", **extra: object) -> dict:
@@ -17,7 +32,7 @@ def _state(done: bool, current: bool = False) -> str:
 def _position(item: dict) -> str:
     if item.get("x") is None or item.get("z") is None:
         return "Aucune coordonnée fiable n'est disponible pour cet objectif."
-    nearby = f", près de {item['nearby']}" if item.get("nearby") else ""
+    nearby = f", près {near(item['nearby'])}" if item.get("nearby") else ""
     return f"Rejoins X {item['x']:.1f}, Z {item['z']:.1f}{nearby}."
 
 
@@ -66,11 +81,11 @@ def _quest(item: dict, category: str, flags: dict[str, object]) -> dict:
         first = points[0]
         start_instruction = (
             f"Va à X {first['x']:.1f}, Z {first['z']:.1f}"
-            + (f", près de {first['nearby']}" if first.get("nearby") else "")
+            + (f", près {near(first['nearby'])}" if first.get("nearby") else "")
             + " puis parle au personnage présent ou déclenche l'événement indiqué par le journal."
         )
         if item.get("name") == "[Xenoblade Chronicles 2]":
-            start_instruction = "La quête est commandée automatiquement. Commence par le premier indice géographique ci-dessous."
+            start_instruction = "La quête s’ajoute automatiquement au journal. Commence par le premier indice géographique ci-dessous."
         steps.append(_step("Découvrir ou activer la quête", start_instruction,
                            _state(done or started, not started and not done), geo_point_index=0))
         active_stages = [stage["label"] for stage in item.get("quest_stage_flags", [])
@@ -91,7 +106,7 @@ def _quest(item: dict, category: str, flags: dict[str, object]) -> dict:
             steps.append(_step(
                 point["label"],
                 f"Rejoins X {point['x']:.1f}, Z {point['z']:.1f}"
-                + (f", près de {point['nearby']}" if point.get("nearby") else "") + ".",
+                + (f", près {near(point['nearby'])}" if point.get("nearby") else "") + ".",
                 point_state, geo_point_index=index,
             ))
     walkthrough = item.get("quest_walkthrough", {})
@@ -131,9 +146,9 @@ def _quest(item: dict, category: str, flags: dict[str, object]) -> dict:
         warnings.append("Le départ de la quête et le sanctuaire obtenu sont deux points distincts dans cette fiche.")
     return _base(
         item, category,
-        f"Cette {kind} est {status}. La fiche suit son départ, ses points connus et sa validation officielle.",
+        f"Cette {kind} {'est' if done or started else 'n’est'} {status}. La fiche suit son départ, ses points connus et sa validation officielle.",
         "Commence par l'étape marquée comme actuelle, puis sauvegarde après la mise à jour du journal.",
-        "Le flag officiel de fin du journal doit être enregistré dans la sauvegarde.",
+        "La sauvegarde doit indiquer que la quête est terminée dans le journal.",
         steps,
         tips=["Utilise les boutons Carte de la fiche pour afficher chaque étape sans ressaisir les coordonnées."],
         warnings=warnings,
@@ -154,7 +169,7 @@ def _shrine(item: dict, category: str, flags: dict[str, object]) -> dict:
               "Résous l'épreuve intérieure et rejoins l'autel.", _state(done, opened and not done)),
         _step("Récupérer le coffre facultatif", "Explore les salles annexes avant de quitter le sanctuaire.",
               _state(chest, opened and not chest)),
-        _step("Examiner l'autel", "Parle au moine et récupère l'emblème de triomphe.", _state(done)),
+        _step("Examiner l'autel", "Parle au guide spirituel et récupère l'emblème du triomphe.", _state(done)),
     ]
     if category == "coffres_sanctuaires":
         steps = [
@@ -162,14 +177,17 @@ def _shrine(item: dict, category: str, flags: dict[str, object]) -> dict:
             _step("Trouver et ouvrir le coffre", "Inspecte le parcours et les salles secondaires avant l'autel.", _state(done, not done)),
             _step("Sauvegarder", "Attends l'enregistrement du symbole de coffre à côté du sanctuaire.", _state(done)),
         ]
-        return _base(item, category, f"Coffre facultatif de {item.get('trial') or shrine_id or item.get('name', 'ce sanctuaire')}.",
+        trial = item.get("trial")
+        summary = (f"Coffre facultatif de l’épreuve « {trial} »." if trial
+                   else f"Coffre facultatif {_of(shrine_id or item.get('name', 'ce sanctuaire'))}.")
+        return _base(item, category, summary,
                      "Retourne dans le sanctuaire et cherche le coffre manquant.",
-                     "Le flag global de coffre du sanctuaire doit devenir vrai.", steps,
+                     "La sauvegarde doit indiquer que tous les coffres du sanctuaire ont été ouverts.", steps,
                      warnings=[item.get("raison", "Le coffre n'est pas encore validé.")])
     return _base(item, category,
                  f"Sanctuaire de la région {item.get('region') or 'inconnue'} : {item.get('trial') or 'épreuve non renseignée'}.",
                  "Rejoins le sanctuaire puis poursuis à partir de la première étape inachevée.",
-                 "L'autel doit être examiné et le flag Clear du sanctuaire enregistré.", steps,
+                 "L'autel doit être examiné et la réussite du sanctuaire enregistrée dans la sauvegarde.", steps,
                  tips=[f"Quête d'accès : {item['quest']}" if item.get("quest") else "Ce sanctuaire ne dépend pas d'une quête répertoriée."],
                  warnings=["Le coffre facultatif possède une validation séparée de celle du sanctuaire."])
 
@@ -190,11 +208,13 @@ def _chest(item: dict, category: str) -> dict:
         _step("Ouvrir le coffre", f"Ouvre ce coffre contenant : {content}.", _state(done, not done)),
         _step("Enregistrer l'ouverture", "Effectue une sauvegarde après l'ouverture.", _state(done)),
     ]
-    location = f" près de {item['nearby']}" if item.get("nearby") else ""
-    return _base(item, category, f"Coffre persistant de {sector}{location}. Contenu : {content}.",
+    location = f" près {near(item['nearby'])}" if item.get("nearby") else ""
+    initial = normalize("NFD", sector[0].lower())[0]
+    sector_prefix = "dans le secteur " if initial in "aeiouyæœ" else "de "
+    return _base(item, category, f"Coffre persistant {sector_prefix}{sector}{location}. Contenu : {content}.",
                  access_steps[0] if access_steps else "Rejoins sa position et ouvre-le.",
-                 "Le flag persistant propre à ce coffre doit être présent.", steps,
-                 warnings=["Seuls les coffres possédant un flag permanent peuvent être prouvés automatiquement."])
+                 "La sauvegarde doit indiquer que ce coffre précis a été ouvert.", steps,
+                 warnings=["Seule l'ouverture des coffres que le jeu mémorise définitivement peut être vérifiée automatiquement."])
 
 
 def _memory(item: dict, category: str) -> dict:
@@ -204,9 +224,9 @@ def _memory(item: dict, category: str) -> dict:
         _step("Examiner la lueur", "Place-toi dans la zone lumineuse et lance l'examen.", _state(done, not done)),
         _step("Regarder la cinématique", "Laisse la scène se terminer afin qu'elle soit inscrite dans les souvenirs.", _state(done)),
     ]
-    return _base(item, category, f"Souvenir {'DLC' if item.get('dlc') else 'du jeu de base'} localisé près de {item.get('nearby', 'ce point')}.",
+    return _base(item, category, f"Souvenir {'DLC' if item.get('dlc') else 'du jeu de base'} localisé près {near(item.get('nearby', 'ce point'))}.",
                  "Rejoins le point exact et déclenche la cinématique.",
-                 "Le flag de lecture de la cinématique doit être enregistré.", steps)
+                 "La sauvegarde doit indiquer que la cinématique a été vue.", steps)
 
 
 def _korok(item: dict, category: str) -> dict:
@@ -230,9 +250,9 @@ def _korok(item: dict, category: str) -> dict:
                        _state(done)))
     return _base(
         item, category,
-        f"{label} vérifiée individuellement - repère {detail.get('map_id', '?')}, guide {detail.get('guide_id', '?')}.",
+        f"{label} {_verified(label)} individuellement - repère {detail.get('map_id', '?')}, guide {detail.get('guide_id', '?')}.",
         detail.get("steps", ["Rejoins et résous l'énigme."])[0],
-        "La noix doit être remise et le flag individuel du Korogu activé.", steps,
+        "Tu dois recevoir la noix korogu, et ce Korogu doit être enregistré comme trouvé dans la sauvegarde.", steps,
         tips=[f"Secteur cartographique {detail.get('map_unit', item.get('secteur', 'inconnu'))}."],
     )
 
@@ -244,12 +264,12 @@ def _tower_or_place(item: dict, category: str) -> dict:
                  _step("Grimper jusqu'au sommet", "Utilise les plateformes et gère l'endurance jusqu'au terminal.", _state(done, not done)),
                  _step("Examiner le terminal", "Insère la tablette Sheikah pour révéler la région.", _state(done))]
         return _base(item, category, "Tour Sheikah servant de point de téléportation et de révélation cartographique.",
-                     "Atteins le sommet et active le terminal.", "Le flag d'activation de la tour doit être enregistré.", steps)
+                     "Atteins le sommet et active le terminal.", "L'activation de la tour doit être enregistrée dans la sauvegarde.", steps)
     steps = [_step("Rejoindre le lieu", _position(item), _state(done, not done)),
              _step("Entrer dans la zone de déclenchement", "Traverse la zone à pied jusqu'à voir son nom apparaître à l'écran.", _state(done, not done)),
              _step("Sauvegarder la découverte", "Attends l'enregistrement automatique ou effectue une sauvegarde.", _state(done))]
     return _base(item, category, "Lieu nommé participant au compteur officiel de la carte.",
-                 "Entre précisément dans sa zone de découverte.", "Le flag Location de ce lieu doit être enregistré.", steps,
+                 "Entre précisément dans sa zone de découverte.", "La découverte de ce lieu doit être enregistrée dans la sauvegarde.", steps,
                  warnings=["Un simple survol en paravoile peut ne pas déclencher le nom du lieu."])
 
 
@@ -266,8 +286,8 @@ def _boss(item: dict, category: str) -> dict:
              _step("Vaincre la créature", tactic, _state(done, not done)),
              _step("Enregistrer la victoire", "Ramasse les récompenses puis sauvegarde.", _state(done))]
     return _base(item, category, f"{kind} individuel suivi pour les médailles de Kilton.",
-                 f"Rejoins et bats ce {kind}.", "Son flag individuel de défaite doit être enregistré.", steps,
-                 warnings=["Une lune de sang peut faire réapparaître la créature, mais son premier flag de victoire reste acquis."])
+                 f"Rejoins et bats ce {kind}.", "Sa défaite doit être enregistrée dans la sauvegarde.", steps,
+                 warnings=["Une lune de sang peut faire réapparaître la créature, mais ta première victoire reste enregistrée."])
 
 
 def _compendium(item: dict, category: str) -> dict:
@@ -275,10 +295,10 @@ def _compendium(item: dict, category: str) -> dict:
     section = item.get("section") or "catégorie non renseignée"
     steps = [_step("Trouver le sujet", f"Cherche {item['name']} dans la section {section}.", _state(done, not done)),
              _step("Prendre une photo reconnue", "Cadre le sujet jusqu'à ce que son nom apparaisse, puis déclenche l'appareil photo.", _state(done, not done)),
-             _step("Enregistrer l'entrée", "Vérifie que la nouvelle fiche apparaît dans le compendium.", _state(done))]
-    return _base(item, category, f"Entrée n° {item.get('number', '-')} de la section {section} du compendium.",
+             _step("Enregistrer l'entrée", "Vérifie que la nouvelle fiche apparaît dans l'encyclopédie.", _state(done))]
+    return _base(item, category, f"Entrée n° {item.get('number') or item.get('dlc_number') or item.get('master_number') or '-'} de la section {section} de l'encyclopédie.",
                  "Photographie le sujet ou achète sa photo au laboratoire antique lorsque cette option est disponible.",
-                 "Le flag IsRegisteredPictureBook propre à cette entrée doit être vrai.", steps,
+                 "Cette fiche doit être enregistrée dans la sauvegarde.", steps,
                  tips=["Les photos achetées comptent comme les photos prises par Link."])
 
 
@@ -300,7 +320,8 @@ def _armor(item: dict, category: str) -> dict:
         if upgrade and upgrade.get("possible"):
             action += " Tous les matériaux nécessaires sont déjà dans la sacoche."
     condition = "La pièce doit être présente dans l'inventaire." if not maximal else "La variante exacte de niveau 4 doit être présente dans l'inventaire."
-    return _base(item, category, f"Pièce de l'ensemble {item.get('set') or 'sans ensemble'}, emplacement {item.get('body_part') or 'inconnu'}.",
+    belonging = f"Pièce de l'ensemble {item['set']}" if item.get("set") not in (None, "", "sans ensemble") else "Pièce hors ensemble"
+    return _base(item, category, f"{belonging}, emplacement {item.get('body_part') or 'inconnu'}.",
                  action, condition, steps,
                  warnings=["Les équipements amiibo peuvent dépendre d'un tirage aléatoire."] if item.get("amiibo") else [])
 
@@ -382,11 +403,11 @@ def _build_guide_v1(item: dict, category: str, flags: dict[str, object]) -> dict
         separate = item.get("feature") == "master_mode"
         return _base(
             item, category,
-            "Fonctionnalité fournie par le premier pack de l'Expansion Pass.",
+            "Fonctionnalité fournie par le premier pack du pass d'extension.",
             "Ouvre une sauvegarde du mode Expert." if separate else
             "Ouvre la carte puis sélectionne le Mode Empreintes.",
-            "L'Expansion Pass doit être détecté ; le mode Expert utilise une sauvegarde séparée.",
-            [_step("Vérifier l'Expansion Pass", "Charge une sauvegarde créée avec l'Expansion Pass installé.",
+            "Le pass d'extension doit être détecté ; le mode Expert utilise une sauvegarde séparée.",
+            [_step("Vérifier le pass d'extension", "Charge une sauvegarde créée avec le pass d'extension installé.",
                    _state(available, not available)),
              _step("Ouvrir la fonctionnalité",
                    "Choisis le mode Expert à l'écran-titre." if separate else
@@ -400,7 +421,7 @@ def _build_guide_v1(item: dict, category: str, flags: dict[str, object]) -> dict
     done = item.get("termine", False)
     return _base(item, category, "Objectif individuel du catalogue BOTW.",
                  "Consulte ses métadonnées et accomplis l'action associée.",
-                 "Son flag persistant doit être enregistré.",
+                 "Son accomplissement doit être enregistré dans la sauvegarde.",
                  [_step("Rejoindre l'objectif", _position(item), _state(done, not done)),
                   _step("Valider", "Accomplis l'objectif puis sauvegarde.", _state(done))],
                  warnings=["Cette catégorie utilise la fiche universelle de secours."])

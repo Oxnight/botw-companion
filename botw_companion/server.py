@@ -17,7 +17,7 @@ import threading
 from urllib.parse import parse_qs, unquote, urlsplit
 import webbrowser
 
-from .i18n import resolve, default_locale, locale_resource, download_header
+from .i18n import resolve, default_locale, locale_resource, download_header, message
 from .i18n.presentation import present
 from .backup import CompanionBackup
 from .browser_handoff import BrowserHandoff
@@ -173,6 +173,12 @@ def serve(payload_factory, port: int = 8765, open_browser: bool = True,
         finally:
             request_server_shutdown("mise_a_jour")
 
+    def localization_failure(language: str) -> str:
+        try:
+            return message('localization-unavailable', language)
+        except (OSError, ValueError, KeyError, TypeError):
+            return "Localization resources are unavailable."
+
     class Handler(BaseHTTPRequestHandler):
         def setup(self) -> None:
             super().setup()
@@ -221,7 +227,7 @@ def serve(payload_factory, port: int = 8765, open_browser: bool = True,
                 try:
                     payload = present(payload, language)
                 except (OSError, ValueError, KeyError, TypeError):
-                    status, payload = 503, {"erreur": "Localization resources are unavailable."}
+                    status, payload = 503, {"erreur": localization_failure(language)}
             body = json.dumps(payload, ensure_ascii=False).encode()
             compressed = len(body) >= 1024 and "gzip" in self.headers.get("Accept-Encoding", "").lower()
             if compressed:
@@ -441,7 +447,7 @@ def serve(payload_factory, port: int = 8765, open_browser: bool = True,
             try:
                 content = locale_resource(name, language).read_bytes()
             except (OSError, ValueError, KeyError, TypeError):
-                self._json_response(503, {"erreur": "Localization resources are unavailable."})
+                self._json_response(503, {"erreur": localization_failure(language)})
                 return
             if name.endswith(".css"):
                 content = re.sub(r"var\((--[\w-]+)\)",

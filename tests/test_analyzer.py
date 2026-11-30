@@ -424,7 +424,7 @@ class AnalyzerTests(unittest.TestCase):
         dlc = [item for item in catalog["dungeon_chests"] if item.get("dlc")]
         base = [item for item in catalog["dungeon_chests"] if not item.get("dlc")]
         self.assertEqual((len(dlc), len(base)), (7, 35))
-        self.assertTrue(all(item["secteur"] == "Épreuve finale de l'Épée" for item in dlc))
+        self.assertEqual({item["secteur"] for item in dlc}, {"Épreuve finale de l'Ode aux Prodiges"})
 
     def test_trial_chests_have_a_filterable_region(self):
         catalog = load_catalog()
@@ -625,7 +625,7 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(len(yigas), 20)
         self.assertTrue(all(item["placement_kind"] == "fixed_confirmed" for item in yigas))
         self.assertTrue(all(item["coverage_scope"] == "confirmed_subset" for item in yigas))
-        self.assertTrue(all("AutoPlacementMgr" in item["coverage_note"] for item in yigas))
+        self.assertTrue(all("la liste n'est pas exhaustive" in item["coverage_note"] for item in yigas))
         limitation = report["filter_scope_audit"]["dynamic_limitations"][0]
         self.assertEqual((limitation["id"], limitation["mapped_count"]), ("yigas_dynamiques", 0))
 

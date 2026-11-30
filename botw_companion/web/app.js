@@ -166,9 +166,21 @@ function showAvailableUpdate(data, manual = false) {
 
 function formatUpdateBytes(value) {
     const bytes = Math.max(0, Number(value) || 0);
-    if (bytes < 1024) return `${Math.round(bytes)} o`;
-    if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} Ko`;
-    return `${(bytes / 1024 ** 2).toFixed(1)} Mo`;
+    if (bytes < 1024) return BOTWI18n.t("update-size-bytes", {amount: String(Math.round(bytes))});
+    if (bytes < 1024 ** 2) return BOTWI18n.t("update-size-kibibytes", {amount: formatDecimal(bytes / 1024, 1)});
+    return BOTWI18n.t("update-size-mebibytes", {amount: formatDecimal(bytes / 1024 ** 2, 1)});
+}
+
+function formatDecimal(value, digits) {
+    return value.toLocaleString(BOTWI18n.formatLocale, {
+        numberingSystem: "latn", useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits
+    });
+}
+
+function formatPercent(value, digits) {
+    return (value / 100).toLocaleString(BOTWI18n.formatLocale, {
+        style: "percent", numberingSystem: "latn", minimumFractionDigits: digits, maximumFractionDigits: digits
+    });
 }
 
 function renderUpdateDownload(state) {
@@ -193,10 +205,10 @@ function renderUpdateDownload(state) {
         $("#downloadUpdate").textContent = BOTWI18n.t("renderupdatedownload-download-the-update", {});
     }
     const amount = state.bytes_total > 0
-        ? BOTWI18n.t("renderupdatedownload-of", {value0: String(formatUpdateBytes(state.bytes_received)), value1: String(formatUpdateBytes(state.bytes_total)), value2: String(progress.toFixed(1))})
+        ? BOTWI18n.t("renderupdatedownload-of", {value0: String(formatUpdateBytes(state.bytes_received)), value1: String(formatUpdateBytes(state.bytes_total)), value2: formatPercent(progress, 1)})
         : "";
     const rate = state.bytes_per_second > 0
-        ? ` • ${formatUpdateBytes(state.bytes_per_second)}/s`
+        ? ` • ${BOTWI18n.t("update-size-per-second", {amount: formatUpdateBytes(state.bytes_per_second)})}`
         : "";
     $("#updateProgressText").textContent = [state.message, amount].filter(Boolean).join(" ") + rate;
     const installation = state.installation;
@@ -591,7 +603,11 @@ const ESSENTIAL_TUTORIAL_STEPS = [
         description: BOTWI18n.t("app-the-emulator-slot-date-and-preview-confirm", {}),
         detail: () => {
             const save = report?.sauvegarde || {};
-            return `${save.emulateur || BOTWI18n.t("app-detected-emulator", {})} • ${save.plateforme || runtimePlatform.label || BOTWI18n.t("app-local-system-2", {})} • slot ${save.slot || BOTWI18n.t("app-in-the-process-of-detection", {})}`;
+            return BOTWI18n.t("tutorial-save-slot-detail", {
+                emulator: String(save.emulateur || BOTWI18n.t("app-detected-emulator", {})),
+                platform: String(save.plateforme || runtimePlatform.label || BOTWI18n.t("app-local-system-2", {})),
+                slot: String(save.slot || BOTWI18n.t("app-in-the-process-of-detection", {}))
+            });
         },
         target: "#savePreview"
     },
@@ -1663,7 +1679,7 @@ function renderCompletionBlockers(score) {
     list.innerHTML = score.blockers.map(category => {
         const examples = category.examples.map(item => esc(item.name)).join(" • "),
             more = Math.max(0, category.remaining - category.examples.length);
-        return `<li><b>${esc(category.label)} : ${category.remaining.toLocaleString(BOTWI18n.formatLocale)}</b>` +
+        return `<li><b>${BOTWI18n.t("rendercompletionblockers-category", {name: String(esc(category.label)), count: String(category.remaining.toLocaleString(BOTWI18n.formatLocale))})}</b>` +
             `<span>${examples}${more ? BOTWI18n.t("rendercompletionblockers-more", {value0: String(more.toLocaleString(BOTWI18n.formatLocale))}) : ""}</span></li>`;
     }).join("");
 }
@@ -1882,9 +1898,7 @@ function renderBloodMoon() {
     $("#bloodMoonPhase").textContent = phase;
 
     $("#bloodMoonPercent").textContent =
-        `${Math.round(
-            Number(moon.timer_progress_percent) || 0
-        )} %`;
+        formatPercent(Math.round(Number(moon.timer_progress_percent) || 0), 0);
 
     $("#bloodMoonStatus").textContent =
         moon.scheduled
@@ -2004,9 +2018,13 @@ function controllerVidPid(controller) {
     return ` • ${vid.toString(16).padStart(4, "0").toUpperCase()}:${pid.toString(16).padStart(4, "0").toUpperCase()}`;
 }
 
-function dsuMetric(value, digits = 1, suffix = "") {
+function dsuMetric(value, digits, unit) {
     const numeric = Number(value);
-    return Number.isFinite(numeric) ? `${numeric.toFixed(digits)}${suffix}` : "-";
+    if (!Number.isFinite(numeric)) return "-";
+    const formatted = formatDecimal(numeric, digits);
+    return unit === "hertz"
+        ? BOTWI18n.t("dsu-rate-hertz", {value: formatted})
+        : BOTWI18n.t("dsu-time-milliseconds", {value: formatted});
 }
 
 function dsuCounter(value) {
@@ -2025,17 +2043,17 @@ function renderDsuDiagnostic(state) {
     quality.textContent = diagnostic.label;
     quality.className = `quality-${diagnostic.status}`;
     $("#dsuQualitySummary").textContent = diagnostic.summary;
-    $("#dsuReceivedRate").textContent = dsuMetric(telemetry.received_hz, 1, " Hz");
+    $("#dsuReceivedRate").textContent = dsuMetric(telemetry.received_hz, 1, "hertz");
     $("#dsuSentRate").textContent = Number(telemetry.clients || 0) === 0 && telemetry.sent_hz !== undefined
         ? BOTWI18n.t("renderdsudiagnostic-waiting-for-the-emulator", {})
-        : dsuMetric(telemetry.sent_hz, 1, " Hz");
-    $("#dsuSampleAge").textContent = dsuMetric(telemetry.sample_age_ms, 1, " ms");
+        : dsuMetric(telemetry.sent_hz, 1, "hertz");
+    $("#dsuSampleAge").textContent = dsuMetric(telemetry.sample_age_ms, 1, "milliseconds");
     $("#dsuReceivedJitter").textContent = telemetry.received_jitter_mean_ms === undefined
         ? "-"
-        : BOTWI18n.t("renderdsudiagnostic-avg-max", {value0: String(dsuMetric(telemetry.received_jitter_mean_ms, 2, " ms")), value1: String(dsuMetric(telemetry.received_jitter_max_ms, 2, " ms"))});
+        : BOTWI18n.t("renderdsudiagnostic-avg-max", {value0: String(dsuMetric(telemetry.received_jitter_mean_ms, 2, "milliseconds")), value1: String(dsuMetric(telemetry.received_jitter_max_ms, 2, "milliseconds"))});
     $("#dsuSentJitter").textContent = telemetry.sent_jitter_mean_ms === undefined
         ? "-"
-        : BOTWI18n.t("renderdsudiagnostic-avg-max-2", {value0: String(dsuMetric(telemetry.sent_jitter_mean_ms, 2, " ms")), value1: String(dsuMetric(telemetry.sent_jitter_max_ms, 2, " ms"))});
+        : BOTWI18n.t("renderdsudiagnostic-avg-max-2", {value0: String(dsuMetric(telemetry.sent_jitter_mean_ms, 2, "milliseconds")), value1: String(dsuMetric(telemetry.sent_jitter_max_ms, 2, "milliseconds"))});
     $("#dsuTimestampErrors").textContent = telemetry.duplicate_timestamps === undefined
         ? "-"
         : BOTWI18n.t("renderdsudiagnostic-duplicates-timestamps-out-of-order", {value0: String(dsuCounter(telemetry.duplicate_timestamps)), value1: String(dsuCounter(telemetry.regressive_timestamps))});
@@ -2218,7 +2236,7 @@ async function toggleDsu() {
 }
 
 async function load(showToast = false) {
-    if (documentLeaving || document.documentElement.dataset.languageNavigation === "true") return;
+    if (documentLeaving || document.documentElement.dataset.languageNavigation === "true") return false;
     $("#refresh").disabled = true;
 
     try {
@@ -2233,7 +2251,7 @@ async function load(showToast = false) {
             fetchStartupJson("/api/routes?" + Date.now()),
             fetchStartupJson("/api/preferences?" + Date.now())
         ]);
-        if (documentLeaving || document.documentElement.dataset.languageNavigation === "true") return;
+        if (documentLeaving || document.documentElement.dataset.languageNavigation === "true") return false;
 
         if (!preferencesResponse.ok) {
             throw Error(
@@ -2372,9 +2390,11 @@ async function load(showToast = false) {
                 BOTWI18n.t("load-back-up-and-restore-manual-tracking-and", {})
             );
         }
+        return true;
     } catch (e) {
         toast(e.message, true);
-        updateSync(null, e.message);
+        updateSync(report?.synchronisation, e.message);
+        return false;
     } finally {
         $("#refresh").disabled = false;
         scheduleSync();
@@ -2434,7 +2454,7 @@ function renderAll() {
     renderBloodMoon();
 
     $("#mapPercent").textContent =
-        mapScore.pourcentage_affiche;
+        formatPercent(mapScore.pourcentage, 2);
 
     $(".officialRing").style.setProperty(
         "--progress",
@@ -2481,7 +2501,7 @@ function renderAll() {
 
     $("#percent").textContent =
         score.available
-            ? score.pourcentage.toFixed(1) + " %"
+            ? formatPercent(score.pourcentage, 1)
             : "-";
 
     $(".companionRing").style.setProperty(
@@ -2646,7 +2666,7 @@ function updateSync(meta, error = null) {
         meta.save_mode === "expert"
             ? BOTWI18n.t("updatesync-master-mode", {})
             : meta.save_mode === "normal"
-                ? "normal"
+                ? BOTWI18n.t("renderall-normal-mode", {})
                 : "-";
 
     const candidate =
@@ -2654,10 +2674,11 @@ function updateSync(meta, error = null) {
             ? BOTWI18n.t("updatesync-candidate", {value0: String(meta.candidate_slot)})
             : "";
 
-    $("#syncTimes").textContent =
-        error
-            ? BOTWI18n.t("updatesync-last-report-retained", {value0: String(error)})
-            : BOTWI18n.t("updatesync-last-successful-read-at-internal-save-at", {value0: String(syncDate(meta.last_success_at)), value1: String(localSaveTime(meta.save_timestamp, meta.save_timestamp_at)), value2: String(meta.slot || "-"), value3: String(mode), value4: String(candidate), value5: String(meta.report_revision || 0)});
+    const lastRead = BOTWI18n.t("updatesync-last-successful-read-at-internal-save-at", {value0: String(syncDate(meta.last_success_at)), value1: String(localSaveTime(meta.save_timestamp, meta.save_timestamp_at)), value2: String(meta.slot || "-"), value3: String(mode), value4: String(candidate), value5: String(meta.report_revision || 0)});
+    const detail = meta.error !== meta.status_label ? meta.error : null;
+    $("#syncTimes").textContent = error
+        ? (report ? BOTWI18n.t("updatesync-last-report-retained", {value0: String(error)}) : error)
+        : (detail ? `${detail} • ${lastRead}` : lastRead);
 
     const events = meta.events || [];
 
@@ -2767,15 +2788,13 @@ async function checkSync(force = false) {
         }
 
         if (data.changed) {
-            await load(false);
-
-            toast(
-                BOTWI18n.t("checksync-new-save-analyzed-and-updated-catalog", {})
-            );
+            if (await load(false)) {
+                toast(BOTWI18n.t("checksync-new-save-analyzed-and-updated-catalog", {}));
+            }
         } else {
             updateSync(data.synchronisation);
 
-            if (force) {
+            if (force && data.synchronisation?.status === "a_jour") {
                 toast(
                     BOTWI18n.t("checksync-re-read-save-unchanged-content", {})
                 );
@@ -3109,16 +3128,16 @@ function renderItems() {
                             x.subtype,
                             x.region,
                             x.nearby
-                                ? BOTWI18n.t("renderitems-near", {value0: String(x.nearby)})
+                                ? BOTWI18n.t("renderitems-near", {value0: String(x.nearby_phrase || x.nearby)})
                                 : null,
                             x.trial,
                             x.quest,
                             x.section,
                             x.statut,
                             x.mode_expert
-                                ? 'mode expert'
+                                ? BOTWI18n.t("item-master-mode-label", {})
                                 : null,
-                            x.content_origin !== "base"
+                            x.content_origin !== "base" && !(x.mode_expert && x.content_origin === "master_mode")
                                 ? x.content_origin_label
                                 : null
                         ].filter(Boolean).join(" • "))}</span>${x.raison ? `<span class="itemMeta">${esc(x.raison)}</span>` : ""}</span><span class="coords">${x.x != null ? `X ${x.x.toFixed(0)} · Z ${x.z.toFixed(0)}` : ""}</span></button>${x.x != null ? BOTWI18n.t("renderitems", {value6: String(planned.has(itemId(x)) ? '✓' : '+'), value7: String(`</button>`), value10: String(`<button type="button" class="routeAdd ${planned.has(itemId(x)) ? 'active' : ''}" data-route-add="${esc(itemId(x))}" aria-label="${BOTWI18n.t("renderitems-the-route-2", {value2: String(planned.has(itemId(x)) ? BOTWI18n.t("renderitems-remove", {}) : BOTWI18n.t("renderitems-add", {})),value3: String(esc(x.name || x.display_name || x.id)),value4: String(planned.has(itemId(x)) ? BOTWI18n.t("renderitems-of", {}) : BOTWI18n.t("renderitems-at", {}))})}" title="${BOTWI18n.t("renderitems-the-route", {value5: String(planned.has(itemId(x)) ? BOTWI18n.t("renderitems-remove-from", {}) : BOTWI18n.t("renderitems-add-to", {}))})}">`)}) : ""}</div>`
@@ -4101,7 +4120,7 @@ function renderDetails(x) {
 
     const geoBlock =
         geo.length
-            ? `<div class="detailSection"><h3>${geo.length > 1 ? BOTWI18n.t("renderdetails-steps-and-locations", {}) : BOTWI18n.t("renderdetails-location-2", {})}</h3><div class="geoPoints">${geo.map((p, i) => BOTWI18n.t("renderdetails-x-z-map-copy-objmap", {value0: String(esc(p.label)), value1: String(esc(p.nearby ? BOTWI18n.t("renderdetails-near", {value0: String(p.nearby), value1: String(p.nearby_distance_m != null ? BOTWI18n.t("renderdetails-approximately-m", {value0: String(p.nearby_distance_m)}) : "")}) : BOTWI18n.t("renderdetails-world-coordinates", {}))), value2: String(Number(p.x).toFixed(2)), value3: String(Number(p.z).toFixed(2)), value8: String(`</article>`), value9: String(`</div>`), value10: String(`</a>`), value11: String(`<a href="https://objmap.zeldamods.org/#/map/z6,${p.x},${p.z}" target="_blank" rel="noreferrer">`), value12: String(`</button>`), value13: String(`<button data-geo-copy="${i}">`), value14: String(`</button>`), value15: String(`<button data-geo-center="${i}">`), value16: String(`<div class="geoActions">`), value17: String(`</div>`), value18: String(`</span>`), value19: String(`<span>`), value20: String(`</small>`), value21: String(`<small>`), value22: String(`</b>`), value23: String(`<b>`), value24: String(`<div>`), value25: String(`<article class="geoPoint">`)})).join("")}</div></div>`
+            ? `<div class="detailSection"><h3>${geo.length > 1 ? BOTWI18n.t("renderdetails-steps-and-locations", {}) : BOTWI18n.t("renderdetails-location-2", {})}</h3><div class="geoPoints">${geo.map((p, i) => BOTWI18n.t("renderdetails-x-z-map-copy-objmap", {value0: String(esc(p.label)), value1: String(esc(p.nearby ? BOTWI18n.t("renderdetails-near", {value0: String(p.nearby_phrase || p.nearby), value1: String(p.nearby_distance_m != null ? BOTWI18n.t("renderdetails-approximately-m", {value0: String(p.nearby_distance_m)}) : "")}) : BOTWI18n.t("renderdetails-world-coordinates", {}))), value2: String(Number(p.x).toFixed(2)), value3: String(Number(p.z).toFixed(2)), value8: String(`</article>`), value9: String(`</div>`), value10: String(`</a>`), value11: String(`<a href="https://objmap.zeldamods.org/#/map/z6,${p.x},${p.z}" target="_blank" rel="noreferrer">`), value12: String(`</button>`), value13: String(`<button data-geo-copy="${i}">`), value14: String(`</button>`), value15: String(`<button data-geo-center="${i}">`), value16: String(`<div class="geoActions">`), value17: String(`</div>`), value18: String(`</span>`), value19: String(`<span>`), value20: String(`</small>`), value21: String(`<small>`), value22: String(`</b>`), value23: String(`<b>`), value24: String(`<div>`), value25: String(`<article class="geoPoint">`)})).join("")}</div></div>`
             : "";
 
     const guide = x.guide;
@@ -4114,9 +4133,10 @@ function renderDetails(x) {
                 : []
         );
 
+    const interiorMapLabel = x.interior_map_label || BOTWI18n.t("renderdetails-interior-map", {});
     const interiorBlock =
         interiorPoints.length
-            ? BOTWI18n.t("renderdetails-physical-chest-recorded-in-the-game-data", {value0: String(esc(x.interior_map_label || BOTWI18n.t("renderdetails-interior-map", {}))), value1: String(interiorPoints.length), value2: String(interiorPoints.length > 1 ? 's' : ''), value3: String(interiorPoints.length > 1 ? 's' : ''), value4: String(interiorPoints.length > 1 ? 's' : ''), value5: String(interiorPoints.map((p, i) => { const detail = guide?.chest_details?.[i] || p; return `<article><span>${detail.number || i + 1}</span><div><b>${esc(p.content || x.contenu || BOTWI18n.t("renderdetails-treasure-chest", {}))}</b>${detail.area ? `<small>${esc(detail.area)}</small>` : `<small>X ${Number(p.x).toFixed(2)} • Y ${Number(p.y).toFixed(2)} • Z ${Number(p.z).toFixed(2)}</small>`}${detail.access_label ? `<em>${esc(detail.access_label)}</em>` : ""}${detail.access ? `<p>${esc(detail.access)}</p>` : ""}</div></article>`; }).join("")), value6: String(esc(x.interior_map)), value7: String(`</div>`), value8: String(`</small>`), value9: String(`<small class="interiorNote">`), value10: String(`</div>`), value11: String(`<div class="interiorPoints">`), value12: String(`</p>`), value13: String(`<p>`), value14: String(`</h3>`), value15: String(`<h3>`), value16: String(`<div class="detailSection interiorCard">`), count: interiorPoints.length})
+            ? BOTWI18n.t("renderdetails-physical-chest-recorded-in-the-game-data", {value0: String(esc(interiorMapLabel)), value1: String(interiorPoints.length), value2: String(interiorPoints.length > 1 ? 's' : ''), value3: String(interiorPoints.length > 1 ? 's' : ''), value4: String(interiorPoints.length > 1 ? 's' : ''), value5: String(interiorPoints.map((p, i) => { const detail = guide?.chest_details?.[i] || p; return `<article><span>${detail.number || i + 1}</span><div><b>${esc(p.content || x.contenu || BOTWI18n.t("renderdetails-treasure-chest", {}))}</b>${detail.area ? `<small>${esc(detail.area)}</small>` : `<small>X ${Number(p.x).toFixed(2)} • Y ${Number(p.y).toFixed(2)} • Z ${Number(p.z).toFixed(2)}</small>`}${detail.access_label ? `<em>${esc(detail.access_label)}</em>` : ""}${detail.access ? `<p>${esc(detail.access)}</p>` : ""}</div></article>`; }).join("")), value6: String(esc(interiorMapLabel)), value7: String(`</div>`), value8: String(`</small>`), value9: String(`<small class="interiorNote">`), value10: String(`</div>`), value11: String(`<div class="interiorPoints">`), value12: String(`</p>`), value13: String(`<p>`), value14: String(`</h3>`), value15: String(`<h3>`), value16: String(`<div class="detailSection interiorCard">`), count: interiorPoints.length})
             : "";
 
     const stateLabels = {
@@ -4455,7 +4475,7 @@ function renderManualReview() {
                 manualDate(record.entry.updated_at)
             ].filter(Boolean).join(" • "),
             note = record.entry.note
-                ? `<p class="manualReviewNote">Note : ${esc(record.entry.note)}</p>`
+                ? `<p class="manualReviewNote">${BOTWI18n.t("manual-review-note", {note: String(esc(record.entry.note))})}</p>`
                 : "";
 
         return BOTWI18n.t("rendermanualreview-open-details-completed", {value0: String(esc(record.categoryLabel)), value1: String(esc(record.name)), value2: String(esc(meta)), value3: String(note), value7: String(`</article>`), value8: String(`</div>`), value9: String(`</label>`), value10: String(`<input type="checkbox" checked data-manual-uncheck="${esc(record.trackingId)}">`), value11: String(`<label class="manualReviewToggle">`), value12: String(`</button>`), value13: String(`<button type="button" data-manual-open="${esc(record.trackingId)}"${record.item ? "" : " disabled"}>`), value14: String(`<div class="manualReviewItemActions">`), value15: String(`</div>`), value16: String(`</p>`), value17: String(`<p>`), value18: String(`</h3>`), value19: String(`<h3>`), value20: String(`</span>`), value21: String(`<span class="manualReviewCategory">`), value22: String(`<div>`), value23: String(`<article class="manualReviewItem">`)});
@@ -4599,12 +4619,18 @@ async function saveManual(
     );
 }
 
-async function importManualFile(file) {
+async function readImportedJson(file, invalidFileMessage) {
     try {
-        const imported =
-            JSON.parse(
-                await file.text()
-            );
+        return JSON.parse(await file.text());
+    } catch (_error) {
+        throw new Error(invalidFileMessage);
+    }
+}
+
+async function importManualFile(file) {
+    const invalidFile = BOTWI18n.t("importmanualfile-invalid-file", {});
+    try {
+        const imported = await readImportedJson(file, invalidFile);
 
         if (
             imported?.application ===
@@ -4678,8 +4704,7 @@ async function importManualFile(file) {
 
     } catch (error) {
         toast(
-            error.message ||
-            BOTWI18n.t("importmanualfile-invalid-file", {}),
+            error.message || invalidFile,
             true
         );
     }
@@ -5467,11 +5492,9 @@ function deleteRouteSession() {
 }
 
 async function importRouteFile(file) {
+    const invalidFile = BOTWI18n.t("importroutefile-invalid-route-file", {});
     try {
-        const session =
-            JSON.parse(
-                await file.text()
-            );
+        const session = await readImportedJson(file, invalidFile);
 
         await routeSaveQueue;
 
@@ -5519,8 +5542,7 @@ async function importRouteFile(file) {
 
     } catch (error) {
         toast(
-            error.message ||
-            BOTWI18n.t("importroutefile-invalid-route-file", {}),
+            error.message || invalidFile,
             true
         );
     }
@@ -5643,7 +5665,11 @@ mapEl.addEventListener(
             wy <= MAP_H
         ) {
             $("#mapCoords").textContent =
-                `X ${Math.round(wx * 10 - 6000)} • Z ${Math.round(wy * 10 - 5000)} • zoom ${(mapState.scale / mapState.minScale).toFixed(1)}×`;
+                BOTWI18n.t("map-pointer-position", {
+                    x: String(Math.round(wx * 10 - 6000)),
+                    z: String(Math.round(wy * 10 - 5000)),
+                    scale: formatDecimal(mapState.scale / mapState.minScale, 1)
+                });
         }
 
         if (!mapState.dragging) {
