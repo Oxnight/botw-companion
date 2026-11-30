@@ -153,7 +153,12 @@ session: it scripts Finder once and records `macos/dmg/DS_Store`.
 
 Compiled files in `botw_companion/data` improve offline startup and are part of
 the product. When a source changes, run the applicable `tools/build_*.py`
-script, review the diff, and run the full suite before committing.
+script, review the diff, and run the full suite before committing. Several
+committed values were corrected after generation against the game itself: a builder run can bring older
+values back, and the tests that fail then point at what to restore.
+
+`python tools/build_runtime_cache.py` refreshes the compiled French data after
+any change to the catalog or its localization inputs.
 
 Declare every new library, font, image, or data source in
 `THIRD_PARTY_NOTICES.md`, `DATA_SOURCES.md`, or `licenses/` as appropriate, and

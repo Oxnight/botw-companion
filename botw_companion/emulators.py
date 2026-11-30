@@ -51,12 +51,6 @@ def running_emulators(*, system: str | None = None,
     return result
 
 
-def any_supported_emulator_running(*, system: str | None = None,
-                                   process_names: Callable[[], set[str]] | None = None,
-                                   environ: Mapping[str, str] | None = None) -> bool:
-    return bool(running_emulators(system=system, process_names=process_names, environ=environ))
-
-
 def reliable_running_emulators(*, system: str | None = None) -> list[EmulatorBackend]:
     """Keep detection failures distinct from absence for automatic shutdown."""
     resolved = system or platform.system()

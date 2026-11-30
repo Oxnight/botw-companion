@@ -59,7 +59,7 @@ save path.
 
 ## An update download stops
 
-- Keep BOTW Companion open and select **Réessayer** after the connection
+- Keep BOTW Companion open and select **Try again** after the connection
   returns. A valid partial download is retained.
 - If the banner reports insufficient disk space, free space on the volume that
   contains the application data directory before retrying.
@@ -73,7 +73,7 @@ save path.
 - Reopen BOTW Companion if it did not reopen automatically. The update banner
   keeps the verified installer available for another attempt.
 - Read the installation log under the `updates/logs` directory in the user
-  data directory shown in **Aide**.
+  data directory shown in **Help**.
 - Close any program that Setup reports as using BOTW Companion files. The
   updater deliberately refuses to force-close applications or restart
   Windows.

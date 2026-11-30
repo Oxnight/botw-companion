@@ -18,5 +18,5 @@ technical details only after that channel has been established.
 Include the affected version and platform, minimal reproduction steps, and the
 expected impact. Prefer synthetic examples without personal data.
 
-Prereleases are not signed with a commercial code-signing certificate. Only
-download executables from the official repository's Releases page.
+Published packages are not signed with a commercial code-signing certificate.
+Only download executables from the official repository's Releases page.

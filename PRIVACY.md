@@ -28,8 +28,7 @@ tracking data are never sent over the Internet.
 At startup, BOTW Companion may query the public release list for
 `github.com/Oxnight/botw-companion`. The request contains no save data,
 progress, or personal preference. It has a short timeout, and a failure never
-disables offline features. The user can retry with **Vérifier les mises à
-jour**.
+disables offline features. The user can retry with **Updates**.
 
 A download starts only after a user action and requests the Windows Setup or
 Apple Silicon DMG published on GitHub. Release checks use `api.github.com`;

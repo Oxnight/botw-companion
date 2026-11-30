@@ -52,52 +52,32 @@ changing language never fetches a dictionary from a third party.
 
 ## Russian terminology draft
 
-The disabled Russian locale uses factual names checked against Zelda Wiki's
-[BOTW translation data](https://zeldawiki.wiki/wiki/Data:Translations), including
-enemy, item, character, location and miscellaneous tables. Where present, their
-citations identify the Russian BOTW compendium, inventory, dialogue or quest log.
-This is a community-maintained secondary reference, not a dictionary published
-by Nintendo. Tables contain transcription errors; suspect rows are excluded.
-No article prose, dialogue paragraphs, programs or media are bundled from it.
+The disabled Russian locale takes factual names from these references. Only
+names and titles are used: no article, dialogue, book page, program or media is
+bundled.
 
-`docs/RUSSIAN_NAME_REVIEW.json` records term-level source URLs, whether the table
-provides a game citation, per-identity mappings, excluded rows and unresolved
-names. Actor identities are checked with the same pinned MrCheeze/botw-tools
-revision used for English terminology. Numbered labels retain their numbers;
-generic map-service labels are translator-authored application text. Shrine
-labels use the corresponding monk's Russian name where the cited dialogue
-actually contains it. A small trial-title batch uses the location tables; its
-evidence is tracked separately in `trial_mappings`, including game-citation status.
+- Zelda Wiki's [BOTW translation data](https://zeldawiki.wiki/wiki/Data:Translations),
+  a community-maintained secondary reference. Suspect rows are excluded.
+- Anton's [BOTW StaticMsg glossary](https://zelda64rus.ucoz.ru/_fr/6/BotW_StaticMsg.xlsx)
+  ([forum post](https://zelda64rus.ucoz.ru/forum/31-607-2), 7 March 2019), for
+  additional names and the 136 trial titles. The workbook is not bundled.
+- Anton's Russian *Creating a Champion* reference, linked from the
+  [Zelda64rus media page](https://shedevr.org.ru/zelda64rus/media.html#champion_ru).
+- A [community quest-log reproduction](https://nastroy.sunnyfresh.ru/ispytanie-chuvstvo-mery-zelda/)
+  for quest titles, and [lvl.su](https://lvl.su/wiki/the-legend-of-zelda-breath-of-the-wild/post/nebesnyi-oktorok)
+  for one enemy name.
+- [Kiranico](https://zelda.kiranico.com/ru/totk/data/armors) Tears of the Kingdom
+  tables, as comparison only; they do not certify Breath of the Wild names.
 
-The user supplied «Небесный окторок» for `Sky Octorok`, with the
-[lvl.su entry](https://lvl.su/wiki/the-legend-of-zelda-breath-of-the-wild/post/nebesnyi-oktorok)
-as a community reference. This term is marked as user-supplied; no official
-Russian game citation has been independently verified for it.
+Names and terms were later compared with the French, English and Russian texts
+of the maintainer's own copy of the game, and aligned with them. Those texts are
+not part of this repository.
 
-Additional names and all 136 trial titles are checked against Anton’s
-[BOTW StaticMsg glossary](https://zelda64rus.ucoz.ru/_fr/6/BotW_StaticMsg.xlsx),
-published in [Zelda64rus forum post 99](https://zelda64rus.ucoz.ru/forum/31-607-2)
-on 7 March 2019. The author describes it as extracted Russian/English game
-terminology. This is a community-published reference, not a Nintendo-published
-dictionary; final wording review remains pending. Only factual names are used.
-The downloaded workbook is not bundled. Its hash and source are recorded in the
-name review report. Sources for report prose are documented separately below.
-
-Anton’s Russian *Creating a Champion* v1.2 reference (2021-10-21), linked
-from the [Zelda64rus media page](https://shedevr.org.ru/zelda64rus/media.html#champion_ru),
-provides additional factual names with English equivalents. The name review
-report records page locators and the community-source status. No book pages,
-illustrations or descriptive paragraphs are included. A few terms are supported
-by Russian BOTW playthrough titles and explicitly marked for further review.
-
-Translation preparation included AI assistance and editorial review. Automated
-checks and source comparisons do not establish independent human approval of
-every official name. The distributed application remains entirely offline; no
-translation service or new runtime dependency is introduced.
-
-These references do not establish complete human review or distribution rights
-for Nintendo content. Keep the locale disabled until its remaining content and
-terminology review are complete.
+Russian guide and report prose was prepared with a public machine translation
+service from public French project strings, then edited with AI assistance. The
+distributed application uses no translation service and stays offline. None of
+this establishes independent human review or distribution rights for Nintendo
+content. Keep the locale disabled until its review is complete.
 
 ## Translation regression reference
 
@@ -107,40 +87,3 @@ extraction at MrCheeze/botw-tools commit
 in the application catalog, not a redistribution of the complete game script.
 The fixture checks represented names and shrine trials. It does not establish
 that every editorial sentence or French term has independent source coverage.
-
-## Additional Russian draft comparisons
-
-The Russian name draft additionally compares factual quest titles against
-[this community quest-log reproduction](https://nastroy.sunnyfresh.ru/ispytanie-chuvstvo-mery-zelda/).
-Its errors and inconsistent NPC spellings mean it cannot replace game review.
-Only factual titles/names are used, not dialogue or guide paragraphs.
-
-[Kiranico armor](https://zelda.kiranico.com/ru/totk/data/armors),
-[animals](https://zelda.kiranico.com/ru/totk/data/animals) and
-[enemies](https://zelda.kiranico.com/ru/totk/data/enemies) are explicitly marked
-as comparative Tears of the Kingdom references. They do not certify BOTW names.
-Proposed editorial terms and comparisons are listed in
-`docs/RUSSIAN_TERMINOLOGY_REVIEW.md`; the disabled locale is an incremental draft,
-not a claim of independently validated official terminology.
-
-### Russian guides and report prose draft
-
-The disabled locale's prose mappings and translation decisions are recorded in
-`docs/RUSSIAN_PROSE_REVIEW.json`. Public French project strings were submitted
-to a public Google Translate endpoint to prepare isolated candidates. Accepted
-phrases were edited with their source context and AI assistance. No translation
-service or new runtime dependency is used by the distributed application.
-
-Selected quest mechanics and item labels were checked against the sources in
-`docs/RUSSIAN_EDITORIAL_REVIEW.json`. These include the 55-Rushroom requirement
-for Pirou, and the corrections to rune upgrades, Naydra's scale, the Forgotten
-Temple, Tah Muhl, sunken chests and Walton's riddle. French source keys remain
-stable. Only factual corrections and original Russian wording are included;
-source articles, media and game binaries are not bundled. These records retain
-the contributor's editorial work and do not establish independent human review.
-
-Selected corrections now also inform the shared French source walkthroughs
-and English rendering. The current prose records link to the supporting quest
-walkthroughs and to Nintendo's Explorer's Guide for the name Korok Seed.
-Historical French prose keys and the original Russian decisions remain in the
-review records for traceability.
