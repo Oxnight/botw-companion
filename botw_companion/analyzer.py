@@ -430,9 +430,9 @@ FILTER_EXPECTED_COUNTS = {
     "laboratoires": 2, "lieux": 168, "sanctuaires": 136, "tours": 15,
     "objectifs_quete": 77, "quetes_sanctuaires": 42, "quetes_principales": 20,
     "quetes_secondaires": 90, "souvenirs": 23,
-    "coffre_arc": 141, "coffre_arme_deux_mains": 72, "coffre_arme_une_main": 119,
+    "coffre_arc": 129, "coffre_arme_deux_mains": 72, "coffre_arme_une_main": 119,
     "coffre_autre": 5, "coffre_baguette": 16, "coffre_bouclier": 79,
-    "coffre_fleche": 325, "coffre_gemme_commune": 152, "coffre_gemme_rare": 160,
+    "coffre_fleche": 337, "coffre_gemme_commune": 152, "coffre_gemme_rare": 160,
     "coffre_gros_rubis": 272, "coffre_lance": 94, "coffre_materiau": 46,
     "coffre_unique": 15, "coffre_petit_rubis": 6, "coffre_vetement": 37,
     "armures_max": 67, "armures": 67, "compendium": 394, "harnachements": 12,
@@ -731,7 +731,8 @@ def _treasure_filter(item: dict) -> tuple[str, str]:
         (("ore", "wood", "food", "elixir", "material", "minerai", "bois", "aliment", "remède", "matériau", "fragment d'étoile", "silex", "antique", "écaille", "éclat de croc", "banane"), "materiau", "Matériaux"),
     )
     for needles, type_id, label in rules:
-        if any(needle in text for needle in needles):
+        # Whole words (plurals included): "arc" must not match inside "archéonique".
+        if any(re.search(rf"(?<!\w){re.escape(needle)}[sx]?(?!\w)", text) for needle in needles):
             return f"coffre_{type_id}", label
     return "coffre_autre", "Autres coffres"
 
