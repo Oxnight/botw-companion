@@ -227,6 +227,22 @@ class LocalizationTests(unittest.TestCase):
         lines = head.decode().split('\r\n')
         return int(lines[0].split()[1]), dict(line.split(': ', 1) for line in lines[1:]), value
 
+    def test_first_page_follows_the_language_kept_on_this_computer(self):
+        builder.build(self.root)
+        with loaded(self.package):
+            data = Path(self.temporary.name) / 'first-launch'; data.mkdir()
+            handler, server = self.http_handler(data)
+            def served(headers):
+                return self.request(handler, server, '/api/report', headers)[1]['Content-Language']
+            self.assertEqual(served({}), 'fr')
+            (data / 'presentation.json').write_text('{"language": "en"}', encoding='ascii', newline='\n')
+            self.assertEqual(served({}), 'en')
+            self.assertEqual(served({'Cookie': 'botw-language=fr'}), 'fr')
+            self.assertEqual(served({'X-BOTW-Language': 'fr'}), 'fr')
+            for unusable in ('{"language": "zz-unknown"}', '{broken'):
+                (data / 'presentation.json').write_text(unusable, encoding='ascii', newline='\n')
+                self.assertEqual(served({}), 'fr')
+
     def test_selection_and_concurrency_preserve_parameters_and_personal_data(self):
         self.add_locale(); builder.build(self.root)
         with loaded(self.package):

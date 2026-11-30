@@ -205,9 +205,12 @@ def serve(payload_factory, port: int = 8765, open_browser: bool = True,
             try:
                 cookie.load(self.headers.get("Cookie", ""))
             except CookieError:
-                return default_locale()
+                cookie = SimpleCookie()
             saved = cookie.get("botw-language")
-            return resolve(saved.value if saved else None) or default_locale()
+            # Without a browser choice, start in the language kept on this
+            # computer (chosen in the application or in the installer).
+            return (resolve(saved.value if saved else None)
+                    or saved_language(preference_store.path.parent))
 
         def _json_response(self, status: int, payload: object, **headers: str) -> None:
             language = self._language()
