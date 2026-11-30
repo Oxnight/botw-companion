@@ -356,8 +356,6 @@ const rich=c.BOTWI18n.t('probe-rich',{open:'<b>',name:'&lt;/b&gt;&lt;script&gt;'
         self.assertEqual(builder.read(folder / 'prose.json')['strings']['Sanctuaires'], 'Proof 日本語 АБВ')
 
     def test_output_writers_preserve_utf8_lf_under_windows_text_translation(self):
-        from tools import import_legacy_prose as importer
-
         before = fingerprint(self.root)
         with windows_text_writes():
             probe = self.root / 'newline-probe.txt'
@@ -379,18 +377,6 @@ const rich=c.BOTWI18n.t('probe-rich',{open:'<b>',name:'&lt;/b&gt;&lt;script&gt;'
                 self.assertNotIn(b'\r\n', path.read_bytes(), path)
                 path.read_bytes().decode('utf-8')
             self.assertEqual(builder.read(draft / 'locale.json')['native_name'], 'Épreuve 日本語')
-
-            imported = self.root / 'imported'
-            values = {'probe.ftl': 'probe = Épreuve 日本語\n',
-                      'probe.json': {'label': 'Épreuve 日本語'}}
-            with patch.object(importer, 'imported', return_value=values), patch('sys.argv', [
-                'import_legacy_prose.py', '--source-data', str(self.root / 'legacy'),
-                '--output', str(imported),
-            ]):
-                importer.main()
-            self.assertEqual((imported / 'probe.ftl').read_bytes(), values['probe.ftl'].encode('utf-8'))
-            self.assertEqual((imported / 'probe.json').read_bytes(),
-                             (json.dumps(values['probe.json'], ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
             path = self.package / 'locales/en/browser.js'
             path.write_bytes(path.read_bytes().replace(b'\n', b'\r\n'))

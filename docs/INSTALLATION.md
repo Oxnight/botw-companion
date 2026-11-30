@@ -51,7 +51,7 @@ Releases page, then use **System Settings > Privacy & Security > Open Anyway**.
 ## First launch
 
 The launcher opens the local interface in the default browser. The initial
-guide explains the detected save and optional motion controls. Use **Aide** to
+guide explains the detected save and optional motion controls. Use **Help** to
 open the complete help center or restart the guided tour.
 
 If no save is found, see
@@ -61,15 +61,15 @@ If no save is found, see
 
 BOTW Companion briefly checks GitHub Releases at startup. When a newer
 compatible version is available, a banner offers the correct package. Select
-**Télécharger la mise à jour** to start a managed download, or use **Vérifier
-les mises à jour** to retry the version check manually.
+**Download the update** to start a managed download, or use **Updates** to
+repeat the version check manually.
 
 When offline, the check times out quickly and silently. Save analysis, maps,
 guides, tracking, and motion controls remain available. A download never starts
 without a user action.
 
 The banner reports downloaded bytes, total size, progress, and transfer speed.
-Cancel keeps the valid partial file; Retry resumes it when GitHub still serves
+**Cancel** keeps the valid partial file; **Try again** resumes it when GitHub still serves
 the same asset. BOTW Companion restarts from zero if the remote validator has
 changed. It rejects an incomplete package or one whose size or SHA-256 digest
 does not match the GitHub Release metadata. This internal verification does not
@@ -78,8 +78,8 @@ create or publish a checksum text file.
 Verified packages are stored under the `updates` subdirectory of the user data
 directory.
 
-On an installed Windows copy, the primary action becomes **Installer et
-redémarrer** after verification. A confirmation is required. BOTW Companion
+On an installed Windows copy, the primary action becomes **Install and
+restart** after verification. A confirmation is required. BOTW Companion
 then starts an external updater relay, stops JoyConDSU and the local server,
 and opens the normal visible Setup assistant. Setup is instructed not to force
 applications closed and never to restart Windows. The Companion is relaunched
@@ -90,8 +90,8 @@ If Setup is cancelled or fails, the verified installer and diagnostic log are
 kept so the operation can be retried. A portable or source checkout does not
 offer assisted installation.
 
-On an installed Apple Silicon copy, the primary action also becomes **Installer
-et redémarrer**. A detached relay mounts the verified DMG read-only, checks the
+On an installed Apple Silicon copy, the primary action also becomes **Install
+and restart**. A detached relay mounts the verified DMG read-only, checks the
 bundle identifier, version, ad hoc signature, arm64 binaries, and linked paths,
 then prepares the new bundle beside the existing one. The old application is
 kept as a temporary backup until the new local server answers its health check.
@@ -117,7 +117,7 @@ Windows: %LOCALAPPDATA%\BOTW Companion
 macOS:   ~/Library/Application Support/BOTW Companion
 ```
 
-Before publication, the workflow tests clean installation and assisted upgrade
+These labels are shown in the English interface. Before publication, the workflow tests clean installation and assisted upgrade
 paths on Windows and macOS, including a verified restart and preservation of
 the reference Application Support data.
 

@@ -172,19 +172,6 @@ def discover_save_root(search_roots: list[tuple[EmulatorBackend, Path]] | None =
     return backend, path
 
 
-def detect_save_emulator(path: Path | str) -> EmulatorBackend | None:
-    resolved = Path(path).expanduser().resolve()
-    inferred = emulator_for_path(resolved)
-    if inferred is not None:
-        return inferred
-    try:
-        platform_name = identify_platform(resolved / "game_data.sav" if (resolved / "game_data.sav").is_file() else find_latest_slot(resolved).path / "game_data.sav")
-    except (OSError, SaveError):
-        return None
-    from .emulators import CEMU, RYUJINX
-    return CEMU if "Cemu" in platform_name else RYUJINX if "Ryujinx" in platform_name else None
-
-
 def default_ryujinx_save_roots() -> list[Path]:
     """Return known locations without assuming which one the installation uses."""
     return ryujinx_save_roots()

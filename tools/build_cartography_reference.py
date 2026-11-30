@@ -10,10 +10,6 @@ from collections import defaultdict
 from pathlib import Path
 
 
-CHEST_ACTORS = {
-    "TBox_Dungeon_Stone", "TBox_Dungeon_Iron",
-    "TBox_Field_Stone", "TBox_Field_Iron",
-}
 MAP_LABELS = {
     "RemainsElectric": "Créature divine Vah'Naboris",
     "RemainsFire": "Créature divine Vah'Rudania",

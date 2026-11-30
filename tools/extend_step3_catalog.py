@@ -70,15 +70,6 @@ def point(catalog: dict, *, item_id: str, name: str, x: float, z: float,
     return result
 
 
-def object_points(data: dict, actors: list[str]) -> list[tuple[str, str, float, float]]:
-    result = []
-    for actor in actors:
-        entry = data[actor]
-        for index, (x, z) in enumerate(entry["locations"], 1):
-            result.append((actor, entry["display_name"], x, z))
-    return result
-
-
 def apply_dlc_metadata(catalog: dict) -> None:
     """Classify all additional content using Nintendo's official matrix."""
     lists = (

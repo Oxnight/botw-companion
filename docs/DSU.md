@@ -12,11 +12,11 @@ support depends on the hardware, connection, operating system, and SDL3 driver.
 ## In BOTW Companion
 
 1. Connect the controller over Bluetooth or USB.
-2. Open **Gyroscope universel**.
+2. Find the gyroscope panel at the top of the page.
 3. Select an available source.
-4. Choose **Activer**.
+4. Choose **Enable**.
 5. Keep the controller still during calibration.
-6. Wait for **Gyroscope prêt**.
+6. Wait for **Gyroscope ready**.
 
 Diagnostics include sample rate, jitter, sample age, calibration quality,
 anomalies, and network state.

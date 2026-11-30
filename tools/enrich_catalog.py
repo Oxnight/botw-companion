@@ -40,55 +40,6 @@ def compendium_entries(canonical, flags, actor_names):
     return sorted(compendium, key=lambda x: x["dlc_master_number"])
 
 
-SIDE_FLAGS = [
-    "MinamihateeluMini_touzoku_Finish", "OldKorok_Help_Finish",
-    "HutagoHatago_Ch_001_Finish", "Kakariko_Cha_003_Finish",
-    "Kakariko_Ch_005_Finish", "Kakariko_Ch_Cooking2_Finish",
-    "Kakariko_Ch_Cooking3_Finish", "Kakariko_Ch_Cooking4_Finish",
-    "Kakariko_Ch_006_Finish", "Kakariko_Cha_001_Finish",
-    "Kakariko_Ch_004_Finish", "HatenoMini_DeathDevil_Finish",
-    "HatenoMini_WeaponMania_Finish", "HatenoMini_LoveInsects_Finish",
-    "HatenoMini_GoatThief_Finished", "HatenoMini_BlueFire_Finish",
-    "Hateno_SheikPad_PowerUp_Finish", "HatenoMini_CameraBoy_Finish",
-    "HateeluMini_Treasure_Finish", "HatenoMini_MyHome_Finish",
-    "UMiiMini_MakeVillage_Finish", "LetterErrand_Finished",
-    "ZoraMini_DiveChallenge_Finish", "RinelSearch_Finish",
-    "Zora_FlogMini_Finish", "Giant_ZoraMini_Finish",
-    "ZoraMini_HarvestingStone_Finish", "ZoraMini_FlowedWife_Finish",
-    "Relief_Landing_Finish", "LanayruMini_ZoraRelief_Finish",
-    "UotoriMini_RecipeSea_Finish", "UotoriMini_SinkTreasure_Finish",
-    "UotoriMini_RecoverBay_Finish", "FironeMini_HeartPond_Finish",
-    "FironeMini_TerribleThunder_Finish", "FironeMini_GiantHorse_Finish",
-    "FironeMini_HorseEnemy_Finish", "Gerudo_HorseBuyer_Finish",
-    "SnowMountainRescue_Finished", "Gerudo_tsukamidake_Finish",
-    "GoronCityMini_BeatGolem_Finish", "GerudoMiniJewel_Finished",
-    "Gerudo_Ch_SecretClub_Finish", "Gerudo_Ch_SandWarm_Finish",
-    "Gerudo_Ch_SnowMT_Finish", "Gerudo_Ch_SnowBoots_Finish",
-    "Gerudo_Ch_Helmet_Finish", "Gerudo_Ch_Poison_Finish",
-    "Gerudo_Ch_FindingValetta_Finish", "RitoUmayadoMini_HotRecipe_Finish",
-    "RitoMini_Flint_Finish", "RitoMini_Cook_Finish",
-    "RitoMini_IceGolem_Finish", "Rito_KeelSearch_Finish",
-    "SetugenUmayadoMini_Umahonephoto_Finish", "HyrulePlainMini_Balloon_Finish",
-    "KorokMini_RodShiren_Finish", "KorokMini_KorokShiren_Finish",
-    "RitoRabitMountain_Finish", "MarittaMini_BigWhales_Finish",
-    "CompleteDungeon_Finish", "KorokMini_RiddleShiren_Finish",
-    "TabantaBridgeMini_Sundial_Finish", "RiversideMini_CastleWeapon_Finish",
-    "Remains_Fancier_Finish", "My_Hero_Finish",
-    "RiversideMini_RoyalRecipe_Finish", "HyruleDepthMini_WhiteHorse_Finish",
-    "SanrokuMini_Lizard_Finish", "GoronCamp_Finish",
-    "GoronMini_WallCrackTBox_Finish", "GoronMini_ImportGem_Finish",
-    "UMiiMini_GiveCake_Finish", "UMiiMini_RichmansHobby_Finish",
-    "HigakkareMini_StrangeMan_Finish", "MinakkareMini_Dragonfly_Finish",
-    "100enemy_Finish", "TreasureHunt_touzoku01_Finish",
-    "TreasureHunt_touzoku02_Finish", "TreasureHunt_touzoku03_Finish",
-    "TreasureHunt_touzoku04_Finish", "TreasureHunt_touzoku05_Finish",
-    "TreasureHunt_touzoku06_Finish", "bf2_collabo_Finish",
-    "TreasureHunt_touzoku07_Finish", "RiversideMini_CastleWeapon_Finish",
-    "TreasureHunt_touzoku08_Finish", "TreasureHunt01_Finish",
-    "TreasureHunt02_Finish", "TreasureHunt03_Finish",
-]
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--catalog", type=Path, required=True)

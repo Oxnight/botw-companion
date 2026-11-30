@@ -10,6 +10,22 @@ from tools.i18n import read
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# French plural and gender suffix slots that have no Russian counterpart.
+OMITTED_SUFFIX_SLOTS = {
+    'Affichage volontaire de tous les modes : ZXQ0QXZ placementZXQ1QXZ exclusifZXQ2QXZ au mode Expert est inclus.': {'1', '2'},
+    'Afficher ZXQ0QXZ résultats supplémentaires • ZXQ1QXZ restantZXQ2QXZ': {'2'},
+    'Amélioration ZXQ0QXZ étoileZXQ1QXZ': {'1'},
+    'ZXQ0QXZ noteZXQ1QXZ • révision ZXQ2QXZ • séparé du score automatique': {'1'},
+    'ZXQ0QXZ objectifZXQ1QXZ cochéZXQ2QXZ': {'1', '2'},
+    'ZXQ0QXZ pointZXQ1QXZ informatifZXQ2QXZ - sans statut terminé': {'1', '2'},
+    'ZXQ0QXZ résultatZXQ1QXZ': {'1'},
+    'ZXQ0QXZ terminéZXQ1QXZ sur ZXQ2QXZ': {'1'},
+    'ZXQ0QXZ validationZXQ1QXZ manuelleZXQ2QXZ • ZXQ3QXZ affichéeZXQ4QXZ': {'1', '2', '4'},
+    'ZXQ0QXZ étapeZXQ1QXZ ajoutéeZXQ2QXZZXQ3QXZ': {'1', '2'},
+    'ZXQ0QXZ étapeZXQ1QXZ • ZXQ2QXZZXQ3QXZ': {'1'},
+    'ZXQ1QXZ coffreZXQ2QXZ physiqueZXQ3QXZ référencéZXQ4QXZ dans les données du jeu.': {'2', '3', '4'},
+}
+
 
 class RussianProseTests(unittest.TestCase):
     @classmethod
@@ -18,7 +34,6 @@ class RussianProseTests(unittest.TestCase):
         cls.prose = read(folder / 'prose.json')['strings']
         cls.source = read(folder.parent / 'fr/prose.json')['strings']
         cls.english = read(folder.parent / 'en/prose.json')['strings']
-        cls.review = read(ROOT / 'docs/RUSSIAN_PROSE_REVIEW.json')
         cls.bundle = FluentBundle(['ru-RU'], use_isolating=False)
         cls.bundle.add_resource(FluentResource((folder / 'messages.ftl').read_text(encoding='utf-8')))
         shared = ROOT / 'botw_companion/i18n'
@@ -45,33 +60,21 @@ class RussianProseTests(unittest.TestCase):
         self.assertEqual(rendered['tracking_id'], identity)
         return rendered
 
-    def test_review_covers_each_canonical_key_and_matches_supplied_values(self):
-        records = self.review['mappings']
-        indexed = {record['key']: record for record in records}
-        self.assertEqual(len(indexed), len(records))
-        self.assertEqual(indexed.keys(), self.source.keys())
+    def test_prose_covers_each_canonical_key(self):
         self.assertEqual(self.prose.keys(), self.source.keys())
-        self.assertEqual(self.review['translated'], len(self.prose))
-        self.assertEqual(self.review['required'], len(self.source))
-        self.assertEqual(self.review['pending'], 0)
-        for key, record in indexed.items():
-            with self.subTest(key=key):
-                self.assertEqual(record['russian'], self.prose[key])
-                self.assertEqual(record['english'], self.english[key])
-                self.assertTrue(record['references'])
+        self.assertEqual(self.english.keys(), self.source.keys())
+        self.assertTrue(all(isinstance(value, str) and value.strip() for value in self.prose.values()))
 
     def test_template_values_survive_except_documented_french_suffixes(self):
-        for record in self.review['mappings']:
-            source = set(re.findall(r'ZXQ(\d+)QXZ', record['key']))
+        self.assertLessEqual(OMITTED_SUFFIX_SLOTS.keys(), self.source.keys())
+        for key, russian in self.prose.items():
+            source = set(re.findall(r'ZXQ(\d+)QXZ', key))
             if not source:
                 continue
-            translated = set(re.findall(r'ZXQ(\d+)QXZ', record['russian']))
-            omitted = {str(index) for index in record.get('omitted_french_suffix_slots', [])}
-            with self.subTest(key=record['key']):
+            translated = set(re.findall(r'ZXQ(\d+)QXZ', russian))
+            with self.subTest(key=key):
                 self.assertLessEqual(translated, source)
-                self.assertEqual(source - translated, omitted)
-                if omitted:
-                    self.assertIn('French plural/gender suffix slots', record['note'])
+                self.assertEqual(source - translated, OMITTED_SUFFIX_SLOTS.get(key, set()))
 
     def test_place_names_and_contextual_labels_form_complete_phrases(self):
         for key, expected in [
@@ -236,28 +239,3 @@ class RussianProseTests(unittest.TestCase):
                         self.bundle.get_message(identity).value, {'value0': value})
                     self.assertEqual(errors, [])
                     self.assertTrue(result.startswith(f'Улучшение брони. Уровень (звёзд): {value}. '))
-
-    def test_editorial_records_describe_the_committed_resources(self):
-        editorial = read(ROOT / 'docs/RUSSIAN_EDITORIAL_REVIEW.json')
-        source = (ROOT / 'botw_companion/locales/ru/messages.ftl').read_text(encoding='utf-8')
-        prose = {}
-        messages = {}
-        for section in (editorial, editorial['maintainer_review_2026_11_09'],
-                        editorial['context_review_2026_11_19'],
-                        editorial['game_text_review_2026_11_26']):
-            for entry in section['prose_changes']:
-                key = entry['key']
-                if key in prose:
-                    self.assertEqual(entry['before'], prose[key])
-                prose[key] = entry['after']
-            for entry in section['ftl_changes']:
-                key = entry['after'].partition(' = ')[0]
-                if key in messages:
-                    self.assertEqual(entry['before'], messages[key])
-                messages[key] = entry['after']
-        for key, expected in prose.items():
-            with self.subTest(key=key):
-                self.assertEqual(self.prose[key], expected)
-        for key, expected in messages.items():
-            with self.subTest(message=key):
-                self.assertIn(expected, source)

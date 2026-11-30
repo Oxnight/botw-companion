@@ -386,16 +386,6 @@ FILTER_GROUP_LABELS = {
 
 FILTER_GROUP_ORDER = tuple(FILTER_GROUP_LABELS)
 
-TREASURE_FILTER_LABELS = {
-    "coffre_unique": "Objets uniques", "coffre_vetement": "Vêtements",
-    "coffre_arc": "Arcs", "coffre_bouclier": "Boucliers", "coffre_lance": "Lances",
-    "coffre_baguette": "Baguettes", "coffre_arme_deux_mains": "Armes à deux mains",
-    "coffre_arme_une_main": "Armes à une main", "coffre_fleche": "Flèches",
-    "coffre_gemme_rare": "Gemmes rares", "coffre_gemme_commune": "Gemmes communes",
-    "coffre_gros_rubis": "Gros rubis", "coffre_petit_rubis": "Petits rubis",
-    "coffre_materiau": "Matériaux", "coffre_autre": "Autres coffres",
-}
-
 CATEGORY_FILTERS = {
     "sanctuaires": ("voyage", "sanctuaires", "Sanctuaires"),
     "tours": ("voyage", "tours", "Tours Sheikah"),

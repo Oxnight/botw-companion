@@ -195,7 +195,7 @@ class MacOSBundleTests(unittest.TestCase):
         launcher = (self.root / "botw_companion" / "macos_launcher.py").read_text(encoding="utf-8")
         manager = (self.root / "botw_companion" / "dsu" / "manager.py").read_text(encoding="utf-8")
         combined = launcher + manager
-        self.assertNotIn("/Users/oxnight", combined)
+        self.assertNotIn("/Users/", combined)
         self.assertNotIn("/opt/homebrew", combined)
         self.assertNotIn(".venv", combined)
         self.assertIn("PYINSTALLER_RESET_ENVIRONMENT", launcher)

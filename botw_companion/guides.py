@@ -363,9 +363,6 @@ def _dog_treasure(item: dict, category: str) -> dict:
     return result
 
 
-GuideBuilder = Callable[[dict, str], dict]
-
-
 def _build_guide_v1(item: dict, category: str, flags: dict[str, object]) -> dict:
     """Always return an individual guide, regardless of category."""
     if category in {"quetes_principales", "quetes_sanctuaires", "quetes_secondaires"}:
