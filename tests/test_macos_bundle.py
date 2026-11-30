@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from botw_companion.versioning import CURRENT_VERSION
+from tools import sanitize_dmg_layout
 
 
 class MacOSBundleTests(unittest.TestCase):
@@ -64,6 +65,51 @@ class MacOSBundleTests(unittest.TestCase):
         self.assertIn('"$PACKAGE_DIR/libSDL3.0.dylib"; do', script)
         self.assertIn("otool -l", script)
         self.assertIn("/opt/homebrew|/usr/local|/Users/", script)
+
+    def test_dmg_window_artwork_and_layout_are_packaged(self):
+        build = (self.root / "tools" / "build_macos_app.sh").read_text(encoding="utf-8")
+        self.assertIn('cp "$PROJECT_ROOT/macos/dmg/background.tiff" "$DMG_ROOT/.background/background.tiff"', build)
+        self.assertIn('cp "$PROJECT_ROOT/macos/dmg/DS_Store" "$DMG_ROOT/.DS_Store"', build)
+        self.assertIn("-fs HFS+", build)
+        self.assertNotIn("osascript", build)
+        recorder = (self.root / "tools" / "build_dmg_layout.sh").read_text(encoding="utf-8")
+        # The layout refers to the volume, so both scripts must name it alike.
+        self.assertIn('VOLUME_NAME="BOTW Companion"', recorder)
+        self.assertIn('-volname "BOTW Companion"', build)
+        layout = (self.macos / "dmg" / "DS_Store").read_bytes()
+        for record in (b"bwsp", b"icvp", b"Iloc"):
+            self.assertIn(record, layout)
+        # The bookmark record would identify the Mac that recorded the layout.
+        self.assertNotIn(b"pBBk", layout)
+        # Nothing may linger in unused space: sanitizing again changes nothing.
+        self.assertEqual(sanitize_dmg_layout.sanitize(layout), layout)
+        names = {(name, record) for name, record, _raw in sanitize_dmg_layout.records(layout)}
+        self.assertLessEqual({("BOTW Companion.app", b"Iloc"), ("Applications", b"Iloc"),
+                              (".", b"icvp"), (".", b"bwsp")}, names)
+        for encoding in ("utf-8", "utf-16-be"):
+            self.assertNotIn("/Users/".encode(encoding), layout)
+        background = (self.macos / "dmg" / "background.tiff").read_bytes()
+        self.assertIn(background[:4], (b"II*\x00", b"MM\x00*"))
+
+    def test_layout_sanitizer_drops_the_bookmark_and_stale_bytes(self):
+        clean = (self.macos / "dmg" / "DS_Store").read_bytes()
+        tool = sanitize_dmg_layout
+        node = tool._superblock(clean, tool._blocks(clean))[1]
+        entries = [raw for _name, _record, raw in tool.records(clean)]
+        # Rebuild what Finder writes: an extra bookmark record and leftovers.
+        secret = b"00000000-1111-2222-3333-444444444444"
+        bookmark = (struct.pack(">I", 1) + ".".encode("utf-16-be") + b"pBBkblob"
+                    + struct.pack(">I", len(secret)) + secret)
+        body = struct.pack(">II", 0, len(entries) + 1) + b"".join([*entries[:2], bookmark, *entries[2:]])
+        dirty = bytearray(clean)
+        dirty[node:node + len(body)] = body
+        dirty[-len(secret):] = secret
+        result = tool.sanitize(bytes(dirty))
+        self.assertNotIn(secret, result)
+        self.assertNotIn(b"pBBk", result)
+        self.assertEqual([raw for _name, _record, raw in tool.records(result)], entries)
+        with self.assertRaises(ValueError):
+            tool.sanitize(b"not a layout" * 10)
 
     def test_dmg_build_and_clean_install_are_exercised(self):
         build = (self.root / "tools" / "build_macos_app.sh").read_text(encoding="utf-8")

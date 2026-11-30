@@ -107,6 +107,11 @@ PY
 
 /usr/bin/ditto "$APPLICATION" "$DMG_ROOT/BOTW Companion.app"
 /bin/ln -s /Applications "$DMG_ROOT/Applications"
+# Window artwork and icon positions recorded by tools/build_dmg_layout.sh. The
+# layout is versioned without its leading dot and refers to the volume by name.
+mkdir -p "$DMG_ROOT/.background"
+cp "$PROJECT_ROOT/macos/dmg/background.tiff" "$DMG_ROOT/.background/background.tiff"
+cp "$PROJECT_ROOT/macos/dmg/DS_Store" "$DMG_ROOT/.DS_Store"
 
 # hdiutil may transiently report "Resource busy" on hosted macOS runners. The
 # source and temporary image remain outside the repository, each attempt starts
@@ -117,6 +122,7 @@ for attempt in 1 2 3 4; do
   if /usr/bin/hdiutil create \
       -volname "BOTW Companion" \
       -srcfolder "$DMG_ROOT" \
+      -fs HFS+ \
       -ov \
       -format UDZO \
       "$TEMP_DMG_PATH"; then

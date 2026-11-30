@@ -45,6 +45,14 @@ REQUIRED_RELEASE_SOURCES = (
     "tests/fixtures/installation_user_data.json", "packaging/UPGRADE_BASELINE",
     "package.json", "package-lock.json", ".github/workflows/release.yml",
 )
+INSTALLER_ARTWORK = (
+    "tools/build_installer_art.cjs", "tools/build_dmg_layout.sh",
+    "tools/sanitize_dmg_layout.py",
+    "macos/dmg/background.tiff", "macos/dmg/DS_Store",
+    "windows/installer/wizard-back-596x432.png",
+    "windows/installer/wizard-side-202x386.png",
+    "windows/installer/wizard-small-58.png",
+)
 FORBIDDEN_PARTS = {
     ".idea", ".venv", "venv", "env", "__MACOSX", "__pycache__",
     ".pytest_cache", "node_modules", "build", "dist", "test-results",
@@ -240,7 +248,7 @@ def release_source_errors(root: Path = ROOT) -> list[str]:
 def audit() -> list[str]:
     errors: list[str] = []
     errors.extend(release_source_errors())
-    required = (".gitattributes", *LEGAL_DOCUMENTS, *PUBLIC_DOCUMENTS)
+    required = (".gitattributes", *LEGAL_DOCUMENTS, *PUBLIC_DOCUMENTS, *INSTALLER_ARTWORK)
     for relative in required:
         path = ROOT / relative
         if not path.is_file() or not path.stat().st_size:
