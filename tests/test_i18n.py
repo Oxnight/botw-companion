@@ -164,7 +164,7 @@ class LocalizationTests(unittest.TestCase):
             self.assertEqual(len(expanded), len(builder.read(self.package / 'i18n/cache-source.json')))
             self.assertFalse((folder / 'legacy-cache.json').exists())
             self.assertEqual(expanded['Rejoindre le coffre - Rejoins X 3853.7, Z -1079.1.'],
-                             'Join the chest - Go to X 3853.7, Z -1079.1.')
+                             'Reach the chest - Go to X 3853.7, Z -1079.1.')
             data = Path(self.temporary.name) / 'synthetic-data'; data.mkdir()
             remember_language(data, 'zz-proof')
             self.assertEqual(saved_language(data), 'zz-proof')

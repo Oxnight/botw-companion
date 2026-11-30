@@ -61,7 +61,12 @@ class HtmlCompatibilityTests(unittest.TestCase):
         self.assertTrue(added.isdisjoint(source))
         for key in added:
             self.assertNotEqual(translate_text(key, 'en'), key)
-        keys = (set(prose) | set(source)) - added
+        added_sources = reference.get('added_message_sources', {})
+        self.assertLessEqual(added_sources.keys(), set(source))
+        self.assertTrue(added_sources.keys().isdisjoint(prose))
+        for key, expected in added_sources.items():
+            self.assertEqual(translate_text(key, 'en'), expected, key)
+        keys = (set(prose) | set(source)) - added - added_sources.keys()
         presentation = {key: translate_text(key, 'en') for key in keys if not TECHNICAL_VALUE.fullmatch(key)}
         self.assertEqual(len(keys), reference['total_inputs'])
         self.assertEqual(len(presentation), reference['presentation_inputs'])
@@ -70,6 +75,21 @@ class HtmlCompatibilityTests(unittest.TestCase):
         for source, correction in reference.get('reviewed_corrections', {}).items():
             self.assertEqual(presentation[source], correction['after'], source)
             presentation[source] = correction['before']
+        for correction in reference.get('reviewed_repeated_phrases', []):
+            before, after = correction['before'], correction['after']
+            affected = [key for key, text in presentation.items()
+                        if correction['source_contains'] in key and after in text]
+            self.assertEqual(len(affected), correction['count'], after)
+            for key in affected:
+                self.assertEqual(presentation[key].count(after), 1, key)
+                presentation[key] = presentation[key].replace(after, before)
+        previous_octoroks = {number: name for name, numbers in reference['reviewed_sky_octoroks'].items()
+                             for number in numbers}
+        for index in range(1, 601):
+            number = f'{index:03}'
+            source = f'Octo aérien {number}'
+            self.assertEqual(presentation[source], f'Sky Octorok {number}')
+            presentation[source] = f'{previous_octoroks.get(number, "Air Octo")} {number}'
         french_coordinates = 'Position tridimensionnelle : '
         positions = [key for key in presentation if key.startswith(french_coordinates)]
         self.assertEqual(len(positions), reference['reviewed_3d_positions'])
@@ -89,7 +109,128 @@ class HtmlCompatibilityTests(unittest.TestCase):
                 parser = Snapshot()
                 document = locale_resource('index.html', locale).read_text(encoding='utf-8')
                 parser.feed(document)
+                application_entry = ['start', 'script', [('id', 'applicationEntry'),
+                                     ('type', 'text/plain'), ('data-src', '/app.js?lang=' + locale)]]
+                self.assertEqual(parser.events.count(application_entry), 1)
+                parser.events[parser.events.index(application_entry)] = [
+                    'start', 'script', [('src', '/app.js?lang=' + locale)]]
+                placeholders = {
+                    'en': {
+                        'search': ('Search objectives', 'Search for a shrine, a quest, a region...'),
+                        'manualReviewSearch': ('Objective, note, or region', 'Search for a goal, a note, a region...'),
+                    },
+                    'fr': {
+                        'search': ('Rechercher un objectif', 'Rechercher un sanctuaire, une quête, une région…'),
+                        'manualReviewSearch': ('Objectif, note ou région', 'Rechercher un objectif, une note, une région…'),
+                    },
+                }[locale]
+                for identifier, (current, original) in placeholders.items():
+                    attrs, = [event[2] for event in parser.events
+                              if event[:2] == ['start', 'input'] and ('id', identifier) in event[2]]
+                    self.assertIn(('placeholder', current), attrs)
+                    attrs[attrs.index(('placeholder', current))] = ('placeholder', original)
+                original, revised = {
+                    'en': ('Elements that prevent 100%', 'Objectives left to reach 100%'),
+                    'fr': ('Éléments empêchant le 100 %', 'Objectifs à terminer pour atteindre 100 %'),
+                }[locale]
+                current = ['text', revised]
+                self.assertEqual(parser.events.count(current), 1)
+                parser.events[parser.events.index(current)] = ['text', original]
+                reviewed_labels = {
+                    'en': [('RYUJINX SYNC', 'SAVE SYNCHRONIZATION'),
+                           ('Displayable on Hyrule', 'On the Hyrule map')],
+                    'fr': [('SYNCHRONISATION RYUJINX', 'SYNCHRONISATION DE LA SAUVEGARDE'),
+                           ('Affichables sur Hyrule', 'Sur la carte d’Hyrule'),
+                           # The French game's own name for the Expansion Pass.
+                           ('Expansion Pass complet', "Pass d'extension complet"),
+                           ('Bonus Expansion Pass', "Bonus du pass d'extension")],
+                }[locale]
+                for original, revised in reviewed_labels:
+                    current = ['text', revised]
+                    self.assertEqual(parser.events.count(current), 1)
+                    parser.events[parser.events.index(current)] = ['text', original]
+                if locale == 'en':
+                    for original, revised in [
+                        ('No lens manually checked.', 'No objectives have been checked manually.'),
+                        ('Placements in Expert Mode', 'Placements in Master Mode'),
+                        ('Move the map  =  wheel to zoom', 'Drag to pan • Scroll to zoom'),
+                        ('TRACKING MANUEL LOCAL', 'LOCAL MANUAL TRACKING'),
+                        ('Without contact information', 'Missing coordinates'),
+                        ('Use the open form', 'Use the open objective'),
+                        ('Add goals from results or a record.',
+                         'Add objectives from the search results or an objective’s details.'),
+                        ('Emptying the session', 'Clear session'),
+                        ('Launching the essential journey', 'Start the guided tour'),
+                        ('Find an explanation of each function or launch the guided route in the interface.',
+                         'Learn how each feature works or take a guided tour of the interface.'),
+                    ]:
+                        current = ['text', revised]
+                        self.assertEqual(parser.events.count(current), 1)
+                        parser.events[parser.events.index(current)] = ['text', original]
+                    zoom_out, = [attrs for kind, tag, attrs in
+                                 (event for event in parser.events if event[0] == 'start')
+                                 if tag == 'button' and ('id', 'zoomOut') in attrs]
+                    self.assertIn(('title', 'Zoom out'), zoom_out)
+                    zoom_out[zoom_out.index(('title', 'Zoom out'))] = ('title', 'Dezoomer')
+                    map_reset, = [attrs for kind, tag, attrs in
+                                  (event for event in parser.events if event[0] == 'start')
+                                  if tag == 'button' and ('id', 'mapReset') in attrs]
+                    self.assertIn(('aria-label', 'Show the full map'), map_reset)
+                    map_reset[map_reset.index(('aria-label', 'Show the full map'))] = ('aria-label', 'Show All Map')
+                if locale == 'en':
+                    # Wording corrections from the full trilingual review; each
+                    # one is pinned with its number of occurrences.
+                    for original, revised, count in [
+                        ('Loading the latest save...', 'Loading the latest save…', 1),
+                        ('SLOT ANALYSIS', 'ANALYZED SLOT', 1),
+                        ('Date Unknown', 'Unknown date', 1),
+                        ('Source of the gyroscope', 'Gyroscope source', 1),
+                        ('Detection of the controllers...', 'Detecting controllers…', 1),
+                        ('QUALITY OF SIGNAL', 'SIGNAL QUALITY', 1),
+                        ('Age of the sample', 'Sample age', 1),
+                        ('Jitter', 'Receive jitter', 1),
+                        ('Jitter sent', 'Send jitter', 1),
+                        ('Packages sent', 'Packets sent', 1),
+                        ('Valid/refused calibrations', 'Valid / rejected calibrations', 1),
+                        ('Check all', 'Check every', 1),
+                        ('Analysis of the last save.', 'Analyzing the latest save.', 1),
+                        ('Measurement of the last save', 'Reading from the latest save', 1),
+                        ('OFFICIAL PERCENTAGE OF THE MAP', 'OFFICIAL MAP COMPLETION PERCENTAGE', 1),
+                        ('Cover', 'Coverage', 1),
+                        ('CONTROL OF PERSONAL CASES', 'MANUAL CHECKBOXES', 1),
+                        ('Automatically validated + manually', 'Completed automatically and manually', 1),
+                        ('Updated Xenoblade', 'Xenoblade update', 1),
+                        ('Mode of save', 'Save game mode', 1),
+                        ('All modes (warned)', 'All modes (advanced)', 1),
+                        ('Without natural location', 'No natural location', 1),
+                        ('Privileged Teleports', 'Prefer teleportation', 1),
+                        ('POINT OF START', 'STARTING POINT', 1),
+                        ('Reset the Start', 'Reset the starting point', 1),
+                        ('SAVE', 'SAVE:', 1),
+                    ]:
+                        current = ['text', revised]
+                        self.assertEqual(parser.events.count(current), count, revised)
+                        for _ in range(count):
+                            parser.events[parser.events.index(current)] = ['text', original]
+                    # The first "Analyzing…" was already worded this way.
+                    analyzing = [index for index, event in enumerate(parser.events)
+                                 if event == ['text', 'Analyzing…']]
+                    self.assertEqual(len(analyzing), 3)
+                    for index in analyzing[1:]:
+                        parser.events[index] = ['text', 'Ongoing analysis']
+                    for original, revised, count in [
+                        ('Legend of the States', 'Status legend', 1),
+                        ('Source of the gyroscope', 'Gyroscope source', 1),
+                        ('Synchronization commands', 'Synchronization controls', 1),
+                        ('Search for a goal', 'Search objectives', 1),
+                    ]:
+                        matches = [event[2] for event in parser.events if event[0] == 'start'
+                                   and ('aria-label', revised) in event[2]]
+                        self.assertEqual(len(matches), count, revised)
+                        for attrs in matches:
+                            attrs[attrs.index(('aria-label', revised))] = ('aria-label', original)
                 self.assertEqual(parser.digest(), expected['events_sha256'])
                 self.assertLess(document.index('/locale.js?'), document.index('/i18n.js'))
                 self.assertLess(document.index('/i18n.js'), document.index('/language.js'))
                 self.assertLess(document.index('/language.js'), document.index('/browser_session.js'))
+                self.assertLess(document.index('/browser_session.js'), document.index('id="applicationEntry"'))

@@ -41,7 +41,7 @@ class BrowserTestDsu:
         self.controller = {
             "id": "path:browser-test-controller",
             "instance_id": 7,
-            "name": "Manette de test",
+            "name": "Synthetic controller",
             "type": "ps5",
             "type_id": 4,
             "vendor_id": 1356,
@@ -57,8 +57,8 @@ class BrowserTestDsu:
         if self.running:
             return {
                 "state": "ready",
-                "state_label": "Gyroscope Joy-Con prêt",
-                "message": "Mouvements transmis à Ryujinx sur 127.0.0.1:26760.",
+                "state_label": "Gyroscope prêt",
+                "message": "Mouvements transmis à l’émulateur sur 127.0.0.1:26760.",
                 "engine_name": "JoyConDSU.exe",
                 "supported": True,
                 "running": True,
@@ -93,8 +93,8 @@ class BrowserTestDsu:
             }
         return {
             "state": "stopped",
-            "state_label": "Désactivé",
-            "message": "Serveur local arrêté.",
+            "state_label": "Gyroscope désactivé",
+            "message": "Choisis une manette avec gyroscope puis active le serveur DSU.",
             "engine_name": "JoyConDSU.exe",
             "supported": True,
             "running": False,

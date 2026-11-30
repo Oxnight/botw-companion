@@ -2112,5 +2112,113 @@
   "Laser final": {
     "message": "guide-combat-final-laser",
     "values": {}
+  },
+  "Charge": {
+    "message": "guide-hazard-charge",
+    "values": {}
+  },
+  "Rotation": {
+    "message": "guide-hazard-spin",
+    "values": {}
+  },
+  "Laser": {
+    "message": "guide-hazard-laser",
+    "values": {}
+  },
+  "Projectiles": {
+    "message": "guide-hazard-projectiles",
+    "values": {}
+  },
+  "Cryonis": {
+    "message": "guide-rune-cryonis",
+    "values": {}
+  },
+  "Extensions optionnelles": {
+    "message": "guide-optional-expansions",
+    "values": {}
+  },
+  "Harnachement antique": {
+    "message": "guide-ancient-horse-gear",
+    "values": {}
+  },
+  "Korok": {
+    "message": "guide-korok",
+    "values": {}
+  },
+  "T-shirt Nintendo Switch": {
+    "message": "guide-bonus-shirt",
+    "values": {}
+  },
+  "Rubis brut bonus": {
+    "message": "guide-bonus-ruby",
+    "values": {}
+  },
+  "Aliza": {
+    "message": "guide-giver-aliza",
+    "values": {}
+  },
+  "Damia": {
+    "message": "guide-giver-damia",
+    "values": {}
+  },
+  "Gruve": {
+    "message": "guide-giver-gruve",
+    "values": {}
+  },
+  "Hoz": {
+    "message": "guide-giver-hoz",
+    "values": {}
+  },
+  "Impa": {
+    "message": "guide-giver-impa",
+    "values": {}
+  },
+  "Magda": {
+    "message": "guide-giver-magda",
+    "values": {}
+  },
+  "Pirou": {
+    "message": "guide-giver-pirou",
+    "values": {}
+  },
+  "Riju": {
+    "message": "guide-giver-riju",
+    "values": {}
+  },
+  "Shamae": {
+    "message": "guide-giver-shamae",
+    "values": {}
+  },
+  "Sidon": {
+    "message": "guide-giver-sidon",
+    "values": {}
+  },
+  "Trott": {
+    "message": "guide-giver-trott",
+    "values": {}
+  },
+  "Zelda": {
+    "message": "guide-giver-zelda",
+    "values": {}
+  },
+  "Gyroscope prêt": {
+    "message": "dsu-status-ready",
+    "values": {}
+  },
+  "En attente de la manette": {
+    "message": "dsu-status-waiting-controller",
+    "values": {}
+  },
+  "Excellent": {
+    "message": "dsu-signal-excellent",
+    "values": {}
+  },
+  "Correct": {
+    "message": "dsu-signal-adequate",
+    "values": {}
+  },
+  "Contrôleur inconnu": {
+    "message": "dsu-controller-name-unavailable",
+    "values": {}
   }
 }

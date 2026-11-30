@@ -63,7 +63,7 @@ class ChestSolutionsTests(unittest.TestCase):
         self.assertEqual(len(self.dungeons), 42)
         maps = Counter(item["interior_map"] for item in self.dungeons)
         self.assertEqual(set(maps), {"Vah'Ruta", "Vah'Rudania", "Vah'Medoh", "Vah'Naboris",
-                                    "Épreuve finale de l'Épée"})
+                                    "Épreuve finale de l'Ode aux Prodiges"})
         self.assertTrue(all(item["interior_position"]["area"] for item in self.dungeons))
         self.assertTrue(all(item["guide"]["mechanic"] for item in self.dungeons))
         audit = self.report["audit_guides"]

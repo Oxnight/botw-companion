@@ -228,8 +228,13 @@ input {
 
 .companionMetric label {
     display: grid;
-    grid-template-columns: 50px max-content;
+    grid-template-columns: minmax(50px, max-content) max-content;
     align-items: center
+}
+
+/* The Russian label fills its column: keep it apart from the selector. */
+.companionMetric label:lang(ru) {
+    column-gap: 8px
 }
 
 .quick {

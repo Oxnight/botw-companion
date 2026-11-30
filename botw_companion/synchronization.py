@@ -181,20 +181,21 @@ class ReliableSaveSync:
     def _clear_pending(self, slot: Path) -> None:
         self._pending_since.pop(str(slot), None)
 
-    def _problem(self, status: str, label: str, observation: dict[str, object],
+    def _problem(self, status: str, label: str, observation: dict[str, object] | None,
                  *, error: str | None = None, event_kind: str = "attente") -> None:
-        slot = observation["slot"]
+        slot = observation["slot"] if observation is not None else None
+        candidate_slot = slot.name if slot is not None else None
         previous = (self._state.get("status"), self._state.get("candidate_slot"),
                     self._state.get("status_label"))
         self._state.update({
             "status": status, "status_label": label,
-            "candidate_slot": slot.name, "candidate_status": status,
-            "candidate_since": _iso_timestamp(time.time() - max(
+            "candidate_slot": candidate_slot, "candidate_status": status,
+            "candidate_since": None if slot is None else _iso_timestamp(time.time() - max(
                 0.0, self.monotonic_clock() - self._pending_since.get(str(slot), self.monotonic_clock())
             )),
             "error": error,
         })
-        if previous != (status, slot.name, label):
+        if previous != (status, candidate_slot, label):
             self._event(event_kind, label)
 
     @staticmethod
@@ -291,8 +292,10 @@ class ReliableSaveSync:
                 observation_error = "Aucun slot Ryujinx ou Cemu détecté"
 
             if not observations and self.save_path is not None:
-                source = Path(self.save_path).expanduser()
-                source_unavailable = source_unavailable or not source.exists()
+                source = Path(self.save_path).expanduser().resolve()
+                if not source.exists():
+                    source_unavailable = True
+                    observation_error = f"Dossier introuvable : {source}"
 
             if observations:
                 newest_mtime = max(int(item["mtime_ns"]) for item in observations)
@@ -312,13 +315,13 @@ class ReliableSaveSync:
                     label = (f"Fichier corrompu ou incomplet dans le slot {observation['slot'].name}"
                              if expired else f"Écriture en cours dans le slot {observation['slot'].name}")
                 self._failures += 1
-                self._problem(status, label, observation,
-                              error=str(observation.get("error") or observation_error),
+                detail = str(observation.get("error") or observation_error)
+                self._problem(status, label, observation if observations else None, error=detail,
                               event_kind="erreur" if expired or source_unavailable else "attente")
                 self._state["consecutive_failures"] = self._failures
                 if self._report is not None:
                     return self._cached_result(include_report=include_report)
-                raise SaveError(label)
+                raise SaveError(detail if source_unavailable else label)
 
             selected = max(readable, key=lambda item: (
                 int(item["timestamp"]), self._path_key(item["slot"]),
@@ -329,10 +332,6 @@ class ReliableSaveSync:
             quick = selected["signature"]
             backend = emulator_for_path(slot)
             self._state.update({
-                "save_timestamp": timestamp,
-                "save_timestamp_at": _iso_timestamp(timestamp),
-                "save_time": _botw_save_time(timestamp),
-                "save_mode": self._save_mode(slot),
                 "emulator": backend.id if backend else None,
                 "emulator_label": backend.label if backend else None,
             })
@@ -394,7 +393,7 @@ class ReliableSaveSync:
             old_slot_path = self._slot_path
             self._state.update({
                 "status": "changement_detecte", "status_label": "Changement détecté",
-                "last_change_at": _iso_now(), "slot": slot.name, "error": None,
+                "last_change_at": _iso_now(), "error": None,
             })
             self._event("changement", f"Modification détectée dans le slot {slot.name}.")
             stable_status, stable, stable_error = self._stable_snapshot(slot, files)

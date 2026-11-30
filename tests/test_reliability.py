@@ -405,7 +405,9 @@ class ProcessDetectionAuditTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 kwargs['emulator_running']()
 
-        with patch.object(cli, 'ReliableSaveSync', return_value=sync), patch.object(cli, 'serve', side_effect=serve):
+        with (patch.object(cli, 'ReliableSaveSync', return_value=sync),
+              patch.object(cli, 'serve', side_effect=serve),
+              patch.object(cli, 'saved_language', return_value='fr')):
             with patch.object(cli, 'reliable_running_emulators', side_effect=OSError('snapshot unavailable')) as detector:
                 self.assertEqual(cli.main(['interface', '--sans-navigateur', '--arreter-avec-emulateur']), 0)
         detector.assert_called_once_with()

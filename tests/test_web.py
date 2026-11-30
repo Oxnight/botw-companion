@@ -17,7 +17,8 @@ class WebAssetsTests(unittest.TestCase):
         html = locale_resource("index.html", "fr").read_text(encoding="utf-8")
         script = root.joinpath("app.js").read_text(encoding="utf-8")
         _, contract, _ = catalog('fr')
-        prose = '\n'.join(message(key, 'fr', **{param: 'VALUE' for param in entry['params']})
+        prose = '\n'.join(message(key, 'fr', **{
+            param: 1 if param in entry.get('number_params', ()) else 'VALUE' for param in entry['params']})
                           for key, entry in contract.items())
         css = root.joinpath("metrics.css").read_text(encoding="utf-8")
         style = root.joinpath("style.css").read_text(encoding="utf-8")

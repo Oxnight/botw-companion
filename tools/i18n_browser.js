@@ -54,6 +54,15 @@ function initialize(input) {
 // Initialize before application startup so early errors use this catalog.
 try {
     globalThis.BOTWI18n = initialize(globalThis.BOTWLocaleData);
+    if (globalThis.document?.currentScript) {
+        document.addEventListener('DOMContentLoaded', () => {
+            const entry = document.getElementById('applicationEntry');
+            if (!entry || document.documentElement.dataset.languageNavigation) return;
+            const script = document.createElement('script');
+            script.src = entry.dataset.src;
+            entry.replaceWith(script);
+        }, {once: true});
+    }
 } catch (_) {
     // Generated HTML carries a localized emergency explanation independently
     // of the missing/damaged script catalog. No retry or data write is needed.

@@ -16722,7 +16722,7 @@
         },
         {
           "role": "objectif",
-          "label": "Objectif - Drak",
+          "label": "Objectif - Forjann",
           "x": 1639.0,
           "z": -2643.5,
           "source": "Zelda Dungeon Interactive Map",
@@ -24001,14 +24001,14 @@
           "source": "Zelda Dungeon Interactive Map",
           "source_url": "https://www.zeldadungeon.net/breath-of-the-wild-interactive-map/",
           "source_id": "A Parent's Love",
-          "nearby": "Tarrey Town - magasin général",
+          "nearby": "Tarrey Town - commerce",
           "nearby_distance_m": 40
         }
       ],
       "x": 3975.0,
       "z": -1561.0,
       "location_role": "depart",
-      "nearby": "Tarrey Town - magasin général",
+      "nearby": "Tarrey Town - commerce",
       "started_rule": [
         {
           "flag": "UMiiMini_GiveCake_Activated",
@@ -24046,14 +24046,14 @@
           "source": "Zelda Dungeon Interactive Map",
           "source_url": "https://www.zeldadungeon.net/breath-of-the-wild-interactive-map/",
           "source_id": "Hobbies of the Rich",
-          "nearby": "Tarrey Town - magasin général",
+          "nearby": "Tarrey Town - commerce",
           "nearby_distance_m": 32
         }
       ],
       "x": 3920.0,
       "z": -1601.5,
       "location_role": "depart",
-      "nearby": "Tarrey Town - magasin général",
+      "nearby": "Tarrey Town - commerce",
       "started_rule": [
         {
           "flag": "UMiiMini_RichmansHobby_Activated",
@@ -27405,22 +27405,22 @@
     },
     {
       "section": "Equipment",
-      "number": 229,
-      "dlc_number": 232,
-      "master_number": 234,
-      "dlc_master_number": 237,
-      "name": "Guardian Sword++",
+      "number": 227,
+      "dlc_number": 230,
+      "master_number": 232,
+      "dlc_master_number": 235,
+      "name": "Guardian Sword",
       "id": "Weapon_Sword_013",
       "flag": "IsRegisteredPictureBook_Weapon_Sword_013",
       "detection": "exacte"
     },
     {
       "section": "Equipment",
-      "number": 229,
-      "dlc_number": 232,
-      "master_number": 234,
-      "dlc_master_number": 237,
-      "name": "Guardian Sword++",
+      "number": 228,
+      "dlc_number": 231,
+      "master_number": 233,
+      "dlc_master_number": 236,
+      "name": "Guardian Sword+",
       "id": "Weapon_Sword_014",
       "flag": "IsRegisteredPictureBook_Weapon_Sword_014",
       "detection": "exacte"
@@ -27922,22 +27922,22 @@
     },
     {
       "section": "Equipment",
-      "number": 275,
-      "dlc_number": 279,
-      "master_number": 280,
-      "dlc_master_number": 284,
-      "name": "Ancient Battle Axe++",
+      "number": 273,
+      "dlc_number": 277,
+      "master_number": 278,
+      "dlc_master_number": 282,
+      "name": "Ancient Battle Axe",
       "id": "Weapon_Lsword_013",
       "flag": "IsRegisteredPictureBook_Weapon_Lsword_013",
       "detection": "exacte"
     },
     {
       "section": "Equipment",
-      "number": 275,
-      "dlc_number": 279,
-      "master_number": 280,
-      "dlc_master_number": 284,
-      "name": "Ancient Battle Axe++",
+      "number": 274,
+      "dlc_number": 278,
+      "master_number": 279,
+      "dlc_master_number": 283,
+      "name": "Ancient Battle Axe+",
       "id": "Weapon_Lsword_014",
       "flag": "IsRegisteredPictureBook_Weapon_Lsword_014",
       "detection": "exacte"
@@ -28362,22 +28362,22 @@
     },
     {
       "section": "Equipment",
-      "number": 315,
-      "dlc_number": 319,
-      "master_number": 320,
-      "dlc_master_number": 324,
-      "name": "Guardian Spear++",
+      "number": 313,
+      "dlc_number": 317,
+      "master_number": 318,
+      "dlc_master_number": 322,
+      "name": "Guardian Spear",
       "id": "Weapon_Spear_013",
       "flag": "IsRegisteredPictureBook_Weapon_Spear_013",
       "detection": "exacte"
     },
     {
       "section": "Equipment",
-      "number": 315,
-      "dlc_number": 319,
-      "master_number": 320,
-      "dlc_master_number": 324,
-      "name": "Guardian Spear++",
+      "number": 314,
+      "dlc_number": 318,
+      "master_number": 319,
+      "dlc_master_number": 323,
+      "name": "Guardian Spear+",
       "id": "Weapon_Spear_014",
       "flag": "IsRegisteredPictureBook_Weapon_Spear_014",
       "detection": "exacte"
@@ -29055,22 +29055,22 @@
     },
     {
       "section": "Equipment",
-      "number": 378,
-      "dlc_number": 382,
-      "master_number": 383,
-      "dlc_master_number": 387,
-      "name": "Guardian Shield++",
+      "number": 376,
+      "dlc_number": 380,
+      "master_number": 381,
+      "dlc_master_number": 385,
+      "name": "Guardian Shield",
       "id": "Weapon_Shield_013",
       "flag": "IsRegisteredPictureBook_Weapon_Shield_013",
       "detection": "exacte"
     },
     {
       "section": "Equipment",
-      "number": 378,
-      "dlc_number": 382,
-      "master_number": 383,
-      "dlc_master_number": 387,
-      "name": "Guardian Shield++",
+      "number": 377,
+      "dlc_number": 381,
+      "master_number": 382,
+      "dlc_master_number": 386,
+      "name": "Guardian Shield+",
       "id": "Weapon_Shield_014",
       "flag": "IsRegisteredPictureBook_Weapon_Shield_014",
       "detection": "exacte"
@@ -35519,7 +35519,7 @@
       "x": -1451.49,
       "z": 2028.07,
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass",
+      "content_origin_label": "Bonus du pass d'extension",
       "region": "Great Plateau"
     },
     {
@@ -37688,7 +37688,7 @@
       "x": -671.65,
       "z": 1522.61,
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass",
+      "content_origin_label": "Bonus du pass d'extension",
       "region": "Great Plateau"
     },
     {
@@ -37855,7 +37855,7 @@
       "x": -468.57,
       "z": 2007.5,
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass",
+      "content_origin_label": "Bonus du pass d'extension",
       "region": "Great Plateau"
     },
     {
@@ -50307,7 +50307,7 @@
         "3": [
           {
             "name": "Molduga Guts",
-            "quantity": 3,
+            "quantity": 2,
             "id": "Item_Enemy_25"
           },
           {
@@ -50319,7 +50319,7 @@
         "4": [
           {
             "name": "Molduga Guts",
-            "quantity": 5,
+            "quantity": 4,
             "id": "Item_Enemy_25"
           },
           {
@@ -51656,7 +51656,7 @@
           },
           {
             "name": "Moblin Fang",
-            "quantity": 2,
+            "quantity": 4,
             "id": "Item_Enemy_07"
           }
         ],
@@ -51675,7 +51675,7 @@
         "4": [
           {
             "name": "Hinox Guts",
-            "quantity": 5,
+            "quantity": 2,
             "id": "Item_Enemy_34"
           },
           {
@@ -53999,7 +53999,7 @@
           },
           {
             "name": "Lizalfos Tail",
-            "quantity": 5,
+            "quantity": 2,
             "id": "Item_Enemy_05"
           }
         ],
@@ -54011,7 +54011,7 @@
           },
           {
             "name": "Lynel Hoof",
-            "quantity": 4,
+            "quantity": 2,
             "id": "Item_Enemy_13"
           }
         ]
@@ -54065,7 +54065,7 @@
           },
           {
             "name": "Lizalfos Tail",
-            "quantity": 5,
+            "quantity": 3,
             "id": "Item_Enemy_05"
           }
         ],
@@ -54077,7 +54077,7 @@
           },
           {
             "name": "Lynel Hoof",
-            "quantity": 4,
+            "quantity": 2,
             "id": "Item_Enemy_13"
           }
         ]
@@ -54131,7 +54131,7 @@
           },
           {
             "name": "Lizalfos Tail",
-            "quantity": 5,
+            "quantity": 3,
             "id": "Item_Enemy_05"
           }
         ],
@@ -54143,7 +54143,7 @@
           },
           {
             "name": "Lynel Hoof",
-            "quantity": 4,
+            "quantity": 2,
             "id": "Item_Enemy_13"
           }
         ]
@@ -55863,7 +55863,7 @@
         }
       ],
       "action": "Réveille chaque Grande Fée en payant l'offrande demandée.",
-      "completion_condition": "Le compteur permanent FairyRevivalNum doit atteindre 4."
+      "completion_condition": "Les quatre fontaines des grandes fées doivent être réveillées."
     }
   ],
   "malanya": [
@@ -55939,24 +55939,25 @@
     },
     {
       "id": "enveloppe-confidentielle",
-      "name": "Enveloppe confidentielle",
+      "name": "Enveloppe secrète",
       "flag": "HatenoMini_CameraBoy_GetReward",
-      "region": "Hateno"
+      "region": "Hateno",
+      "action": "Obtiens l’enveloppe secrète, puis effectue une sauvegarde."
     }
   ],
   "horse_gear": [
-    {"id":"filet-voyageur","name":"Filet de voyageur","flag":"IsGet_GameRomHorseReins_01","amiibo":true,"content_origin":"amiibo","content_origin_label":"Extension amiibo"},
-    {"id":"selle-voyageur","name":"Selle de voyageur","flag":"IsGet_GameRomHorseSaddle_01","amiibo":true,"content_origin":"amiibo","content_origin_label":"Extension amiibo"},
+    {"id":"filet-voyageur","name":"Filet de voyage","flag":"IsGet_GameRomHorseReins_01","amiibo":true,"content_origin":"amiibo","content_origin_label":"Extension amiibo"},
+    {"id":"selle-voyageur","name":"Selle de voyage","flag":"IsGet_GameRomHorseSaddle_01","amiibo":true,"content_origin":"amiibo","content_origin_label":"Extension amiibo"},
     {"id":"filet-royal","name":"Filet royal","flag":"IsGet_GameRomHorseReins_02"},
     {"id":"selle-royale","name":"Selle royale","flag":"IsGet_GameRomHorseSaddle_02"},
-    {"id":"filet-chevalier","name":"Filet de chevalier","flag":"IsGet_GameRomHorseReins_03"},
-    {"id":"selle-chevalier","name":"Selle de chevalier","flag":"IsGet_GameRomHorseSaddle_03"},
+    {"id":"filet-chevalier","name":"Filet martial","flag":"IsGet_GameRomHorseReins_03"},
+    {"id":"selle-chevalier","name":"Selle martiale","flag":"IsGet_GameRomHorseSaddle_03"},
     {"id":"filet-monstre","name":"Filet monstrueux","flag":"IsGet_GameRomHorseReins_04"},
     {"id":"selle-monstre","name":"Selle monstrueuse","flag":"IsGet_GameRomHorseSaddle_04"},
-    {"id":"filet-extravagant","name":"Filet extravagant","flag":"IsGet_GameRomHorseReins_05"},
-    {"id":"selle-extravagante","name":"Selle extravagante","flag":"IsGet_GameRomHorseSaddle_05"},
-    {"id":"filet-antique","name":"Filet antique","flag":"IsGet_GameRomHorseReins_10","dlc":true,"x":-2295.86,"z":343.47,"region":"Hyrule central","content_origin":"champions_ballad","content_origin_label":"DLC 2 - Ode aux Prodiges"},
-    {"id":"selle-antique","name":"Selle antique","flag":"IsGet_GameRomHorseSaddle_10","dlc":true,"x":812.99,"z":3700.97,"region":"Faron","content_origin":"champions_ballad","content_origin_label":"DLC 2 - Ode aux Prodiges"}
+    {"id":"filet-extravagant","name":"Filet d'apparat","flag":"IsGet_GameRomHorseReins_05"},
+    {"id":"selle-extravagante","name":"Selle d'apparat","flag":"IsGet_GameRomHorseSaddle_05"},
+    {"id":"filet-antique","name":"Filet archéonique","flag":"IsGet_GameRomHorseReins_10","dlc":true,"x":-2295.86,"z":343.47,"region":"Hyrule central","content_origin":"champions_ballad","content_origin_label":"DLC 2 - Ode aux Prodiges"},
+    {"id":"selle-antique","name":"Selle archéonique","flag":"IsGet_GameRomHorseSaddle_10","dlc":true,"x":812.99,"z":3700.97,"region":"Faron","content_origin":"champions_ballad","content_origin_label":"DLC 2 - Ode aux Prodiges"}
   ],
   "special_items": [
     {
@@ -56326,7 +56327,7 @@
       "region": "Great Plateau",
       "nearby": null,
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass"
+      "content_origin_label": "Bonus du pass d'extension"
     },
     {
       "id": "Armor_171_Head",
@@ -139328,7 +139329,7 @@
     },
     {
       "id": "boutique_armures-01",
-      "name": "Boutique d'armures 01",
+      "name": "Boutique de vêtements 01",
       "x": -3630.03,
       "z": -1796.34,
       "region": "Tabantha",
@@ -139336,7 +139337,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "boutique_armures",
-      "subtype": "Boutique d'armures 01",
+      "subtype": "Boutique de vêtements 01",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_RitoTailorSign_A_01",
@@ -139345,7 +139346,7 @@
     },
     {
       "id": "boutique_armures-02",
-      "name": "Boutique d'armures 02",
+      "name": "Boutique de vêtements 02",
       "x": 1848.79,
       "z": 970.3,
       "region": "Dueling Peaks",
@@ -139353,7 +139354,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "boutique_armures",
-      "subtype": "Boutique d'armures 02",
+      "subtype": "Boutique de vêtements 02",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_SheikerTailorSign_A_01",
@@ -139362,7 +139363,7 @@
     },
     {
       "id": "boutique_armures-03",
-      "name": "Boutique d'armures 03",
+      "name": "Boutique de vêtements 03",
       "x": 3358.14,
       "z": 2126.16,
       "region": "Hateno",
@@ -139370,7 +139371,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "boutique_armures",
-      "subtype": "Boutique d'armures 03",
+      "subtype": "Boutique de vêtements 03",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_HatenoTailor_A_01",
@@ -139379,7 +139380,7 @@
     },
     {
       "id": "boutique_armures-04",
-      "name": "Boutique d'armures 04",
+      "name": "Boutique de vêtements 04",
       "x": 1644.81,
       "z": -2412.23,
       "region": "Eldin",
@@ -139387,7 +139388,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "boutique_armures",
-      "subtype": "Boutique d'armures 04",
+      "subtype": "Boutique de vêtements 04",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_City_GoronTailor_A_01",
@@ -139396,7 +139397,7 @@
     },
     {
       "id": "boutique_armures-05",
-      "name": "Boutique d'armures 05",
+      "name": "Boutique de vêtements 05",
       "x": -3789.64,
       "z": 2922.02,
       "region": "Wasteland",
@@ -139404,7 +139405,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "boutique_armures",
-      "subtype": "Boutique d'armures 05",
+      "subtype": "Boutique de vêtements 05",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_City_GerudoClothShopInside_A_01",
@@ -139413,7 +139414,7 @@
     },
     {
       "id": "magasin_general-01",
-      "name": "Magasin général 01",
+      "name": "Commerce 01",
       "x": 1806.02,
       "z": 1027.33,
       "region": "Dueling Peaks",
@@ -139421,7 +139422,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "magasin_general",
-      "subtype": "Magasin général 01",
+      "subtype": "Commerce 01",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_SheikerGrocerySign_A_01",
@@ -139430,7 +139431,7 @@
     },
     {
       "id": "magasin_general-02",
-      "name": "Magasin général 02",
+      "name": "Commerce 02",
       "x": 3322.48,
       "z": -487.92,
       "region": "Lanayru",
@@ -139438,7 +139439,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "magasin_general",
-      "subtype": "Magasin général 02",
+      "subtype": "Commerce 02",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_ZoraShop_A_01",
@@ -139447,7 +139448,7 @@
     },
     {
       "id": "magasin_general-03",
-      "name": "Magasin général 03",
+      "name": "Commerce 03",
       "x": 2953.87,
       "z": 3493.72,
       "region": "Faron",
@@ -139455,7 +139456,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "magasin_general",
-      "subtype": "Magasin général 03",
+      "subtype": "Commerce 03",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_FishingBoatShopPlate_A_01",
@@ -139464,7 +139465,7 @@
     },
     {
       "id": "magasin_general-04",
-      "name": "Magasin général 04",
+      "name": "Commerce 04",
       "x": 3950.75,
       "z": -1596.59,
       "region": "Akkala",
@@ -139472,7 +139473,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "magasin_general",
-      "subtype": "Magasin général 04",
+      "subtype": "Commerce 04",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_IchikaraShopTable_A_01",
@@ -139481,7 +139482,7 @@
     },
     {
       "id": "magasin_general-05",
-      "name": "Magasin général 05",
+      "name": "Commerce 05",
       "x": 3951.96,
       "z": -1626.77,
       "region": "Akkala",
@@ -139489,7 +139490,7 @@
       "informational": true,
       "repeatable": false,
       "layer_type": "magasin_general",
-      "subtype": "Magasin général 05",
+      "subtype": "Commerce 05",
       "source": "botw-object-map - données internes du jeu",
       "source_url": "https://github.com/MrCheeze/botw-object-map",
       "acteur": "TwnObj_Village_IchikaraShopTable_A_01",
@@ -140043,7 +140044,7 @@
     },
     {
       "id": "quest-objective-004",
-      "name": "Divine Beast Vah Rudania - Objectif - Drak",
+      "name": "Divine Beast Vah Rudania - Objectif - Forjann",
       "x": 1639.0,
       "z": -2643.5,
       "region": "Eldin",
@@ -141229,7 +141230,7 @@
   "expansion_bonus_chests": [
     {
       "id": "MainField-4093217196",
-      "name": "T-shirt Nintendo Switch",
+      "name": "Maillot Nintendo Switch",
       "flag": "MainField_TBox_Field_Iron_NoReaction_Aoc_4093217196",
       "dlc": true,
       "x": -468.57,
@@ -141237,7 +141238,7 @@
       "region": "Great Plateau",
       "contenu": "Nintendo Switch Shirt",
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass"
+      "content_origin_label": "Bonus du pass d'extension"
     },
     {
       "id": "MainField-473644037",
@@ -141249,7 +141250,7 @@
       "region": "Great Plateau",
       "contenu": "Ruby",
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass"
+      "content_origin_label": "Bonus du pass d'extension"
     },
     {
       "id": "MainField-759164510",
@@ -141261,7 +141262,7 @@
       "region": "Great Plateau",
       "contenu": "Bomb Arrow x5",
       "content_origin": "expansion_bonus",
-      "content_origin_label": "Bonus de l'Expansion Pass"
+      "content_origin_label": "Bonus du pass d'extension"
     }
   ],
   "champion_upgrades": [
@@ -141325,7 +141326,7 @@
     }
   ],
   "dlc_audit": {
-    "source": "Nintendo - contenu officiel de l'Expansion Pass",
+    "source": "Nintendo - contenu officiel du pass d'extension",
     "source_url": "https://ec.nintendo.com/AU/en/bundles/70070000000042",
     "status": "complete",
     "families": [
@@ -141373,13 +141374,13 @@
       },
       {
         "id": "ballade",
-        "label": "Ballade des Prodiges et donjon final",
+        "label": "Ode aux Prodiges et donjon final",
         "expected": 1,
         "implemented": 1
       },
       {
         "id": "sanctuaires_ballade",
-        "label": "Sanctuaires de la Ballade",
+        "label": "Sanctuaires de l'Ode",
         "expected": 16,
         "implemented": 16
       },
@@ -141391,7 +141392,7 @@
       },
       {
         "id": "souvenirs_ballade",
-        "label": "Souvenirs de la Ballade",
+        "label": "Souvenirs de l'Ode",
         "expected": 5,
         "implemented": 5
       },

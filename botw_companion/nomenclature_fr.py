@@ -6,10 +6,16 @@ import re
 # Presentation corrections checked against the game's European French text.
 # Identifiers, actors, and flags never pass through this table.
 DISPLAY_EXACT = {
-    "Filet archéonique": "Filet antique",
-    "Selle archéonique": "Selle antique",
     "Bouclier Hylien": "Bouclier d'Hylia",
     "Armure Dieu démon": "Armure du Dieu démon",
+    "Officier Yiga": "Officier yiga",
+    "Sous-fifre Yiga": "Sous-fifre yiga",
+    "Nano gardien 1.0": "Nano Gardien 1.0",
+    "Nano gardien 2.0": "Nano Gardien 2.0",
+    "Nano gardien 3.0": "Nano Gardien 3.0",
+    "Nano gardien 4.0": "Nano Gardien 4.0",
+    "Ganon, le fléau": "Ganon, le Fléau",
+    "bouclier lézal robuste": "Bouclier lézal robuste",
     "Savoir quans s'arrêter": "Savoir quand s'arrêter",
     "Préparation pyschologique": "Préparation psychologique",
     "DLC 1 - Les Épreuves légendaires": "DLC 1 - Les épreuves légendaires",
@@ -24,15 +30,16 @@ DISPLAY_EXACT = {
     "main_quests": "Quête principale",
     "shrine_quests": "Quête de sanctuaire",
     "side_quests": "Quête secondaire",
-    "Sunken Trésors": "Trésors engloutis",
+    "Sunken Trésors": "Trésor englouti",
     "Small Key": "Petite clé",
 }
 
 REGIONS = {
     "Central": "Centre d'Hyrule",
     "Hyrule central": "Centre d'Hyrule",
-    "Woodland": "Grande Forêt d'Hyrule",
-    "Forêt d'Hyrule": "Grande Forêt d'Hyrule",
+    "Woodland": "Grande forêt d'Hyrule",
+    "Forêt d'Hyrule": "Grande forêt d'Hyrule",
+    "Grande Forêt d'Hyrule": "Grande forêt d'Hyrule",
     "Wasteland": "Landes sauvages",
     "Trial of the Sword": "Épreuves de l'épée",
     "Épreuves de l'Épée": "Épreuves de l'épée",
@@ -113,7 +120,7 @@ def _one_enemy(actor: str, previous: str) -> str:
             return "Sorcier de feu"
         return "Sorcier de glace"
     if "Assassin" in actor:
-        return "Officier Yiga" if "Middle" in actor and "Shooter" not in actor else "Sous-fifre Yiga"
+        return "Officier yiga" if "Middle" in actor and "Shooter" not in actor else "Sous-fifre yiga"
     if "Octarock" in actor:
         if "Air" in actor:
             return "Octociel - mode expert"
@@ -132,12 +139,16 @@ def _one_enemy(actor: str, previous: str) -> str:
         return "Givrok"
     if "Golem_Little" in actor:
         return "Tilhorok"
+    if "Golem_Fire_R" in actor:
+        return "Méga Magrok"
     if "Golem_Fire" in actor:
         return "Magrok"
-    if "Golem_Ice" in actor or "Golem_Middle" in actor:
+    if "Golem_Ice" in actor:
         return "Cryorok"
-    if "Golem_Senior" in actor:
+    if "Golem_Middle" in actor:
         return "Lithorok nox"
+    if "Golem_Senior" in actor:
+        return "Lithorok rare"
     if "Golem_Junior" in actor:
         return "Lithorok"
     if "SandwormR" in actor:

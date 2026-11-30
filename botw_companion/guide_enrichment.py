@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import unicodedata
 
+from .french_places import near
+
 
 OBJMAP = {"name": "BOTW Object Map", "url": "https://objmap.zeldamods.org/"}
 SHRINE_INDEX = {
@@ -40,7 +42,7 @@ QUEST_REWARD_OVERRIDES = {
     "Find_4Relic": "Validation de la libération des quatre Créatures divines et affaiblissement de Ganon",
     "GotoZoraVillage": "Accès au domaine Zora et ouverture de la quête de Vah'Ruta",
     "Find_Impa": "Ouverture des quêtes Les créatures divines et Des photos, des souvenirs",
-    "UotoriMini_SinkTreasure": "Lame de foudre, 1 saphir brut et 2 topazes brutes",
+    "UotoriMini_SinkTreasure": "Épée électrique, 1 saphir brut et 2 topazes brutes",
     "MarittaMini_BigWhales": "Rubis doré (300 rubis)",
 }
 SUNKEN_TREASURE_SOURCE = {
@@ -106,7 +108,7 @@ def _shrine_mechanic(item: dict) -> dict:
             "requirements": ["Avoir terminé l'épreuve extérieure ou trouvé l'entrée cachée"],
             "preparation": ["Garder une place libre dans l'inventaire si le coffre contient une arme"],
             "steps": [
-                f"Entre dans {item.get('name')} : « {title} » ne contient pas de puzzle intérieur supplémentaire.",
+                f"Entre dans {_the_shrine(item.get('name'))} : « {title} » ne contient pas de puzzle intérieur supplémentaire.",
                 "Ouvre le coffre placé avant l'autel, puis examine l'autel pour recevoir la récompense.",
             ],
             "chest": "Le coffre est dans la salle unique, sur le trajet direct vers l'autel.",
@@ -235,7 +237,7 @@ def _shrine_mechanic(item: dict) -> dict:
         (("lumiere", "etoile", "ombre"), "Observation et symboles", "Observe les motifs, constellations, ombres ou sources lumineuses et reproduis leur ordre sur les interrupteurs.", "Photographie ou note le motif de référence avant de manipuler la salle."),
         (("jumel",), "Sanctuaires jumeaux", "Relève la disposition des orbes dans l'autre sanctuaire jumeau, puis reproduis-la exactement ici.", "Photographie les deux grilles avant tout déplacement ; chaque sanctuaire possède son propre coffre."),
         (("voie", "chemin", "march", "ascension", "passerelle"), "Parcours et construction", "Observe l'arrivée avant d'agir, puis combine modules, plateformes et impulsions pour créer une route continue.", "Regarde derrière et au-dessus de la route principale : le coffre récompense souvent un détour."),
-        (("enseigne",), "Tutoriel de combat", "Suis dans l'ordre les instructions du moine : esquive latérale, salto arrière, garde parfaite puis attaque chargée.", "Le coffre devient accessible après avoir exécuté toutes les techniques demandées."),
+        (("enseigne",), "Tutoriel de combat", "Suis dans l'ordre les instructions du guide spirituel : esquive latérale, salto arrière, garde parfaite puis attaque chargée.", "Le coffre devient accessible après avoir exécuté toutes les techniques demandées."),
     ]
     for needles, kind, action, chest in rules:
         if any(needle in text for needle in needles):
@@ -265,10 +267,16 @@ def _shrine_mechanic(item: dict) -> dict:
         "steps": [
             f"Entre dans {item.get('name')} et repère le dispositif central correspondant à « {title} ».",
             "Teste les modules sur les objets colorés ou mobiles, puis suis la réaction du mécanisme jusqu'à ouvrir la route principale.",
-            "Inspecte le détour avant l'autel et ouvre le coffre avant de récupérer la récompense du moine.",
+            "Inspecte le détour avant l'autel et ouvre le coffre avant de récupérer la récompense du guide spirituel.",
         ],
         "chest": "Le contenu exact est suivi dans la catégorie des coffres de sanctuaire ; vérifie l'icône de coffre sur la carte du jeu.",
     }
+
+
+def _the_shrine(name: object) -> str:
+    """French article before a "Sanctuaire …" name used inside a sentence."""
+    text = str(name)
+    return f"le s{text[1:]}" if text.startswith("Sanctuaire ") else text
 
 
 def _quest_action(name: str) -> tuple[str, list[str]]:
@@ -301,7 +309,7 @@ def _boss_strategy(item: dict) -> tuple[list[str], list[str]]:
         (("feu de ganon",), ["Esquive l'épée et profite de la fin de ses combos.", "Lorsqu'une barrière de feu le protège, lance une bombe vers son aspiration et fais-la exploser pour l'étourdir."], ["Bombes", "Protection ignifuge recommandée"]),
         (("vent de ganon",), ["Reste mobile entre les piliers et vise l'œil avec l'arc.", "Utilise les courants ascendants pour tirer au ralenti et détruire rapidement ses points de vie."], ["Arc et réserve de flèches"]),
         (("foudre de ganon",), ["Esquive ses accélérations puis déclenche une esquive parfaite.", "Pendant l'orage, place avec Polaris un pilier métallique près de lui afin que sa propre foudre brise son bouclier."], ["Polaris", "Bouclier et nourriture anti-électricité"]),
-        (("guide miz", "kyosia"), ["Détruis les clones : le vrai moine reste visible au verrouillage ou réagit à la banane déposée.", "Utilise les piliers, la paravoile et les attaques aériennes contre ses charges, puis frappe après chaque ouverture."], ["Armes solides", "Arc", "Soins complets"]),
+        (("guide miz", "kyosia"), ["Détruis les clones : le vrai guide spirituel reste visible au verrouillage ou réagit à la banane déposée.", "Utilise les piliers, la paravoile et les attaques aériennes contre ses charges, puis frappe après chaque ouverture."], ["Armes solides", "Arc", "Soins complets"]),
         (("ganon, le fleau",), ["Libère les Créatures divines avant le combat pour retirer jusqu'à la moitié de sa vie.", "Renvoie les lasers avec une garde parfaite et vise l'œil après chaque ouverture.", "Contre la Créature maléfique, chevauche, tire sur les points lumineux puis termine avec l'arc de lumière."], ["Boucliers de rechange", "Arc et soins"]),
         (("arquor rex",), ["Reste sur les rochers, lance une bombe sur le sable et fais-la exploser lorsqu'il l'avale.", "Après son bond, attaque le ventre puis remonte avant qu'il ne replonge."], ["Bombes", "Protection contre la chaleur"]),
         (("mega magrok",), ["Utilise une protection ignifuge et refroidis son corps avec une flèche de glace avant de grimper.", "Frappe le gisement, saute lorsqu'il se réchauffe puis recommence après l'avoir refroidi."], ["Protection ignifuge", "Flèches de glace"]),
@@ -332,7 +340,7 @@ def _scripted_boss_detail(item: dict) -> dict:
                 "Phase 2 : attends que les deux rochers tournants s'alignent au-dessus de lui avant de tirer et d'attaquer.",
                 "Phase 3 : saisis avec Polaris la boule métallique hérissée et rabats-la sur lui jusqu'à la cinématique finale.",
             ],
-            "rewards": ["Récupération du casque du tonnerre pour poursuivre la quête de Vah'Naboris"],
+            "rewards": ["Récupération du masque du tonnerre pour poursuivre la quête de Vah'Naboris"],
             "respawn": "Combat scénarisé unique : Grand Kohga ne réapparaît pas après sa défaite.",
         }
     if "eau de ganon" in name:
@@ -393,10 +401,10 @@ def _scripted_boss_detail(item: dict) -> dict:
         }
     if "guide miz" in name or "kyosia" in name:
         return {
-            "requirements": ["Ballade des Prodiges arrivée au sanctuaire de la Renaissance", "Armes solides", "Arc et soins"],
+            "requirements": ["Ode aux Prodiges arrivée au sanctuaire de la Renaissance", "Armes solides", "Arc et soins"],
             "steps": [
                 "Phase 1 : esquive ses attaques rapprochées et frappe après ses téléportations ; une banane déposée peut créer une ouverture.",
-                "Phase 2 : élimine rapidement les clones - le vrai moine conserve sa barre de vie et reste la cible du verrouillage.",
+                "Phase 2 : élimine rapidement les clones - le vrai guide spirituel conserve sa barre de vie et reste la cible du verrouillage.",
                 "Phase 3 : utilise les piliers et la paravoile contre sa taille géante, puis vise-le en plein saut avant d'attaquer au sol.",
             ],
             "rewards": ["Destrier de légende 0.1"],
@@ -426,7 +434,7 @@ def _scripted_boss_detail(item: dict) -> dict:
         }
     if "ganon, le fleau" in name:
         return {
-            "requirements": ["Accès au sanctuaire central du château d'Hyrule", "Boucliers de rechange", "Arc et soins"],
+            "requirements": ["Accès aux quartiers principaux du château d'Hyrule", "Boucliers de rechange", "Arc et soins"],
             "steps": [
                 "Première partie : exploite les pouvoirs des Créatures divines libérées, esquive ses armes et vise l'œil après chaque ouverture.",
                 "Lorsque sa barrière devient invulnérable, renvoie un laser par garde parfaite ou déclenche une esquive parfaite pour pouvoir le blesser.",
@@ -452,7 +460,7 @@ def _reward(item: dict, category: str) -> list[str]:
     if category == "korogus":
         return ["1 noix korogu"]
     if category == "compendium":
-        return ["Entrée permanente dans le compendium"]
+        return ["Entrée permanente dans l'encyclopédie"]
     if category in {"hinox", "talus", "moldarquors", "bosses_scenarises"}:
         return ["Butin du combat", "Progression permanente si ce boss possède un flag individuel"]
     if category == "tresors_chiens":
@@ -500,7 +508,7 @@ def enrich_guide(guide: dict, item: dict, category: str) -> dict:
                 }
                 for index, chest in enumerate(interior_chests, 1)
             ]
-            positions = "; ".join(
+            positions = " ; ".join(
                 f"coffre {index} - {chest.get('content', 'contenu non identifié')} "
                 f"(X {chest.get('x', 0):.1f}, Y {chest.get('y', 0):.1f}, Z {chest.get('z', 0):.1f})"
                 for index, chest in enumerate(interior_chests, 1)
@@ -547,7 +555,7 @@ def enrich_guide(guide: dict, item: dict, category: str) -> dict:
         for point in item.get("geo_points", []):
             guide["detailed_steps"].append(
                 f"{point.get('label', 'Étape')} : rejoins X {point['x']:.1f}, Z {point['z']:.1f}"
-                + (f" près de {point['nearby']}" if point.get("nearby") else "") + "."
+                + (f" près {near(point['nearby'])}" if point.get("nearby") else "") + "."
             )
         guide["detailed_steps"].append("Après la dernière action, vérifie que le journal affiche Terminé puis sauvegarde la partie.")
         evidence = item.get("solution_evidence", {})
@@ -629,7 +637,7 @@ def enrich_guide(guide: dict, item: dict, category: str) -> dict:
             guide["prerequisites"] = detail["requirements"]
             guide["preparation"] = detail["preparation"]
             guide["detailed_steps"] = detail["steps"] + [
-                "Ramasse le butin puis sauvegarde : le flag individuel de cette victoire restera acquis."
+                "Ramasse le butin puis sauvegarde : cette victoire restera enregistrée."
             ]
             guide["rewards"] = detail["rewards"]
             guide["mechanic"] = f"Point faible : {detail['weak_point']}"
@@ -689,7 +697,9 @@ def enrich_guide(guide: dict, item: dict, category: str) -> dict:
                     or item.get("secteur") or item.get("section") or "le secteur indiqué")
         guide["prerequisites"] = requirements
         guide["preparation"] = requirements
-        guide["detailed_steps"] = [f"Rejoins {position}.", *steps,
+        # "Position intérieure X ..." is a label; a sentence needs its article.
+        reach = f"la position {position[len('Position '):]}" if position.startswith("Position intérieure") else position
+        guide["detailed_steps"] = [f"Rejoins {reach}.", *steps,
             f"Ouvre le coffre identifié ; contenu attendu : {item.get('contenu') or 'non renseigné'}.",
             "Sauvegarde puis vérifie que l'élément passe en statut automatique terminé.",
         ]
@@ -747,7 +757,7 @@ def build_map_guide(item: dict) -> dict:
         "version": 3, "personalized": True, "category": "informations_carte",
         "title": f"Accompagnement - {name}", "summary": item.get("filter_label", "Point utile"),
         "current_action": "Rejoins ce point et utilise la fiche selon ton objectif de farm ou de service.",
-        "completion": {"condition": "Point informatif : aucun flag permanent n'est requis.", "detection": "carte locale", "automatic": False},
+        "completion": {"condition": "Point informatif : il n'y a rien à valider.", "detection": "carte locale", "automatic": False},
         "steps": [], "tips": [], "warnings": [], "sources": [OBJMAP],
         "prerequisites": [], "preparation": [], "rewards": [], "specificity": "map_family",
         "specificity_label": "Conseils propres à cette famille cartographique", "detailed_steps": [],
@@ -784,7 +794,7 @@ def build_map_guide(item: dict) -> dict:
         if not any(word in _plain(name) for word in ("hinox", "lithorok", "magrok", "cryorok", "moldarquor")):
             family = {
                 "lynels": "Observe son arme avant d'engager le combat, effectue une garde parfaite sur la charge puis monte-le lorsqu'il est étourdi.",
-                "gardiens": "Coupe les pattes si possible et renvoie le laser avec une garde parfaite ; une flèche antique dans l'œil peut l'éliminer immédiatement.",
+                "gardiens": "Coupe les pattes si possible et renvoie le laser avec une garde parfaite ; une flèche archéonique dans l'œil peut l'éliminer immédiatement.",
                 "nano_gardiens": "Esquive latéralement les attaques de mêlée et utilise les piliers contre la rotation chargée.",
                 "sorciers": "Vise à l'arc pendant leur téléportation ; l'élément opposé peut les éliminer instantanément.",
                 "yigas": "Interromps leur téléportation avec une flèche puis frappe pendant leur récupération.",
@@ -808,9 +818,9 @@ def build_map_guide(item: dict) -> dict:
             "laboratoires": "Débloque ou améliore les modules et équipements antiques disponibles.",
             "fontaines_grandes_fees": "Réveille la Grande Fée puis améliore les armures avec les matériaux requis.",
             "fontaine_malanya": "Réveille Marlon pour pouvoir ressusciter un cheval enregistré.",
-            "statues_deesse": "Échange quatre emblèmes de triomphe contre un cœur ou un réceptacle d'endurance.",
+            "statues_deesse": "Échange quatre emblèmes du triomphe contre un cœur ou un réceptacle d'endurance.",
             "marmites": "Allume la marmite si nécessaire, puis combine des ingrédients compatibles.",
-            "radeaux": "Utilise une feuille korogu sur la voile ou Octo-ballon/Cinetis selon le terrain.",
+            "radeaux": "Utilise un éventail korogu sur la voile ou baudruche octo/Cinetis selon le terrain.",
             "kilton": "Parle à Kilton la nuit pour échanger des matériaux de monstre contre des Streums.",
             "auberges": "Dors jusqu'à l'heure souhaitée et choisis un lit amélioré pour des cœurs temporaires.",
             "boutiques_armures": "Achète les pièces manquantes et vérifie les conditions propres à la région.",

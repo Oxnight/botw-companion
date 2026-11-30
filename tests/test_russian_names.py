@@ -51,8 +51,10 @@ class RussianNameTests(unittest.TestCase):
         records = self.audit['results']
         indexed = {record['english']: record for record in records}
         pending = self.review['provisional_terms_for_botw_review']
+        confirmed = self.review.get('terms_confirmed_since_editorial_review', {})
+        self.assertTrue(pending.keys().isdisjoint(confirmed))
         self.assertEqual(len(indexed), len(records))
-        self.assertEqual(indexed.keys(), pending.keys())
+        self.assertEqual(indexed.keys(), pending.keys() | confirmed.keys())
         self.assertEqual(self.audit['terms_reviewed'], len(records))
         self.assertEqual(self.audit['retained'], sum(record['decision'] == 'retain'
                                                     for record in records))
@@ -60,12 +62,28 @@ class RussianNameTests(unittest.TestCase):
                                                    for record in records))
         for term, record in indexed.items():
             with self.subTest(term=term):
-                entry = pending[term]
+                entry = pending[term] if term in pending else confirmed[term]['previous_provisional_record']
                 self.assertEqual(record['russian_after'], entry['russian'])
                 editorial = entry['editorial_review_2026_10_24']
                 for field in ('decision', 'evidence_status', 'note', 'sources_checked'):
                     self.assertEqual(record[field], editorial[field])
-                if term in self.review['terms']:
+                if term in confirmed:
+                    proof = confirmed[term]
+                    self.assertTrue(proof['source_locator'])
+                    if 'id' in proof:
+                        current = self.review['terms'][term]
+                        self.assertEqual(current['russian'], proof['russian'])
+                        self.assertEqual(current['source'], proof['source'])
+                        self.assertTrue(current['has_game_citation'])
+                        self.assertEqual(self.game['names_by_id'][proof['id']], current['russian'])
+                    else:
+                        prose = read(ROOT / 'botw_companion/locales/ru/prose.json')['strings']
+                        review = {row['key']: row for row in read(ROOT / 'docs/RUSSIAN_PROSE_REVIEW.json')['mappings']}
+                        self.assertTrue(proof['prose_keys'])
+                        for key in proof['prose_keys']:
+                            self.assertEqual(prose[key], proof['russian'])
+                            self.assertIn(proof['source'], review[key]['references'])
+                elif term in self.review['terms']:
                     self.assertEqual(record['russian_after'], self.review['terms'][term]['russian'])
 
     def test_name_presentation_preserves_technical_and_personal_values(self):

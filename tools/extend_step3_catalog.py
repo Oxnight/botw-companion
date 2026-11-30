@@ -19,7 +19,7 @@ NINTENDO_DLC_URL = "https://ec.nintendo.com/AU/en/bundles/70070000000042"
 
 ORIGIN_LABELS = {
     "base": "Jeu de base",
-    "expansion_bonus": "Bonus de l'Expansion Pass",
+    "expansion_bonus": "Bonus du pass d'extension",
     "master_trials": "DLC 1 - Les épreuves légendaires",
     "champions_ballad": "DLC 2 - L'Ode aux Prodiges",
     "master_mode": "Mode expert",
@@ -179,7 +179,7 @@ def apply_dlc_metadata(catalog: dict) -> None:
                 item["region"] = nearest_region(item["x"], item["z"], catalog)
 
     catalog["dlc_audit"] = {
-        "source": "Nintendo - contenu officiel de l'Expansion Pass",
+        "source": "Nintendo - contenu officiel du pass d'extension",
         "source_url": NINTENDO_DLC_URL,
         "status": "complete",
         "families": [
@@ -190,10 +190,10 @@ def apply_dlc_metadata(catalog: dict) -> None:
             {"id": "amulette", "label": "Amulette de téléportation", "expected": 1, "implemented": 1},
             {"id": "armures_pack1", "label": "Huit objets cachés du DLC 1", "expected": 8, "implemented": 8},
             {"id": "masque_korogu", "label": "Masque de Korogu", "expected": 1, "implemented": 1},
-            {"id": "ballade", "label": "Ballade des Prodiges et donjon final", "expected": 1, "implemented": 1},
-            {"id": "sanctuaires_ballade", "label": "Sanctuaires de la Ballade", "expected": 16, "implemented": 16},
+            {"id": "ballade", "label": "Ode aux Prodiges et donjon final", "expected": 1, "implemented": 1},
+            {"id": "sanctuaires_ballade", "label": "Sanctuaires de l'Ode", "expected": 16, "implemented": 16},
             {"id": "boss_ballade", "label": "Boss et royaumes illusoires", "expected": 7, "implemented": 7},
-            {"id": "souvenirs_ballade", "label": "Souvenirs de la Ballade", "expected": 5, "implemented": 5},
+            {"id": "souvenirs_ballade", "label": "Souvenirs de l'Ode", "expected": 5, "implemented": 5},
             {"id": "armures_pack2", "label": "Neuf objets cachés du DLC 2", "expected": 9, "implemented": 9},
             {"id": "harnachement", "label": "Harnachement antique", "expected": 2, "implemented": 2},
             {"id": "recompenses", "label": "Pouvoirs + et Destrier de légende 0.1", "expected": 5, "implemented": 5},
@@ -380,8 +380,8 @@ def make_layers(catalog: dict, object_map: dict) -> list[dict]:
         "bijouterie": ("TwnObj_City_GerudoJewelryShopInside_A_01",),
     }
     shop_names = {
-        "auberge": "Auberge", "boutique_armures": "Boutique d'armures",
-        "magasin_general": "Magasin général", "bijouterie": "Bijouterie",
+        "auberge": "Auberge", "boutique_armures": "Boutique de vêtements",
+        "magasin_general": "Commerce", "bijouterie": "Bijouterie",
     }
     for layer_type, actors in shop_specs.items():
         candidates_for_service: list[tuple[float, float, str]] = []
@@ -460,7 +460,7 @@ def make_progress_categories(catalog: dict, object_map: dict) -> None:
         "geo_points": [{"role": "fontaine", "label": f"Fontaine {index}", "x": item["x"], "z": item["z"]}
                        for index, item in enumerate(fairies, 1)],
         "action": "Réveille chaque Grande Fée en payant l'offrande demandée.",
-        "completion_condition": "Le compteur permanent FairyRevivalNum doit atteindre 4.",
+        "completion_condition": "Les quatre fontaines des grandes fées doivent être réveillées.",
     }]
     malanya = next(item for item in catalog["locations"] if item["flag"] == "Location_MaronSpring")
     catalog["malanya"] = [{
@@ -481,22 +481,24 @@ def make_progress_categories(catalog: dict, object_map: dict) -> None:
     ]
     catalog["unique_rewards"] = [
         {"id": "cadeau-noia", "name": "Cadeau de Noïa", "flag": "HiddenKorok_Complete", "region": "Forêt d'Hyrule"},
-        {"id": "enveloppe-confidentielle", "name": "Enveloppe confidentielle", "flag": "HatenoMini_CameraBoy_GetReward", "region": "Hateno"},
+        {"id": "enveloppe-confidentielle", "name": "Enveloppe secrète",
+         "flag": "HatenoMini_CameraBoy_GetReward", "region": "Hateno",
+         "action": "Obtiens l’enveloppe secrète, puis effectue une sauvegarde."},
     ]
     catalog["horse_gear"] = [
-        {"id": "filet-voyageur", "name": "Filet de voyageur", "flag": "IsGet_GameRomHorseReins_01", "amiibo": True},
-        {"id": "selle-voyageur", "name": "Selle de voyageur", "flag": "IsGet_GameRomHorseSaddle_01", "amiibo": True},
+        {"id": "filet-voyageur", "name": "Filet de voyage", "flag": "IsGet_GameRomHorseReins_01", "amiibo": True},
+        {"id": "selle-voyageur", "name": "Selle de voyage", "flag": "IsGet_GameRomHorseSaddle_01", "amiibo": True},
         {"id": "filet-royal", "name": "Filet royal", "flag": "IsGet_GameRomHorseReins_02"},
         {"id": "selle-royale", "name": "Selle royale", "flag": "IsGet_GameRomHorseSaddle_02"},
-        {"id": "filet-chevalier", "name": "Filet de chevalier", "flag": "IsGet_GameRomHorseReins_03"},
-        {"id": "selle-chevalier", "name": "Selle de chevalier", "flag": "IsGet_GameRomHorseSaddle_03"},
+        {"id": "filet-chevalier", "name": "Filet martial", "flag": "IsGet_GameRomHorseReins_03"},
+        {"id": "selle-chevalier", "name": "Selle martiale", "flag": "IsGet_GameRomHorseSaddle_03"},
         {"id": "filet-monstre", "name": "Filet monstrueux", "flag": "IsGet_GameRomHorseReins_04"},
         {"id": "selle-monstre", "name": "Selle monstrueuse", "flag": "IsGet_GameRomHorseSaddle_04"},
-        {"id": "filet-extravagant", "name": "Filet extravagant", "flag": "IsGet_GameRomHorseReins_05"},
-        {"id": "selle-extravagante", "name": "Selle extravagante", "flag": "IsGet_GameRomHorseSaddle_05"},
-        {"id": "filet-antique", "name": "Filet antique", "flag": "IsGet_GameRomHorseReins_10", "dlc": True,
+        {"id": "filet-extravagant", "name": "Filet d'apparat", "flag": "IsGet_GameRomHorseReins_05"},
+        {"id": "selle-extravagante", "name": "Selle d'apparat", "flag": "IsGet_GameRomHorseSaddle_05"},
+        {"id": "filet-antique", "name": "Filet archéonique", "flag": "IsGet_GameRomHorseReins_10", "dlc": True,
          "x": -2295.86, "z": 343.47, "region": "Hyrule central"},
-        {"id": "selle-antique", "name": "Selle antique", "flag": "IsGet_GameRomHorseSaddle_10", "dlc": True,
+        {"id": "selle-antique", "name": "Selle archéonique", "flag": "IsGet_GameRomHorseSaddle_10", "dlc": True,
          "x": 812.99, "z": 3700.97, "region": "Faron"},
     ]
     catalog["special_items"] = [
@@ -505,7 +507,7 @@ def make_progress_categories(catalog: dict, object_map: dict) -> None:
         {"id": "destrier-zero-un", "name": "Destrier de légende 0.1", "flag": "IsGet_Obj_Motorcycle", "dlc": True},
     ]
     bonus_flags = {
-        "MainField_TBox_Field_Iron_NoReaction_Aoc_4093217196": "T-shirt Nintendo Switch",
+        "MainField_TBox_Field_Iron_NoReaction_Aoc_4093217196": "Maillot Nintendo Switch",
         "MainField_TBox_Field_Iron_NoReaction_Aoc_473644037": "Rubis brut bonus",
         "MainField_TBox_Field_Iron_NoReaction_Aoc_759164510": "Flèches explosives bonus",
     }

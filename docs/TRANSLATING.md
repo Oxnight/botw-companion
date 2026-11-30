@@ -154,8 +154,11 @@ Fluent text is preferred otherwise. Never translate paths, URLs, tokens, hashes,
 API field names, technical category identifiers, flags, stable IDs, CLI command names,
 personal notes or player-authored route names. Translate user-facing category labels
 through the locale resources. External OS/library and device diagnostics remain
-verbatim inside localized explanations. CLI commands remain French, and native
-installer language follows its own configuration.
+verbatim inside localized explanations. CLI help written by the project and
+human-readable reports use the saved Companion language. CLI command names,
+options, enumerated values, and JSON reports keep their existing format. The
+native installer uses its own language selection and only supplies the initial
+Companion language.
 
 ## Markup and official terminology
 

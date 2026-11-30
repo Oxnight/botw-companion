@@ -108,7 +108,7 @@
       "russian_after": "Штаны Тьмы",
       "decision": "retain",
       "evidence_status": "comparative_only_retained",
-      "note": "В таблице BOTW русская ячейка пуста. Текущее название поддерживается сравнительной базой TOTK, однако это не подтверждает официальную подпись BOTW. Оставлено без изменения.",
+      "note": "Сравнительная база TOTK даёт «Штаны тьмы», со строчной буквой. В таблице BOTW русская ячейка пуста. Вариант черновика сохранён до проверки названия в BOTW.",
       "sources_checked": [
         "https://zeldawiki.wiki/wiki/Breath_of_the_Wild_Translations/Items",
         "https://zelda.kiranico.com/ru/totk/data/armors"
@@ -432,7 +432,7 @@
       "russian_after": "Штаны Героя Хайрула",
       "decision": "retain",
       "evidence_status": "comparative_only_retained",
-      "note": "В таблице BOTW русская ячейка пуста. Текущее название поддерживается сравнительной базой TOTK, однако это не подтверждает официальную подпись BOTW. Оставлено без изменения.",
+      "note": "Сравнительная база TOTK даёт «Шорты Героя Хайрула» для Armor_230_Lower. В таблице BOTW русская ячейка пуста. Вариант черновика сохранён до проверки названия в BOTW.",
       "sources_checked": [
         "https://zeldawiki.wiki/wiki/Breath_of_the_Wild_Translations/Items",
         "https://zelda.kiranico.com/ru/totk/data/armors"

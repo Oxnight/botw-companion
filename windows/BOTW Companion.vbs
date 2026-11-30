@@ -1,11 +1,25 @@
 Option Explicit
 
 Dim shell, fso, launcherDirectory, projectFile, projectRoot, pythonPath, command, exitCode
+Dim missingFolder, missingPython, messagesFile
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 
 launcherDirectory = fso.GetParentFolderName(WScript.ScriptFullName)
 projectFile = fso.BuildPath(launcherDirectory, "project-root.txt")
+
+' This script stays ASCII. The installer writes translated messages next to it;
+' English is the fallback when that file is missing.
+missingFolder = "The BOTW Companion folder was not found. Run the Windows installer again from the project clone."
+missingPython = "Windows Python was not found. Create the .venv environment or install the embedded runtime, then run the installer again."
+messagesFile = fso.BuildPath(launcherDirectory, "messages.txt")
+If fso.FileExists(messagesFile) Then
+    Dim messages
+    Set messages = fso.OpenTextFile(messagesFile, 1, False, -1)
+    If Not messages.AtEndOfStream Then missingFolder = messages.ReadLine
+    If Not messages.AtEndOfStream Then missingPython = messages.ReadLine
+    messages.Close
+End If
 
 If fso.FileExists(projectFile) Then
     Dim stream
@@ -17,7 +31,7 @@ Else
 End If
 
 If Not fso.FileExists(fso.BuildPath(projectRoot, "pyproject.toml")) Then
-    MsgBox "Le dossier BOTW Companion est introuvable. Relance l'installeur Windows depuis le clone du projet.", 16, "BOTW Companion"
+    MsgBox missingFolder, 16, "BOTW Companion"
     WScript.Quit 1
 End If
 
@@ -26,7 +40,7 @@ If Not fso.FileExists(pythonPath) Then pythonPath = fso.BuildPath(projectRoot, "
 If Not fso.FileExists(pythonPath) Then pythonPath = fso.BuildPath(projectRoot, ".venv\Scripts\pythonw.exe")
 
 If Not fso.FileExists(pythonPath) Then
-    MsgBox "Python Windows est introuvable. Crée l'environnement .venv ou installe le runtime embarqué, puis relance l'installeur.", 16, "BOTW Companion"
+    MsgBox missingPython, 16, "BOTW Companion"
     WScript.Quit 1
 End If
 

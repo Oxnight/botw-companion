@@ -1642,7 +1642,7 @@
       "floor": 9,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "2 Octos d'eau, 1 Sorcier électrique",
+      "enemies": "2 Octoflots, 1 Sorcier électrique",
       "strategy": "Tue l'Octo placé derrière le départ, sors le coffre avec Cryonis puis maintiens le Sorcier au sol.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1699,7 +1699,7 @@
       "kind": "reward",
       "kind_label": "Salle de récompense",
       "enemies": "Aucun",
-      "strategy": "Examine le moine pour renforcer l'Épée de légende : puissance de base 40.",
+      "strategy": "Examine le guide spirituel pour renforcer l'Épée de légende : puissance de base 40.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -1726,7 +1726,7 @@
       "floor": 2,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "2 Bokoblins, 1 Bokoblin bleu, 1 Sorcier de feu, 2 Sorciers météores",
+      "enemies": "2 Bokoblins, 1 Bokoblin bleu, 1 Sorcier de feu, 1 Sorcier brasero",
       "strategy": "Élimine les Sorciers à l'arc avant qu'ils ne modifient la météo, puis termine les Bokoblins.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1796,8 +1796,8 @@
       "floor": 7,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "2 Lézalfos crache-feu, 2 Lézalfos bleus",
-      "strategy": "Utilise la glace contre les crache-feu et combats une cible à la fois dans la zone éclairée.",
+      "enemies": "2 Lézalfos de feu, 2 Lézalfos bleus",
+      "strategy": "Utilise la glace contre les Lézalfos de feu et combats une cible à la fois dans la zone éclairée.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -1810,7 +1810,7 @@
       "floor": 8,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "1 Sorcier météore, 2 Bokoblins bleus, 1 Bokoblin noir",
+      "enemies": "1 Sorcier brasero, 2 Bokoblins bleus, 1 Bokoblin noir",
       "strategy": "Abats d'abord le Sorcier pour éviter ses renforts, puis utilise son arme de feu comme source de lumière.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1838,7 +1838,7 @@
       "floor": 10,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "1 Hinox noir",
+      "enemies": "1 Hinox bleu",
       "strategy": "Prépare une attaque renforcée, vise l'œil et utilise les meilleures armes durant son étourdissement.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1866,8 +1866,8 @@
       "floor": 12,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "6 Nano Gardiens I",
-      "strategy": "Isole les éclaireurs et utilise Cryonis pour atteindre le coffre de dix flèches.",
+      "enemies": "6 Nano Gardiens 1.0",
+      "strategy": "Isole les Nano Gardiens et utilise Cryonis pour atteindre le coffre de dix flèches.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -1880,7 +1880,7 @@
       "floor": 13,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "3 Nano Gardiens II",
+      "enemies": "3 Nano Gardiens 2.0",
       "strategy": "Déplace la caisse métallique pour atteindre le coffre caché, puis élimine les Gardiens sans gaspiller les armes fortes.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1894,8 +1894,8 @@
       "floor": 14,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "4 Nano Gardiens I, 2 Nano Gardiens II",
-      "strategy": "Concentre les attaques sur les modèles II et utilise les piliers pour casser les lignes de tir.",
+      "enemies": "4 Nano Gardiens 1.0, 2 Nano Gardiens 2.0",
+      "strategy": "Concentre les attaques sur les Nano Gardiens 2.0 et utilise les piliers pour casser les lignes de tir.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -1908,7 +1908,7 @@
       "floor": 15,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "2 Nano Gardiens III",
+      "enemies": "2 Nano Gardiens 3.0",
       "strategy": "Provoque les esquives parfaites et abrite-toi lorsque commence l'attaque tournoyante.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1922,7 +1922,7 @@
       "floor": 16,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "1 Nano Gardien IV",
+      "enemies": "1 Nano Gardien 4.0",
       "strategy": "Économise une arme solide, exploite chaque esquive parfaite et les courants ascendants du laser rotatif.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -1937,7 +1937,7 @@
       "kind": "reward",
       "kind_label": "Salle de récompense",
       "enemies": "Aucun",
-      "strategy": "Examine le moine pour renforcer l'Épée de légende : puissance de base 50.",
+      "strategy": "Examine le guide spirituel pour renforcer l'Épée de légende : puissance de base 50.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -1993,7 +1993,7 @@
       "kind": "combat",
       "kind_label": "Salle active",
       "enemies": "7 Stalbokoblins montés",
-      "strategy": "Vole un cheval squelette, saute pour tirer en ralenti et vise la tête des cavaliers.",
+      "strategy": "Vole un Staldestrier, saute pour tirer en ralenti et vise la tête des cavaliers.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -2034,7 +2034,7 @@
       "floor": 7,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "1 Chuchu de feu, 1 Octo des rochers, 2 Lithoroks juniors de feu",
+      "enemies": "1 Chuchu de feu, 1 Octopierre, 2 Migroks",
       "strategy": "Reste à distance : les bombes suffisent pour nettoyer toute cette salle volcanique.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -2048,7 +2048,7 @@
       "floor": 8,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "3 Lézalfos crache-feu",
+      "enemies": "3 Lézalfos de feu",
       "strategy": "Utilise les courants ascendants pour viser la tête puis élimine-les avec l'arme de glace.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -2062,8 +2062,8 @@
       "floor": 9,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "1 Sorcier météore, 1 Moblin noir, 2 Lézalfos crache-feu",
-      "strategy": "Neutralise le Sorcier en premier et conserve son bâton météore pour la section froide.",
+      "enemies": "1 Sorcier brasero, 1 Moblin noir, 2 Lézalfos de feu",
+      "strategy": "Neutralise le Sorcier en premier et conserve sa baguette des météores pour la section froide.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -2076,7 +2076,7 @@
       "floor": 10,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "3 Moblins noirs, 1 Lézalfos crache-feu",
+      "enemies": "3 Moblins noirs, 1 Lézalfos de feu",
       "strategy": "Utilise Cinetis et l'électricité ; empêche les Moblins de tomber dans la lave afin de récupérer leurs armes.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -2118,7 +2118,7 @@
       "floor": 13,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "2 Lithoroks juniors de glace, 1 Chuchu de glace, 2 Bokoblins bleus, 1 Bokoblin noir",
+      "enemies": "2 Givroks, 1 Chuchu de glace, 2 Bokoblins bleus, 1 Bokoblin noir",
       "strategy": "Utilise le feu contre les ennemis gelés et profite de la dernière marmite disponible.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -2132,7 +2132,7 @@
       "floor": 14,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "2 Chuchus de glace, 1 Lézalfos crache-glace, 4 Bokoblins bleus, 1 Moblin argenté",
+      "enemies": "2 Chuchus de glace, 1 Lézalfos de glace, 4 Bokoblins bleus, 1 Moblin d'argent",
       "strategy": "Élimine les cibles de glace avec le feu et récupère les trois flèches archéoniques du coffre.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -2146,7 +2146,7 @@
       "floor": 15,
       "kind": "combat",
       "kind_label": "Salle active",
-      "enemies": "1 Moblin noir, 1 Sorcier de glace, 2 Bokoblins bleus, 1 Bokoblin argenté",
+      "enemies": "1 Moblin noir, 1 Sorcier blizzaro, 2 Bokoblins bleus, 1 Bokoblin d'argent",
       "strategy": "Abats le Sorcier avec le feu avant qu'il n'invoque des renforts, puis isole les ennemis lourds.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
@@ -2161,7 +2161,7 @@
       "kind": "combat",
       "kind_label": "Salle active",
       "enemies": "1 Cryorok",
-      "strategy": "Fais fondre sa glace, utilise le brise-pierre de la salle de repos et frappe le gisement.",
+      "strategy": "Fais fondre sa glace, utilise le Brise-roc de la salle de repos et frappe le gisement.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -2245,7 +2245,7 @@
       "kind": "combat",
       "kind_label": "Salle active",
       "enemies": "1 Gardien à pied, 1 Gardien volant, 1 Gardien tourelle",
-      "strategy": "Élimine le volant et le marcheur aux flèches archéoniques, puis grimpe jusqu'à la tourelle si nécessaire.",
+      "strategy": "Élimine le Gardien volant et le Gardien à pied aux flèches archéoniques, puis grimpe jusqu'à la tourelle si nécessaire.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -2273,7 +2273,7 @@
       "kind": "reward",
       "kind_label": "Salle de récompense",
       "enemies": "Aucun",
-      "strategy": "Examine le moine : l'Épée de légende conserve désormais sa puissance de base 60.",
+      "strategy": "Examine le guide spirituel : l'Épée de légende conserve désormais sa puissance de base 60.",
       "source": {
         "name": "Zelda Dungeon - Trial of the Sword",
         "url": "https://www.zeldadungeon.net/wiki/Trial_of_the_Sword"
@@ -2369,7 +2369,7 @@
     },
     "Wind_Relic": {
       "giver": "",
-      "location": "{{Infobox Game Blocks ; |BotW= Tabantha Frontier Sky, Vah Medoh's Perch",
+      "location": "Tabantha Frontier",
       "prerequisite": "",
       "reward": "",
       "source": {

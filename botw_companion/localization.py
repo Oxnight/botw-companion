@@ -29,7 +29,10 @@ def _translate_text(value: str, translations: dict[str, str]) -> str:
     result = value
     for source in sorted(translations, key=len, reverse=True):
         if len(source) >= 5 and source in result:
-            result = result.replace(source, translations[source])
+            # A name followed by a capital or "_" belongs to a game identifier
+            # (FairyRevivalNum, Obj_FireArrow_A_01), which must stay unchanged.
+            result = re.sub(r"(?<!_)" + re.escape(source) + r"(?![A-Z_])",
+                            lambda _, name=translations[source]: name, result)
     return result
 
 
@@ -58,13 +61,19 @@ def _localize_armor_recipe_materials(catalog: dict) -> None:
                     material["name"] = french_name
 
 
+# The Hyrule Compendium tabs as the French game names them.
+_COMPENDIUM_TABS = {"Faune": "Animaux", "Équipement": "Armes"}
+
+
 def _correct_compendium_variants(catalog: dict) -> None:
-    """Distinguish Guardian variants merged by the English table."""
+    """Apply the reviewed French labels and encyclopedia numbers by actor ID."""
     overrides = _nomenclature_reference()["compendium_overrides_by_id"]
     for item in catalog.get("compendium", []):
         override = overrides.get(item.get("id"))
         if override:
             item.update(override)
+        if "section" in item:
+            item["section"] = _COMPENDIUM_TABS.get(item["section"], item["section"])
 
 
 def localize_editorial_text(value: str) -> str:
@@ -84,10 +93,22 @@ def localize_editorial_text(value: str) -> str:
         translated = translations.get(part, part)
         if translated == part and part not in translations.values():
             for source in sorted(translations, key=len, reverse=True):
-                if len(source) >= 4 and source in translated:
-                    translated = translated.replace(source, translations[source])
+                # Gerudo names a region on its own but also modifies towns, clothing and people.
+                if source != "Gerudo" and len(source) >= 4 and source in translated:
+                    target = translations[source]
+                    if source == "Zora":
+                        # Lowercase as an adjective only; the race or domain name keeps its capital.
+                        translated = re.sub(r"(?<![Dd]omaine )(?<![Dd]es )(?<![Ll]es )Zora", target, translated)
+                    elif target.startswith(source) and target != source:
+                        # "Benja" must not extend a text that already reads "Benjamin".
+                        pattern = re.escape(source) + f"(?!{re.escape(target[len(source):])})"
+                        translated = re.sub(pattern, lambda _: target, translated)
+                    else:
+                        translated = translated.replace(source, target)
         localized.append((translated + quantity).strip())
-    return " ; ".join(dict.fromkeys(part for part in localized if part))
+    result = " ; ".join(dict.fromkeys(part for part in localized if part))
+    # Name substitution can leave an article that French contracts or elides.
+    return result.replace("la Épée de légende", "l’Épée de légende")
 
 
 def _stage_label(flag: str, internal_id: str, index: int) -> str:
@@ -129,7 +150,7 @@ def localize_catalog(catalog: dict) -> dict:
     data = copy.deepcopy(catalog)
     translations = _strings()
     technical = {
-        "id", "flag", "hash", "acteur", "quest_internal_id", "any_flags",
+        "id", "flag", "hash", "acteur", "actor", "quest_internal_id", "any_flags",
         "usage_flags", "content_origin", "feature",
     }
 

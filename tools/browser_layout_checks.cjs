@@ -7,7 +7,7 @@ async function assertLocalizedLayout(page) {
   const saved = await page.evaluateHandle(() => {
     const changed = [];
     for (const element of document.querySelectorAll(
-      'main > header h1, #saveInfo, .appActionButtons button, .routeSessions > label, .routeSessions > button')) {
+      'main > header h1, #saveInfo, #saveSlotTitle, #saveSlotDate, .appActionButtons button, .routeSessions > label, .routeSessions > button')) {
       for (const node of element.childNodes) {
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
         changed.push({node, text: node.textContent});
@@ -23,7 +23,7 @@ async function assertLocalizedLayout(page) {
       const result = await page.evaluate(async () => {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const overflow = [...document.querySelectorAll(
-          'main > header, #saveInfo, .dsuControl, .appActionButtons, .appActionButtons button, .routeSessions, .routeSessions > *')]
+          'main > header, #saveInfo, #saveSlotTitle, #saveSlotDate, .dsuControl, .appActionButtons, .appActionButtons button, .routeSessions, .routeSessions > *')]
           .filter(element => element.clientWidth && element.scrollWidth > element.clientWidth + 2)
           .map(element => element.id || element.className || element.tagName);
         const overlaps = [];

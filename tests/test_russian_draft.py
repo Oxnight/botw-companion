@@ -101,3 +101,12 @@ class RussianDraftTests(unittest.TestCase):
                 self.assertEqual(self.format_message(
                     'renderdsudiagnostic-udp-invalid-requests', **values),
                     f'UDP: {first} • некорректные запросы: {second}')
+
+    def test_tutorial_map_and_manual_labels_keep_display_values(self):
+        self.assertEqual(self.format_message('tutorial-save-slot-detail',
+                         emulator='Cemu', platform='Windows', slot='07'), 'Cemu • Windows • слот 07')
+        self.assertEqual(self.format_message('map-pointer-position', x='-12', z='0', scale='1.5'),
+                         'X -12 • Z 0 • масштаб 1.5×')
+        self.assertEqual(self.format_message('item-master-mode-label'), 'Режим «Мастер»')
+        self.assertEqual(self.format_message('manual-review-note', note='My note — リンク'),
+                         'Заметка: My note — リンク')

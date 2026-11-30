@@ -432,7 +432,7 @@ New-Item -ItemType Directory -Path $testRoot | Out-Null
 Write-Host "Native installation diagnostics: $testRoot"
 
 # Clean installation and complete self-containment.
-foreach ($language in @("english", "french")) {
+foreach ($language in @("english", "french", "russian")) {
     $cleanInstallRoot = Join-Path $testRoot "Installation propre $language"
     $cleanDataRoot = Join-Path $testRoot "Données propres $language"
     New-Item -ItemType Directory -Force -Path $cleanDataRoot | Out-Null

@@ -34,7 +34,7 @@ WORLD_METHODS = {
         "steps": [
             "Active Polaris autour du point exact pour faire ressortir le coffre sous le sol.",
             "Saisis-le avec Polaris et dépose-le sur une surface stable.",
-            "Ouvre-le et sauvegarde afin d'enregistrer son flag permanent.",
+            "Ouvre-le et sauvegarde pour que son ouverture soit enregistrée.",
         ],
     },
     "burn_ivy": {
@@ -62,7 +62,7 @@ WORLD_METHODS = {
         "quality": 3,
         "requirements": ["Arc et flèches", "Paravoile recommandée"],
         "steps": [
-            "Observe la plateforme soutenue par les Octos aériens au-dessus du point indiqué.",
+            "Observe la plateforme soutenue par les Octociels au-dessus du point indiqué.",
             "Atteins la plateforme ou abats progressivement les Octos pour contrôler sa descente.",
             "Stabilise-toi sur la plateforme, puis ouvre le coffre avant qu'elle ne dérive.",
         ],
@@ -70,10 +70,10 @@ WORLD_METHODS = {
     "rock_cover": {
         "label": "Dalle rocheuse - obstacle individuel confirmé",
         "quality": 3,
-        "requirements": ["Cinetis, ballon octo ou levier physique selon la dalle"],
+        "requirements": ["Cinetis, baudruche octo ou levier physique selon la dalle"],
         "steps": [
             "Repère la dalle ou le rocher posé directement sur l'accès au coffre.",
-            "Déplace l'obstacle avec Cinetis, un ballon octo ou un impact adapté.",
+            "Déplace l'obstacle avec Cinetis, une baudruche octo ou un impact adapté.",
             "Approche-toi de l'ouverture dégagée et récupère le coffre.",
         ],
     },
@@ -147,8 +147,9 @@ DUNGEON_METHODS = {
     "Vah'Rudania": ("Rotation, obscurité et feu", "Fais pivoter Rudania pour transformer murs et plafonds en passages, détruis les yeux de malice et exploite les flammes ou Polaris."),
     "Vah'Medoh": ("Inclinaison, vent et paravoile", "Incline Medoh pour déplacer nacelles et plateformes, puis utilise les courants d'air et la paravoile vers le coffre."),
     "Vah'Naboris": ("Rotation des cylindres et électricité", "Aligne les trois cylindres pour créer le passage ou le circuit, puis utilise Polaris et les connexions électriques autour du coffre."),
-    "Épreuve finale de l'Épée": ("Rotation et circuits de l'Épreuve finale", "Oriente les sections de l'Épreuve finale, complète le circuit ou le courant d'air local, puis rejoins le coffre dans cette configuration."),
+    "Épreuve finale de l'Ode aux Prodiges": ("Rotation et circuits de l'Épreuve finale", "Oriente les sections de l'Épreuve finale, complète le circuit ou le courant d'air local, puis rejoins le coffre dans cette configuration."),
 }
+DUNGEON_METHODS["Épreuve finale de l'Épée"] = DUNGEON_METHODS["Épreuve finale de l'Ode aux Prodiges"]
 
 
 def _read_json(path: Path) -> dict:

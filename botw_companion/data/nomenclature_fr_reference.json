@@ -92,14 +92,14 @@
     "Zyle": "Zucchi",
     "Old Man": "Vieil homme",
     "Great Deku Tree": "Arbre Mojo",
-    "Great Hyrule Forest": "Grande Forêt d'Hyrule",
+    "Great Hyrule Forest": "Grande forêt d'Hyrule",
     "Stone Tablet": "Stèle",
     "Mountain Peak Log": "Journal de montagne",
-    "Horned Statue": "Statue maléfique",
-    "Monk": "Moine",
+    "Horned Statue": "Statue du diable",
+    "Monk": "Guide spirituel",
     "Ancient Shrine": "Sanctuaire antique",
-    "Misko's EX Journal": "Journal EX de Lambda",
-    "Misko's EX Journal 2": "Journal EX de Lambda 2",
+    "Misko's EX Journal": "Carnet EX de Lambda",
+    "Misko's EX Journal 2": "Carnet EX2 de Lambda",
     "Super Rumor Mill V1": "Bourgette sait tout spécial EX - volume 1",
     "Super Rumor Mill V2": "Bourgette sait tout spécial EX - volume 2",
     "Super Rumor Mill V3": "Bourgette sait tout spécial EX - volume 3",
@@ -126,7 +126,7 @@
     "Paraglider": "Paravoile",
     "Access to Gerudo Town": "Accès à la cité Gerudo",
     "Access to the Gerudo Secret Club": "Accès au club secret Gerudo",
-    "Access to Starlight Memories": "Accès à la bijouterie Le Joyau étoilé",
+    "Access to Starlight Memories": "Accès à la bijouterie Rêverie étoilée",
     "Access to a Wildberry patch": "Accès à une zone de baies",
     "Kaysa's Great Fairy Fountain": "Fontaine de la grande fée Caesa",
     "The ability to trade Heart Containers and Stamina Vessels for the other": "Possibilité d'échanger réceptacles de cœur et réceptacles d'endurance",
@@ -143,16 +143,16 @@
     "Ancient Arrow": "Flèche archéonique",
     "Star Fragment": "Fragment d'étoile",
     "Fresh Milk": "Lait frais",
-    "Rock Salt": "Sel gemme",
-    "Armoranth": "Herbes armo",
+    "Rock Salt": "Cristal de sel",
+    "Armoranth": "Fleur armo",
     "Endura Carrot": "Carotte tempo",
-    "Fleet-Lotus Seeds": "Graines de lotus tempo",
+    "Fleet-Lotus Seeds": "Fruits de lotus tempo",
     "Hearty Truffle": "Truffe max",
     "Big Hearty Truffle": "Grosse truffe max",
     "Staminoka Bass": "Perche enduro",
-    "Hydromelon": "Pastèque glagla",
+    "Hydromelon": "Melon glagla",
     "Hasty Veggie Cream Soup": "Velouté de légumes tempo",
-    "Hot Buttered Apple": "Pomme au beurre",
+    "Hot Buttered Apple": "Pommes au four",
     "Tough Meat-Stuffed Pumpkin": "Citrouille farcie robusto",
     "Energizing Honeyed Apple": "Pomme au miel enduro",
     "Seafood Paella": "Paella de la mer",
@@ -162,12 +162,12 @@
     "Topaz": "Topaze brute",
     "Diamond": "Diamant brut",
     "Luminous Stone": "Pierre nox",
-    "Flameblade": "Épée de feu",
+    "Flameblade": "Épée des flammes",
     "Thunderblade": "Épée électrique",
-    "Drillshaft": "Perforeuse",
+    "Drillshaft": "Masse perforatrice",
     "Knight's Broadsword": "Épée de chevalier",
-    "Ancient Bridle": "Filet antique",
-    "Ancient Saddle": "Selle antique",
+    "Ancient Bridle": "Filet archéonique",
+    "Ancient Saddle": "Selle archéonique",
     "Royal Bridle": "Filet royal",
     "Royal Saddle": "Selle royale",
     "Korok Mask": "Masque de Korogu",
@@ -196,16 +196,16 @@
     "Tunic of the Wild": "Tunique des landes",
     "Trousers of the Wild": "Culotte des landes",
     "Sand Boots": "Bottes des sables",
-    "Calora Lake": "lac Calora",
+    "Calora Lake": "lac Coraï",
     "Mount Nabooru": "mont Nabooru",
-    "Puffer Beach": "plage d'Aris",
+    "Puffer Beach": "plage d'Araiso",
     "Rist Peninsula": "péninsule d'Ourbillon",
-    "Horon Lagoon": "lagune d'Orum",
-    "Mount Granajh": "mont Granajh",
-    "Rabia Plain": "plaine de Rabia",
-    "East Barrens": "étendues est",
+    "Horon Lagoon": "baie d'Horon",
+    "Mount Granajh": "mont des Margonites",
+    "Rabia Plain": "plaine d'Abare",
+    "East Barrens": "Région Gerudo - Est",
     "Pagos Woods": "bois de Pagos",
-    "Mount Taran": "mont Taran",
+    "Mount Taran": "mont du Terme",
     "Goron Hot Springs": "sources chaudes des Gorons",
     "Gerudo Canyon": "canyon Gerudo",
     "Gerudo Desert": "désert Gerudo",
@@ -214,7 +214,7 @@
     "Thunder Helm": "Masque du tonnerre",
     "Rubber Helm": "Casque isolant",
     "Flamebreaker Armor": "Armure de pierre",
-    "Zora Greaves": "Jambières zora",
+    "Zora Greaves": "Jambières zoras",
     "Topaz Earrings": "Boucles de topaze",
     "Sapphire Circlet": "Diadème saphir",
     "Ruby Circlet": "Diadème rubis",
@@ -224,7 +224,15 @@
     "Gold Rupee": "Rubis doré",
     "500 Rupees": "500 rubis",
     "Small Key": "Petite clé",
-    "Prima": "Onag"
+    "Prima": "Onag",
+    "Death Mountain": "Montagne de la Mort",
+    "Ja'Abu Ridge": "Plateau de Jarbu",
+    "Kitano Bay": "Baie du Nord",
+    "Thyphlo Ruins": "Ruines des Obscurcies",
+    "Hyrule Ridge": "Collines d'Hyrule",
+    "West Necluda": "Ouest de Necluda",
+    "Bank of Wishes": "Rive des Vœux",
+    "East Gerudo Mesa": "Hauteurs Gerudos - Est"
   },
   "armor_recipe_materials_by_id": {
     "Animal_Insect_A": "Grenouille tempo",
@@ -311,11 +319,11 @@
   },
   "compendium_overrides_by_id": {
     "Weapon_Sword_013": {
-      "name": "Glaive de Gardien 3.0",
-      "number": 229,
-      "dlc_number": 232,
-      "master_number": 234,
-      "dlc_master_number": 237
+      "name": "Glaive de Gardien 1.0",
+      "number": 227,
+      "dlc_number": 230,
+      "master_number": 232,
+      "dlc_master_number": 235
     },
     "Weapon_Sword_014": {
       "name": "Glaive de Gardien 2.0",
@@ -325,18 +333,18 @@
       "dlc_master_number": 236
     },
     "Weapon_Sword_015": {
-      "name": "Glaive de Gardien 1.0",
-      "number": 227,
-      "dlc_number": 230,
-      "master_number": 232,
-      "dlc_master_number": 235
+      "name": "Glaive de Gardien 3.0",
+      "number": 229,
+      "dlc_number": 232,
+      "master_number": 234,
+      "dlc_master_number": 237
     },
     "Weapon_Spear_013": {
-      "name": "Lance de Gardien 3.0",
-      "number": 315,
-      "dlc_number": 319,
-      "master_number": 320,
-      "dlc_master_number": 324
+      "name": "Lance de Gardien 1.0",
+      "number": 313,
+      "dlc_number": 317,
+      "master_number": 318,
+      "dlc_master_number": 322
     },
     "Weapon_Spear_014": {
       "name": "Lance de Gardien 2.0",
@@ -346,18 +354,18 @@
       "dlc_master_number": 323
     },
     "Weapon_Spear_015": {
-      "name": "Lance de Gardien 1.0",
-      "number": 313,
-      "dlc_number": 317,
-      "master_number": 318,
-      "dlc_master_number": 322
+      "name": "Lance de Gardien 3.0",
+      "number": 315,
+      "dlc_number": 319,
+      "master_number": 320,
+      "dlc_master_number": 324
     },
     "Weapon_Shield_013": {
-      "name": "Bouclier de Gardien 3.0",
-      "number": 378,
-      "dlc_number": 382,
-      "master_number": 383,
-      "dlc_master_number": 387
+      "name": "Bouclier de Gardien 1.0",
+      "number": 376,
+      "dlc_number": 380,
+      "master_number": 381,
+      "dlc_master_number": 385
     },
     "Weapon_Shield_014": {
       "name": "Bouclier de Gardien 2.0",
@@ -367,11 +375,32 @@
       "dlc_master_number": 386
     },
     "Weapon_Shield_015": {
-      "name": "Bouclier de Gardien 1.0",
-      "number": 376,
-      "dlc_number": 380,
-      "master_number": 381,
-      "dlc_master_number": 385
+      "name": "Bouclier de Gardien 3.0",
+      "number": 378,
+      "dlc_number": 382,
+      "master_number": 383,
+      "dlc_master_number": 387
+    },
+    "Weapon_Lsword_013": {
+      "name": "Hache de Gardien 1.0",
+      "number": 273,
+      "dlc_number": 277,
+      "master_number": 278,
+      "dlc_master_number": 282
+    },
+    "Weapon_Lsword_014": {
+      "name": "Hache de Gardien 2.0",
+      "number": 274,
+      "dlc_number": 278,
+      "master_number": 279,
+      "dlc_master_number": 283
+    },
+    "Weapon_Lsword_015": {
+      "name": "Hache de Gardien 3.0",
+      "number": 275,
+      "dlc_number": 279,
+      "master_number": 280,
+      "dlc_master_number": 284
     }
   },
   "forbidden_visible_tokens": [
