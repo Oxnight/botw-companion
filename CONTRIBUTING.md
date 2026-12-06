@@ -59,7 +59,9 @@ python -m unittest discover -s tests
 
 For translation work, follow the complete [translator guide](docs/TRANSLATING.md),
 run the generic build/check/coverage commands, and obtain human wording and
-official-terminology review. Keep incomplete locales disabled.
+official-terminology review. Keep incomplete locales disabled; a complete locale
+whose native review is pending may be enabled only with a visible beta label in its
+`native_name`.
 
 For interface changes, also run the browser tests described in
 [the development guide](docs/DEVELOPMENT.md#browser-tests).

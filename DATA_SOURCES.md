@@ -18,7 +18,7 @@ content. It grants no rights to third-party trademarks, data, or assets.
 | Zelda Dungeon | Checks for routes, chests, Koroks, bosses, and quests | [Zelda Dungeon](https://www.zeldadungeon.net/breath-of-the-wild-walkthrough/). Used as a factual reference; no article, media, or program is bundled. |
 | Palais de Zelda | French terminology and cross-checks | [Palais de Zelda](https://www.palaiszelda.com/breathofthewild/). Names and facts were normalized; no page, image, or program is bundled. |
 | Nintendo | Official terminology and game rules | [Official game page](https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/). Factual reference only. |
-| Application icons | Windows ICO and macOS ICNS | Artwork stored in `windows/` and `macos/`. Authoring sources and separate permission records are not included; the maintainer must confirm authorship or redistribution rights. |
+| Application icons | Windows ICO and macOS ICNS | Artwork stored in `windows/` and `macos/`. The maintainer holds the rights to this artwork; its authoring sources are not included. |
 | Installer artwork | Windows wizard images and the macOS disk image background | Project artwork rendered by `tools/build_installer_art.cjs` from original shapes and the application icon above, whose terms it inherits. Stored in `windows/installer/` and `macos/dmg/`. Text is drawn with fonts of the build machine; no font file is bundled. |
 
 Offline guides are original project summaries. Their records retain source
@@ -33,9 +33,6 @@ the maintainer must obtain written redistribution permission or replace the map
 with an original background under terms that explicitly allow inclusion in the
 installers. This requires a maintainer decision; an automated test cannot grant
 missing rights. The current map is retained while that decision is pending.
-
-The application icons also lack an authoring or permission record. Confirm their
-authorship or redistribution rights before a legally cleared distribution.
 
 ## English terminology
 

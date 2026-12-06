@@ -1,6 +1,7 @@
 # Translating BOTW Companion
 
-BOTW Companion includes French and English. Each language requires human review
+BOTW Companion includes French, English and Russian (labelled beta until a native
+review is complete). Each language requires human review
 of wording and official game terminology as well as automated validation.
 Contributions follow the terms in [CONTRIBUTING.md](../CONTRIBUTING.md).
 

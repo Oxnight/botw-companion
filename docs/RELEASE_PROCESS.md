@@ -51,7 +51,7 @@ formats and need no old executable or network. These tests preserve data
 compatibility alongside the native package replacement and update checks.
 
 Also test the actual packages on supported hardware: launch and reopen from
-shortcuts or Dock, both languages, offline use, emulator saves, motion controls,
+shortcuts or Dock, each language, offline use, emulator saves, motion controls,
 and update recovery. Hosted tests cannot validate physical controllers,
 Gatekeeper or SmartScreen decisions, or every filesystem and permission setup.
 

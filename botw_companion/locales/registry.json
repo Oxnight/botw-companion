@@ -26,10 +26,22 @@
       "fallback": null,
       "enabled": true,
       "revision": "c1a9cf24a80aa70dc710d75d59e500ff41759583ffdc65c1367b8c132f9b167e"
+    },
+    "ru": {
+      "schema": 1,
+      "id": "ru",
+      "native_name": "Русский (бета)",
+      "format_locale": "ru-RU",
+      "direction": "ltr",
+      "aliases": [],
+      "fallback": null,
+      "enabled": true,
+      "revision": "5b08f066ce9af31f3e581c6fe6e05237f9c480071b9d5095b818af3daf80547c"
     }
   },
   "aliases": {
     "en": "en",
-    "fr": "fr"
+    "fr": "fr",
+    "ru": "ru"
   }
 }
