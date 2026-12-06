@@ -229,6 +229,12 @@ class HtmlCompatibilityTests(unittest.TestCase):
                         self.assertEqual(len(matches), count, revised)
                         for attrs in matches:
                             attrs[attrs.index(('aria-label', revised))] = ('aria-label', original)
+                # Russian was added to the selector after the baseline; it is the only
+                # permitted difference, and exactly one such option must exist.
+                option = [['start', 'option', [('value', 'ru')]], ['text', 'Русский (бета)'], ['end', 'option']]
+                starts = [i for i in range(len(parser.events) - 2) if parser.events[i:i + 3] == option]
+                self.assertEqual(len(starts), 1)
+                del parser.events[starts[0]:starts[0] + 3]
                 self.assertEqual(parser.digest(), expected['events_sha256'])
                 self.assertLess(document.index('/locale.js?'), document.index('/i18n.js'))
                 self.assertLess(document.index('/i18n.js'), document.index('/language.js'))

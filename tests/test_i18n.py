@@ -107,7 +107,7 @@ class LocalizationTests(unittest.TestCase):
                          'probe-rich': {'params': ['open', 'name', 'close'], 'rich': True, 'markup': ['open', 'close']}})
         with windows_text_writes():
             write(self.package / 'i18n/contract.json', contract)
-            for locale in ('fr', 'en'):
+            for locale in ('fr', 'en', 'ru'):
                 with (self.package / 'locales' / locale / 'messages.ftl').open('a', encoding='utf-8', newline='\n') as out:
                     out.write(PROBES)
         builder.build(self.root)
@@ -147,7 +147,7 @@ class LocalizationTests(unittest.TestCase):
         after = fingerprint(self.root)
         changed = {path for path in before if before[path] != after[path]}
         allowed = {'botw_companion/locales/registry.json',
-                   *{f'botw_companion/locales/{locale}/{name}' for locale in ('fr', 'en') for name in ('index.html', 'browser.js')}}
+                   *{f'botw_companion/locales/{locale}/{name}' for locale in ('fr', 'en', 'ru') for name in ('index.html', 'browser.js')}}
         self.assertLessEqual(changed, allowed)
         self.assertEqual(set(p.name for p in folder.iterdir()), {'locale.json', 'messages.ftl', 'prose.json', 'game.json', 'presentation-data.json', 'contract.json', 'index.html', 'browser.js', 'browser.ftl', 'backend.ftl'})
         builder.build(self.root, check=True)

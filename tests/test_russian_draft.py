@@ -33,11 +33,12 @@ class RussianDraftTests(unittest.TestCase):
         html_contract = json.loads((ROOT / 'botw_companion/i18n/html.json').read_text(encoding='utf-8'))
         self.assertLessEqual(html_contract.keys(), identities)
 
-    def test_draft_stays_disabled_and_supplied_json_uses_canonical_keys(self):
-        self.assertIs(json.loads((self.folder / 'locale.json').read_text(encoding='utf-8'))['enabled'], False)
+    def test_beta_is_enabled_and_supplied_json_uses_canonical_keys(self):
+        manifest = json.loads((self.folder / 'locale.json').read_text(encoding='utf-8'))
+        self.assertIs(manifest['enabled'], True)
+        self.assertIn('бета', manifest['native_name'])
         registry = manifests(ROOT / 'botw_companion')
-        self.assertNotIn('ru', registry['locales'])
-        self.assertNotIn('ru', registry['aliases'].values())
+        self.assertIn('ru', registry['locales'])
         for filename in ('game.json', 'prose.json'):
             expected = json.loads((self.folder.parent / 'fr' / filename).read_text(encoding='utf-8'))
             supplied = json.loads((self.folder / filename).read_text(encoding='utf-8'))

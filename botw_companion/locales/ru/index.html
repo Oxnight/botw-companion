@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="botw-localization-error" content="Ресурсы перевода недоступны.">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="botw-session-token" content="__BOTW_SESSION_TOKEN__">
+    <script src="/locale.js?lang=ru"></script>
+    <script src="/i18n.js"></script>
+    <script src="/language.js"></script>
+
+    <title>BOTW Companion</title>
+
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/metrics.css">
+    <link rel="stylesheet" href="/armor.css">
+</head>
+
+<body>
+    <a class="skipLink" href="#mainContent">Перейти к основному содержимому</a>
+
+    <aside aria-label="Навигация по категориям">
+        <div class="brand">
+            <span class="triforce">▲</span>
+
+            <div>
+                <b>BOTW</b>
+                <small>COMPANION</small>
+            </div>
+        </div>
+
+        <nav id="categories"></nav>
+
+        <div class="legend" aria-label="Обозначения состояний">
+            <p>
+                <i class="dot todo"></i>
+                Не выполнено
+            </p>
+
+            <p>
+                <i class="dot doing"></i>
+                В процессе
+            </p>
+
+            <p>
+                <i class="dot done"></i>
+                Выполнено
+            </p>
+
+            <p>
+                <i class="dot info"></i>
+                Для справки
+            </p>
+        </div>
+    </aside>
+
+    <main id="mainContent" tabindex="-1">
+        <header>
+            <div>
+                <p class="eyebrow">СОХРАНЕНИЕ: <span id="runtimeEmulator">ЭМУЛЯТОР</span> • <span id="runtimePlatform">ЗАГРУЗКА…</span></p>
+
+                <h1>Прогресс до 100%</h1>
+
+                <p id="saveInfo">
+                    Загрузка последнего сохранения…
+                </p>
+
+                <figure
+                    id="savePreview"
+                    class="savePreview"
+                    aria-live="polite"
+                >
+                    <div class="saveCaptionFrame">
+                        <img
+                            id="saveCaption"
+                            alt=""
+                            hidden
+                        >
+
+                        <span id="saveCaptionFallback">СЛОТ —</span>
+                    </div>
+
+                    <figcaption>
+                        <small>АНАЛИЗИРУЕМЫЙ СЛОТ</small>
+
+                        <strong id="saveSlotTitle">
+                            Выбор…
+                        </strong>
+
+                        <span id="saveSlotDate">
+                            Дата неизвестна
+                        </span>
+
+                        <span id="saveSlotSource">
+                            Локальный эмулятор
+                        </span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div id="dsuControl" class="dsuControl" aria-live="polite">
+
+                <div class="dsuHeader">
+                    <div class="dsuTitle">
+                        <i id="dsuDot" class="dsu-off" aria-hidden="true"></i>
+
+                        <small>
+                            ГИРОСКОП
+                            <span class="dsuSeparator">•</span>
+                            <span id="dsuEngineLabel">DSU</span>
+                        </small>
+                    </div>
+                </div>
+
+                <div class="dsuMain">
+                    <div class="dsuSource">
+                        <label class="dsuSourceLabel" for="dsuSource">
+                            Источник данных гироскопа
+                        </label>
+
+                        <select id="dsuSource" aria-label="Источник данных гироскопа">
+                            <option value="">Поиск контроллеров…</option>
+                        </select>
+                    </div>
+
+                    <button id="toggleDsu" type="button">
+                        Включить
+                    </button>
+                </div>
+
+                <div class="dsuStatusBlock">
+                    <b id="dsuStatus">Выключено</b>
+
+                    <span id="dsuMessage">
+                        Локальный сервер остановлен.
+                    </span>
+
+                    <span id="dsuCapabilities"></span>
+                </div>
+
+                <details id="dsuDiagnostic" class="dsuDiagnostic">
+                    <summary>
+                        <span>КАЧЕСТВО СИГНАЛА</span>
+
+                        <b id="dsuQuality" class="quality-inactive">Диагностика неактивна</b>
+                    </summary>
+
+                    <p id="dsuQualitySummary">
+                        Включите гироскоп для оценки качества сигнала.
+                    </p>
+
+                    <div class="dsuMetrics" aria-label="Показатели качества сигнала гироскопа">
+                        <span>Частота приёма <b id="dsuReceivedRate">-</b></span>
+                        <span>Частота отправки <b id="dsuSentRate">-</b></span>
+                        <span>Давность измерения <b id="dsuSampleAge">-</b></span>
+                        <span>Колебания интервала <b id="dsuReceivedJitter">-</b></span>
+                        <span>Колебания интервала отправки <b id="dsuSentJitter">-</b></span>
+                        <span>Некорректные временные метки <b id="dsuTimestampErrors">-</b></span>
+                        <span>Отправлено пакетов <b id="dsuSentPackets">-</b></span>
+                        <span>Сетевые ошибки <b id="dsuNetworkErrors">-</b></span>
+                        <span>Отключения / повторные подключения <b id="dsuReconnects">-</b></span>
+                        <span>Успешные / отклонённые калибровки <b id="dsuCalibrations">-</b></span>
+                    </div>
+                </details>
+
+            </div>
+        </header>
+
+        <section class="panel syncBar" aria-label="Синхронизация и приложение">
+            <div class="syncSaveArea">
+                <div class="syncState">
+                    <i id="syncDot"></i>
+
+                    <div>
+                        <p class="metricLabel">
+                            СИНХРОНИЗАЦИЯ СОХРАНЕНИЯ
+                        </p>
+
+                        <h2 id="syncStatus">
+                            Ожидание первого чтения
+                        </h2>
+
+                        <p id="syncTimes">
+                            Проверка сохранения…
+                        </p>
+                    </div>
+                </div>
+
+                <div class="syncControls" aria-label="Управление синхронизацией">
+                    <label>
+                        Проверять каждые
+
+                        <select id="syncInterval">
+                            <option value="5">5 с</option>
+                            <option value="10">10 с</option>
+                            <option value="15">15 с</option>
+                            <option value="30" selected>30 с</option>
+                            <option value="60">60 с</option>
+                        </select>
+                    </label>
+
+                    <button id="pauseSync">
+                        Пауза
+                    </button>
+
+                    <button id="refresh">
+                        ↻ Прочитать сейчас
+                    </button>
+                </div>
+            </div>
+
+            <div class="appActions" aria-labelledby="appActionsTitle">
+                <p id="appActionsTitle" class="metricLabel">ПРИЛОЖЕНИЕ</p>
+
+                <label class="languageControl" for="languageSelect">
+                    <span>Язык</span>
+                    <select id="languageSelect"><option value="fr">Français</option><option value="en">English</option><option value="ru">Русский (бета)</option></select>
+                </label>
+
+                <div class="appActionButtons">
+                    <button id="openHelp" type="button">
+                        Справка
+                    </button>
+
+                    <button id="checkUpdates" type="button">
+                        Обновления
+                    </button>
+
+                    <button id="quitCompanion" class="dangerButton">
+                        Выйти
+                    </button>
+                </div>
+            </div>
+
+            <details class="syncHistory">
+                <summary>
+                    Последние события
+                </summary>
+
+                <div id="syncEvents">
+                    <p>Событий нет.</p>
+                </div>
+            </details>
+        </section>
+
+        <section id="updateBanner" class="panel updateBanner" aria-live="polite" hidden>
+            <div>
+                <p class="metricLabel">ДОСТУПНО ОБНОВЛЕНИЕ</p>
+                <h2 id="updateTitle">Доступна новая версия</h2>
+                <p id="updateVersions"></p>
+                <div id="updateProgress" class="updateProgress" hidden>
+                    <progress id="updateProgressBar" max="100" value="0"></progress>
+                    <p id="updateProgressText" role="status">Подготовка к загрузке…</p>
+                </div>
+            </div>
+            <div class="updateActions">
+                <button id="downloadUpdate" class="primaryAction" type="button">
+                    Скачать обновление
+                </button>
+                <button id="cancelUpdateDownload" type="button" hidden>Отмена</button>
+                <button id="retryUpdateDownload" type="button" hidden>Повторить</button>
+                <a id="updateReleaseNotes" href="#" target="_blank" rel="noopener noreferrer">
+                    Что нового
+                </a>
+                <button id="dismissUpdate" type="button">Позже</button>
+            </div>
+        </section>
+
+        <section
+            id="bloodMoonPanel"
+            class="panel bloodMoonBar"
+            aria-live="polite"
+        >
+            <div class="bloodMoonVisual">
+                <div
+                    class="bloodMoonScene"
+                    aria-hidden="true"
+                >
+                    <svg
+                        class="bloodMoonArtwork"
+                        viewBox="0 0 96 96"
+                        focusable="false"
+                    >
+                        <defs>
+                            <radialGradient id="bloodMoonDisk" cx="38%" cy="34%" r="72%">
+                                <stop offset="0" stop-color="#a62d35" />
+                                <stop offset="0.62" stop-color="#741923" />
+                                <stop offset="1" stop-color="#310810" />
+                            </radialGradient>
+                            <clipPath id="bloodMoonClip">
+                                <circle cx="42" cy="43" r="39" />
+                            </clipPath>
+                        </defs>
+
+                        <g class="bloodMoonCorona">
+                            <path d="M8 45C12 17 26 5 48 5c16 0 29 8 36 22-9-8-16-7-20-16-6 7-15 2-21 8-8-7-18 2-26 0 3 9-7 15-9 26Z" />
+                            <path d="M13 63c-5-17 0-35 14-46-3 11 5 13 0 22 9 0 8 12 17 15-8 7-20 10-31 9Z" />
+                            <path d="M77 17c12 12 15 30 8 47-3-10-12-10-11-19-9-2-4-14-12-19 7-6 10-7 15-9Z" />
+                        </g>
+
+                        <g class="bloodMoonMoon">
+                            <circle class="bloodMoonRim" cx="42" cy="43" r="41" />
+                            <circle class="bloodMoonDisk" cx="42" cy="43" r="39" />
+                            <g class="bloodMoonTexture" clip-path="url(#bloodMoonClip)">
+                                <path d="M12 35c12-5 15 5 25 1 8-3 8-12 20-8 7 2 8 8 17 8v16c-10-2-16 5-25 1-8-3-12-10-23-7-6 2-11 0-14-2Z" />
+                                <path d="M18 62c8-9 17-3 23 1 8 5 14-2 22-1 9 1 15 8 18 15L60 88 27 82Z" />
+                                <circle cx="29" cy="27" r="6" />
+                                <circle cx="61" cy="39" r="8" />
+                                <circle cx="37" cy="66" r="5" />
+                                <circle cx="68" cy="67" r="3.5" />
+                            </g>
+                            <g class="bloodMoonFissures" clip-path="url(#bloodMoonClip)">
+                                <path d="m22 58 9-8 5 2 7-11 5 4 8-13 5 5 9-8" />
+                                <path d="m31 77 7-10 7 2 7-9 5 3 8-8" />
+                            </g>
+                        </g>
+
+                        <g class="bloodMoonMist bloodMoonMist--back">
+                            <path d="M-8 47c15-10 25-5 36-1 12 4 21-6 33-3 11 3 20 11 43 1v13H-8Z" />
+                        </g>
+                        <g class="bloodMoonCloud bloodMoonCloud--far">
+                            <path d="M-13 49c9-7 17-7 24-2 6-9 17-8 23 0 8-5 17-2 22 4 9-4 19-2 26 5H-13Z" />
+                        </g>
+                        <g class="bloodMoonCloud bloodMoonCloud--near">
+                            <path d="M-16 69c11-11 24-11 35-2 7-11 22-12 31-1 11-8 24-5 31 5 7-4 15-3 24 4H-16Z" />
+                        </g>
+
+                        <g class="bloodMoonEmbers">
+                            <circle cx="12" cy="82" r="1.2" />
+                            <circle cx="28" cy="75" r="0.8" />
+                            <circle cx="52" cy="85" r="1" />
+                            <circle cx="69" cy="78" r="0.7" />
+                            <circle cx="85" cy="87" r="1.1" />
+                        </g>
+                    </svg>
+                </div>
+
+                <span id="bloodMoonPercent">-</span>
+            </div>
+
+            <div class="bloodMoonMain">
+                <div class="bloodMoonHeading">
+                    <div>
+                        <p class="metricLabel">
+                            СЛЕДУЮЩАЯ КРОВАВАЯ ЛУНА
+                        </p>
+
+                        <h2 id="bloodMoonCountdown">
+                            Чтение внутреннего счётчика…
+                        </h2>
+                    </div>
+
+                    <span
+                        id="bloodMoonPhase"
+                        class="bloodMoonPhase"
+                    >
+                        Анализ…
+                    </span>
+                </div>
+
+                <p id="bloodMoonStatus">
+                    Анализ последнего сохранения.
+                </p>
+
+                <div class="bloodMoonTimeline">
+                    <div>
+                        <small>
+                            Порог: 7 дней
+                        </small>
+
+                        <b id="bloodMoonThreshold">-</b>
+                    </div>
+
+                    <div>
+                        <small>
+                            Планирование
+                        </small>
+
+                        <b id="bloodMoonScheduled">-</b>
+                    </div>
+
+                    <div class="bloodMoonFinal">
+                        <small>
+                            Наступление
+                        </small>
+
+                        <b id="bloodMoonEvent">-</b>
+                    </div>
+                </div>
+
+                <div
+                    class="bloodMoonProgress"
+                    aria-hidden="true"
+                >
+                    <i id="bloodMoonProgress"></i>
+                </div>
+            </div>
+
+            <div class="bloodMoonDetails">
+                <p id="bloodMoonMeasuredAt">
+                    Данные последнего сохранения
+                </p>
+
+                <p id="bloodMoonInternal">-</p>
+                <p id="bloodMoonAccuracy">-</p>
+            </div>
+        </section>
+
+        <section class="hero">
+            <article class="metric officialMetric">
+                <div class="ring officialRing">
+                    <span id="mapPercent">-</span>
+                    <small>Карта BOTW</small>
+                </div>
+
+                <div>
+                    <p class="metricLabel">
+                        ОФИЦИАЛЬНЫЙ ПРОЦЕНТ ИССЛЕДОВАНИЯ КАРТЫ
+                    </p>
+
+                    <h2 id="mapScore">
+                        Выполняется анализ
+                    </h2>
+
+                    <p id="mapStatus"></p>
+
+                    <label>
+                        Формула
+
+                        <select id="mapDlcMode">
+                            <option value="automatique">
+                                Автоматически
+                            </option>
+
+                            <option value="base">
+                                Основная игра
+                            </option>
+
+                            <option value="dlc">
+                                Основная игра + DLC
+                            </option>
+                        </select>
+                    </label>
+
+                    <div
+                        id="mapBreakdown"
+                        class="quick"
+                    ></div>
+                </div>
+            </article>
+
+            <article class="metric companionMetric">
+                <div class="ring companionRing">
+                    <span id="percent">-</span>
+                    <small>Полнота данных</small>
+                </div>
+
+                <div>
+                    <p class="metricLabel">
+                        ПРОФИЛЬ ПРОХОЖДЕНИЯ
+                    </p>
+
+                    <h2 id="score">
+                        Выполняется анализ
+                    </h2>
+
+                    <p id="scoreNote"></p>
+
+                    <label>
+                        Профиль
+
+                        <select id="completionProfile"></select>
+                    </label>
+
+                    <div
+                        id="quickStats"
+                        class="quick"
+                    ></div>
+
+                    <details id="completionBlockers" class="completionBlockers">
+                        <summary id="completionBlockerSummary">Чего не хватает до 100%</summary>
+                        <ul id="completionBlockerList"></ul>
+                    </details>
+                </div>
+            </article>
+        </section>
+
+        <section class="manualBar panel">
+            <div>
+                <p class="metricLabel">
+                    ЛОКАЛЬНЫЕ РУЧНЫЕ ОТМЕТКИ
+                </p>
+
+                <h2 id="manualScore">
+                    Загрузка…
+                </h2>
+
+                <p id="manualNote">
+                    Не влияет на автоматический анализ и официальный процент.
+                </p>
+            </div>
+
+            <div class="manualActions">
+                <button
+                    id="toggleManualReview"
+                    aria-expanded="false"
+                    aria-controls="manualReview"
+                >
+                    Посмотреть отметки
+                </button>
+
+                <button id="exportManual">
+                    Экспорт
+                </button>
+
+                <button id="importManual">
+                    Импорт
+                </button>
+
+                <input
+                    id="manualFile"
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                >
+            </div>
+        </section>
+
+        <section
+            id="manualReview"
+            class="manualReview panel"
+            hidden
+        >
+            <div class="manualReviewHeader">
+                <div>
+                    <p class="metricLabel">
+                        УПРАВЛЕНИЕ РУЧНЫМИ ОТМЕТКАМИ
+                    </p>
+
+                    <h2>
+                        Цели, выполненные по ручным отметкам
+                    </h2>
+
+                    <p id="manualReviewSummary">
+                        Нет целей с ручной отметкой о выполнении.
+                    </p>
+                </div>
+
+                <button
+                    id="closeManualReview"
+                    type="button"
+                    aria-label="Закрыть список ручных отметок"
+                >
+                    Закрыть
+                </button>
+            </div>
+
+            <div class="manualReviewToolbar">
+                <input
+                    id="manualReviewSearch"
+                    type="search"
+                    aria-label="Поиск по ручным отметкам"
+                    placeholder="Цель, заметка или регион"
+                >
+
+                <select
+                    id="manualReviewCategory"
+                    aria-label="Фильтр ручных отметок по категории"
+                >
+                    <option value="all">
+                        Все категории
+                    </option>
+                </select>
+            </div>
+
+            <div
+                id="manualReviewList"
+                class="manualReviewList"
+            ></div>
+        </section>
+
+        <section class="toolbar">
+            <input
+                id="search"
+                type="search"
+                aria-label="Поиск цели"
+                placeholder="Поиск целей"
+            >
+
+            <select id="status" aria-label="Фильтр по состоянию выполнения">
+                <option value="todo">
+                    Незавершённые и справочные
+                </option>
+
+                <option value="all">
+                    Показать всё
+                </option>
+
+                <option value="done">
+                    Все выполненные
+                </option>
+
+                <option value="automatic">
+                    Подтверждено автоматически
+                </option>
+
+                <option value="manual">
+                    Отмечено вручную
+                </option>
+
+                <option value="mixed">
+                    Автоматически и вручную
+                </option>
+
+                <option value="info">
+                    Информационные метки
+                </option>
+            </select>
+
+            <select id="dlc" aria-label="Фильтр по дополнительному контенту">
+                <option value="all">
+                    Весь контент
+                </option>
+
+                <option value="base">
+                    Основная игра
+                </option>
+
+                <option value="expansion">
+                    Все дополнения
+                </option>
+
+                <option value="expansion_bonus">
+                    Бонусы талона на DLC
+                </option>
+
+                <option value="master_trials">
+                    DLC 1 — Легендарные испытания
+                </option>
+
+                <option value="champions_ballad">
+                    DLC 2 — Баллада о Воинах
+                </option>
+
+                <option value="amiibo">
+                    Контент amiibo
+                </option>
+
+                <option value="master_mode">
+                    Режим «Мастер»
+                </option>
+
+                <option value="free_update">
+                    Обновление Xenoblade
+                </option>
+            </select>
+
+            <select id="gameMode" aria-label="Фильтр по режиму игры">
+                <option value="save">
+                    Режим из сохранения
+                </option>
+
+                <option value="all">
+                    Все режимы (для опытных)
+                </option>
+
+                <option value="normal">
+                    Объекты обычного режима
+                </option>
+
+                <option value="expert">
+                    Объекты режима «Мастер»
+                </option>
+            </select>
+
+            <select id="location" aria-label="Фильтр по типу местоположения">
+                <option value="all">
+                    Все местоположения
+                </option>
+
+                <option value="map_and_list">
+                    На карте Хайрула
+                </option>
+
+                <option value="interior_only">
+                    Карты помещений
+                </option>
+
+                <option value="list_only">
+                    Только в списке
+                </option>
+
+                <option value="coordinates_missing">
+                    Без координат
+                </option>
+
+                <option value="no_natural_location">
+                    Без привязки к месту
+                </option>
+            </select>
+
+            <select id="variant" aria-label="Фильтр по варианту">
+                <option value="all">
+                    Все варианты
+                </option>
+            </select>
+
+            <select id="region" aria-label="Фильтр по региону">
+                <option value="all">
+                    Все регионы
+                </option>
+            </select>
+        </section>
+
+        <section
+            id="filterScopeNotice"
+            class="filterScopeNotice panel"
+            aria-live="polite"
+        ></section>
+
+        <section
+            id="routePlanner"
+            class="panel routePlanner"
+        >
+            <div class="routeHeader">
+                <div>
+                    <p class="metricLabel">
+                        ИГРОВАЯ СЕССИЯ
+                    </p>
+
+                    <h2>
+                        Планировщик маршрута
+                    </h2>
+
+                    <p id="routeSummary">
+                        Точки маршрута не выбраны.
+                    </p>
+                </div>
+
+                <button
+                    id="toggleRoute"
+                    aria-expanded="false"
+                    aria-controls="routeBody"
+                >
+                    Показать
+                </button>
+            </div>
+
+            <div id="routeBody" hidden>
+                <div class="routeSessions">
+                    <label>
+                        Сессия
+
+                        <select id="routeSessionSelect"></select>
+                    </label>
+
+                    <label>
+                        Название
+
+                        <input
+                            id="routeSessionName"
+                            maxlength="120"
+                            value="Session BOTW"
+                        >
+                    </label>
+
+                    <button id="newRouteSession">
+                        Создать
+                    </button>
+
+                    <button id="duplicateRouteSession">
+                        Создать копию
+                    </button>
+
+                    <button id="deleteRouteSession">
+                        Удалить
+                    </button>
+
+                    <label>
+                        Оптимизация
+
+                        <select id="routeStrategy">
+                            <option value="distance">
+                                По прямой
+                            </option>
+
+                            <option value="region">
+                                Приоритет регионов
+                            </option>
+
+                            <option value="teleport">
+                                Приоритет телепортации
+                            </option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="routeToolbar">
+                    <div class="routeToolGroup">
+                        <span class="routeToolTitle">ЦЕЛИ</span>
+
+                        <div class="routeToolControls">
+                            <button id="addFiltered">
+                                + Добавить результаты поиска
+                            </button>
+
+                            <button id="optimizeRoute">
+                                Оптимизировать маршрут
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="routeToolGroup">
+                        <span class="routeToolTitle">НАЧАЛЬНАЯ ТОЧКА</span>
+
+                        <div class="routeToolControls">
+                            <button id="pickRouteStart">
+                                Выбрать на карте
+                            </button>
+
+                            <button id="useSelectedStart">
+                                Использовать открытую карточку
+                            </button>
+
+                            <label>
+                                X
+
+                                <input
+                                    id="routeStartX"
+                                    type="number"
+                                    step="1"
+                                    placeholder="авто"
+                                >
+                            </label>
+
+                            <label>
+                                Z
+
+                                <input
+                                    id="routeStartZ"
+                                    type="number"
+                                    step="1"
+                                    placeholder="авто"
+                                >
+                            </label>
+
+                            <button id="applyRouteStart">
+                                Использовать эти координаты
+                            </button>
+
+                            <button id="clearRouteStart">
+                                Сбросить начальную точку
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="routeWorkspace">
+                    <div
+                        id="routeList"
+                        class="routeList"
+                    >
+                        <div class="empty">
+                            Добавьте цели из результатов поиска или карточки.
+                        </div>
+                    </div>
+
+                    <div class="routeExport">
+                        <h3>Сессия</h3>
+
+                        <p id="routeStartLabel">
+                            Начало: первая цель
+                        </p>
+
+                        <p id="routeRegions">
+                            Регионы: —
+                        </p>
+
+                        <p class="routeWarning">
+                            Приблизительный расчёт: рельеф, погода, лазание и опасности не учитываются.
+                        </p>
+
+                        <div class="routeExportActions">
+                            <button id="exportRouteJson">
+                                Экспортировать сессию
+                            </button>
+
+                            <button id="importRouteJson">
+                                Импортировать сессию
+                            </button>
+
+                            <input
+                                id="routeFile"
+                                type="file"
+                                accept="application/json,.json"
+                                hidden
+                            >
+
+                            <button id="exportRouteText">
+                                Экспортировать в текст
+                            </button>
+
+                            <button id="exportAllData">
+                                Создать резервную копию всех данных
+                            </button>
+
+                            <button id="clearRoute" class="routeClearButton">
+                                Очистить сессию
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <div class="panel mapPanel">
+                <div class="panelTitle">
+                    <div>
+                        <h3>
+                            Карта Хайрула
+                        </h3>
+
+                        <span id="mapCount"></span>
+                    </div>
+
+                    <div class="mapControls">
+                        <button
+                            id="zoomOut"
+                            title="Уменьшить масштаб"
+                            aria-label="Уменьшить масштаб карты"
+                        >
+                            −
+                        </button>
+
+                        <button
+                            id="mapReset"
+                            title="Показать всю карту"
+                            aria-label="Показать всю карту"
+                        >
+                            ⌂
+                        </button>
+
+                        <button
+                            id="zoomIn"
+                            title="Увеличить масштаб"
+                            aria-label="Увеличить масштаб карты"
+                        >
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <div id="map">
+                    <div id="mapStage">
+                        <img
+                            id="mapFallback"
+                            class="mapFallback"
+                            src="/hyrule-map.webp"
+                            alt="Топографическая карта Хайрула"
+                            draggable="false"
+                        >
+
+                        <div id="mapTiles" class="mapTiles" aria-hidden="true"></div>
+
+                        <svg
+                            id="geoPath"
+                            viewBox="0 0 1200 1000"
+                            aria-hidden="true"
+                        ></svg>
+
+                        <div id="markers"></div>
+                    </div>
+
+                    <p
+                        id="mapCoords"
+                        class="mapCoords"
+                    >
+                        Перетаскивайте карту; меняйте масштаб колёсиком мыши
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel listPanel">
+                <div class="panelTitle">
+                    <h3 id="listTitle">
+                        Оставшиеся цели
+                    </h3>
+
+                    <span id="resultCount" role="status" aria-live="polite"></span>
+                </div>
+
+                <div id="list"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <div
+        id="itemDetails"
+        class="detailDrawer"
+        role="dialog"
+        aria-labelledby="detailTitle"
+        aria-hidden="true"
+        inert
+    >
+        <button
+            id="closeDetails"
+            class="detailClose"
+            aria-label="Закрыть"
+        >
+            ×
+        </button>
+
+        <div id="detailContent"></div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog
+        id="helpDialog"
+        class="helpDialog"
+        aria-labelledby="helpTitle"
+        aria-describedby="helpIntroduction"
+    >
+        <header class="helpHeader">
+            <div>
+                <p class="eyebrow">СПРАВКА</p>
+                <h2 id="helpTitle" tabindex="-1">Знакомство с BOTW Companion</h2>
+                <p id="helpIntroduction">
+                    Узнайте о возможностях приложения или начните знакомство с интерфейсом.
+                </p>
+            </div>
+
+            <button id="closeHelp" type="button" aria-label="Закрыть справку">×</button>
+        </header>
+
+        <div class="helpWorkspace">
+            <nav class="helpNavigation" aria-label="Разделы справки">
+                <button id="helpOverview" class="active" type="button" aria-current="page">
+                    Обзор
+                </button>
+                <div id="helpChapterList"></div>
+            </nav>
+
+            <section
+                id="helpContent"
+                class="helpContent"
+                tabindex="0"
+                aria-live="polite"
+                aria-atomic="true"
+            ></section>
+        </div>
+
+        <footer class="helpActions">
+            <button id="resumeTutorial" type="button" hidden>Продолжить обучение</button>
+            <button id="startTutorial" class="primaryHelpAction" type="button">
+                Начать знакомство с интерфейсом
+            </button>
+        </footer>
+    </dialog>
+
+    <div id="tutorialLayer" class="tutorialLayer" hidden>
+        <div class="tutorialMask tutorialMask--top" aria-hidden="true"></div>
+        <div class="tutorialMask tutorialMask--right" aria-hidden="true"></div>
+        <div class="tutorialMask tutorialMask--bottom" aria-hidden="true"></div>
+        <div class="tutorialMask tutorialMask--left" aria-hidden="true"></div>
+        <div id="tutorialSpotlight" class="tutorialSpotlight" aria-hidden="true">
+            <div id="tutorialPreview" class="tutorialPreview" inert hidden></div>
+        </div>
+
+        <section
+            id="tutorialCard"
+            class="tutorialCard"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tutorialTitle"
+            aria-describedby="tutorialDescription tutorialDetail"
+        >
+            <div class="tutorialHeading">
+                <div>
+                    <span id="tutorialKind">ЗНАКОМСТВО С ИНТЕРФЕЙСОМ</span>
+                    <span id="tutorialStepLabel" role="status" aria-live="polite">Шаг 1 из 10</span>
+                </div>
+                <button id="closeTutorial" type="button" aria-label="Закрыть обучение">×</button>
+            </div>
+
+            <span class="tutorialProgressTrack" aria-hidden="true">
+                <i id="tutorialProgressBar"></i>
+            </span>
+
+            <div class="tutorialContent" aria-live="polite" aria-atomic="true">
+                <h2 id="tutorialTitle" tabindex="-1"></h2>
+                <p id="tutorialDescription"></p>
+                <p id="tutorialDetail" class="tutorialDetail"></p>
+            </div>
+
+            <div class="tutorialActions">
+                <button id="skipTutorial" type="button">Пропустить обучение</button>
+                <span></span>
+                <button id="previousTutorial" type="button">Назад</button>
+                <button id="nextTutorial" type="button">Далее</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="/route_planner.js?lang=ru"></script>
+    <script src="/browser_session.js"></script>
+    <script id="applicationEntry" type="text/plain" data-src="/app.js?lang=ru"></script>
+</body>
+</html>
