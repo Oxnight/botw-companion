@@ -61,7 +61,8 @@ def reliable_running_emulators(*, system: str | None = None) -> list[EmulatorBac
         from .platforms.windows import running_process_names
         names = running_process_names(strict=True)
     else:
-        return running_emulators(system=resolved)
+        from .platforms.linux import process_names
+        names = process_names(strict=True)
     # A single snapshot must serve both supported emulator checks.
     return running_emulators(system=resolved, process_names=lambda: names)
 

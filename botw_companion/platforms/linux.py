@@ -1,13 +1,101 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Mapping
+import re
+from typing import Callable, Mapping
+
+
+PROC_ROOT = Path("/proc")
+# SteamOS mounts SD cards here, with or without a user directory.
+REMOVABLE_ROOT = Path("/run/media")
+CEMU_FLATPAK = "info.cemu.Cemu"
+# Candidate identifiers, not yet checked against a real installation.
+RYUJINX_FLATPAKS = ("org.ryujinx.Ryujinx", "io.github.ryubing.Ryujinx")
+
+
+def _xdg(environ: Mapping[str, str], name: str, fallback: Path) -> Path:
+    # The XDG specification treats empty and relative values as unset.
+    value = environ.get(name, "")
+    return Path(value) if value.startswith("/") else fallback
 
 
 def companion_data_dir(environ: Mapping[str, str], home: Path) -> Path:
-    return Path(environ.get("XDG_DATA_HOME", home / ".local" / "share")) / "botw-companion"
+    return _xdg(environ, "XDG_DATA_HOME", home / ".local" / "share") / "botw-companion"
 
 
 def ryujinx_save_roots(environ: Mapping[str, str], home: Path) -> list[Path]:
-    config = Path(environ.get("XDG_CONFIG_HOME", home / ".config"))
-    return [config / "Ryujinx" / "bis" / "user" / "save"]
+    configs = [_xdg(environ, "XDG_CONFIG_HOME", home / ".config")]
+    configs.extend(home / ".var" / "app" / identifier / "config" for identifier in RYUJINX_FLATPAKS)
+    return [config / "Ryujinx" / "bis" / "user" / "save" for config in configs]
+
+
+def _emudeck_dirs(home: Path) -> list[Path]:
+    roots = [home]
+    for pattern in ("*", "*/*"):
+        try:
+            roots.extend(sorted(path.parents[2] for path in
+                                REMOVABLE_ROOT.glob(f"{pattern}/Emulation/roms/wiiu")))
+        except OSError:
+            pass
+    return [root / "Emulation" / "roms" / "wiiu" for root in roots]
+
+
+def cemu_data_dirs(environ: Mapping[str, str], home: Path) -> list[Path]:
+    override = environ.get("CEMU_DATA_DIR") or environ.get("BOTW_CEMU_DATA_DIR")
+    directories = [Path(override).expanduser()] if override else []
+    flatpak = home / ".var" / "app" / CEMU_FLATPAK
+    directories.extend([
+        _xdg(environ, "XDG_CONFIG_HOME", home / ".config") / "Cemu",
+        _xdg(environ, "XDG_DATA_HOME", home / ".local" / "share") / "Cemu",
+        flatpak / "config" / "Cemu",
+        flatpak / "data" / "Cemu",
+    ])
+    directories.extend(_emudeck_dirs(home))
+    return directories
+
+
+def host_path(value: str) -> Path | None:
+    """Translate the Z: drive written by a Cemu running under Proton or Wine."""
+    if not re.match(r"[Zz]:[\\/]", value):
+        return None
+    return Path("/" + value[3:].replace("\\", "/"))
+
+
+def process_names(*, strict: bool = False) -> set[str]:
+    try:
+        entries = [path for path in PROC_ROOT.iterdir() if path.name.isdigit()]
+    except OSError as exc:
+        if strict:
+            raise OSError("Détection des processus impossible") from exc
+        return set()
+    names: set[str] = set()
+    for entry in entries:
+        for filename, separator in (("comm", "\n"), ("cmdline", "\0")):
+            try:
+                text = (entry / filename).read_bytes().decode("utf-8", "replace")
+            except OSError:
+                continue
+            first = text.split(separator, 1)[0]
+            name = re.split(r"[\\/]", first)[-1].strip()
+            if name:
+                names.add(name.casefold())
+    return names
+
+
+def configured_process_names(base: set[str], env_name: str, environ: Mapping[str, str]) -> set[str]:
+    extras = {name.strip().casefold() for name in environ.get(env_name, "").replace(",", ";").split(";") if name.strip()}
+    return {name.casefold() for name in base} | extras
+
+
+def ryujinx_is_running(names: Callable[[], set[str]] | None, environ: Mapping[str, str]) -> bool:
+    current = names() if names is not None else process_names()
+    expected = configured_process_names({"Ryujinx", "Ryujinx.Ava", "Ryujinx.exe"},
+                                        "BOTW_RYUJINX_PROCESS_NAMES", environ)
+    return bool(expected.intersection(name.casefold() for name in current))
+
+
+def cemu_is_running(names: Callable[[], set[str]] | None, environ: Mapping[str, str]) -> bool:
+    current = names() if names is not None else process_names()
+    expected = configured_process_names({"Cemu", "Cemu_release", "Cemu.exe"},
+                                        "BOTW_CEMU_PROCESS_NAMES", environ)
+    return bool(expected.intersection(name.casefold() for name in current))
