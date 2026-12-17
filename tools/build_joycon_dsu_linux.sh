@@ -33,7 +33,8 @@ readonly EXECUTABLE="$BUILD_DIR/JoyConDSU"
 SDL_LIBRARY="$(find -L "$BUILD_DIR" -name 'libSDL3.so.0' -type f -print -quit)"
 readonly SDL_LIBRARY
 readonly SDL_LICENSE="$BUILD_DIR/_deps/sdl3-src/LICENSE.txt"
-SDL_CONFIG="$(find "$BUILD_DIR" -name SDL_build_config.h -path '*/build_config/*' -print -quit)"
+# The SDL sources hold a generic file of the same name; read the generated one.
+SDL_CONFIG="$(find "$BUILD_DIR/_deps/sdl3-build" -name SDL_build_config.h -path '*/build_config/*' -print -quit)"
 readonly SDL_CONFIG
 for feature in SDL_JOYSTICK_HIDAPI HAVE_LIBUDEV_H; do
   grep -q "^#define $feature 1" "$SDL_CONFIG" ||
