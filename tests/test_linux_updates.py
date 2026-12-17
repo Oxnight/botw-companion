@@ -1,6 +1,6 @@
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import tempfile
 import unittest
@@ -89,7 +89,8 @@ class LinuxUpdateInstallerTests(unittest.TestCase):
     def test_a_launch_without_fuse_is_repeated_without_fuse(self):
         environment = _relay_environment({"APPDIR": "/tmp/appimage_extracted_0123"})
         self.assertEqual(environment, {"APPIMAGE_EXTRACT_AND_RUN": "1"})
-        content = desktop_entry(Path("/a.AppImage"), extracted=True)
+        # A Linux path keeps its slashes when this test runs on Windows.
+        content = desktop_entry(PurePosixPath("/a.AppImage"), extracted=True)
         self.assertIn('Exec="/a.AppImage" --appimage-extract-and-run\n', content)
 
     def test_every_update_sentence_is_translated(self):
