@@ -51979,7 +51979,22 @@
     "Cette application est réservée aux ordinateurs x86_64.",
     "Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu de BOTW Companion, puis rebranche la manette.",
     "Autorisation impossible : pkexec est absent de ce système.",
-    "L’autorisation des manettes a été refusée ou a échoué."
+    "L’autorisation des manettes a été refusée ou a échoué.",
+    "L’installation assistée est disponible uniquement dans l’AppImage Linux x86_64.",
+    "Nom d’AppImage incohérent",
+    "Le relais Linux ne peut pas être préparé sur le disque.",
+    "Le relais Linux ne peut pas être préparé",
+    "Le relais Linux n’a pas pu démarrer.",
+    "Le relais Linux n’a pas pu démarrer",
+    "Le relais Linux a été interrompu. Relance l’application puis réessaie la mise à jour.",
+    "Le relais Linux a été interrompu. L’application actuelle est conservée.",
+    "Préparation de la mise à jour Linux…",
+    "Le paquet téléchargé a changé ou est incomplet.",
+    "L’empreinte du paquet téléchargé ne correspond plus.",
+    "Le dossier de l’application n’est pas modifiable. Déplace l’AppImage dans ton dossier personnel.",
+    "La nouvelle application n’a pas passé les contrôles avant installation.",
+    "La version actuelle n’a pas pu être sauvegardée.",
+    "Le remplacement a échoué. L’application actuelle est conservée."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

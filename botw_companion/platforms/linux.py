@@ -36,6 +36,11 @@ def external_environment(environ: Mapping[str, str]) -> dict[str, str]:
     return result
 
 
+def is_extracted(environ: Mapping[str, str]) -> bool:
+    """Whether the AppImage runs without FUSE, from an extracted directory."""
+    return Path(environ.get("APPDIR", "")).name.startswith("appimage_extracted_")
+
+
 def companion_data_dir(environ: Mapping[str, str], home: Path) -> Path:
     return data_home(environ, home) / "botw-companion"
 

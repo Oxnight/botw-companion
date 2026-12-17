@@ -263,6 +263,9 @@ async function installVerifiedUpdate() {
     const platformMessage = runtimePlatform.id === "macos"
         ? BOTWI18n.t("installverifiedupdate-a-separate-macos-stable-will-check-the", {}) +
           BOTWI18n.t("installverifiedupdate-then-restart-it-macos-can-ask-for", {})
+        : runtimePlatform.id === "linux"
+        ? BOTWI18n.t("installverifiedupdate-the-linux-appimage-will-be-replaced", {}) +
+          BOTWI18n.t("installverifiedupdate-then-restarted-the-previous-one-is-kept", {})
         : BOTWI18n.t("installverifiedupdate-the-windows-wizard-will-then-open-and", {}) +
           BOTWI18n.t("installverifiedupdate-windows-will-not-be-restarted", {});
     if (updateInstallationPending || !confirm(

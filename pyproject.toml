@@ -19,6 +19,7 @@ botw-companion-windows = "botw_companion.windows_launcher:main"
 [tool.setuptools.package-data]
 botw_companion = [
     "VERSION",
+    "linux_update_relay.sh",
     "macos_update_relay.sh",
     "data/*.json",
     "i18n/*.json",

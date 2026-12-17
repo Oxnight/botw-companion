@@ -12,6 +12,13 @@ It does not independently authenticate a publisher or protect against a
 compromised maintainer account or repository. Current packages are not
 commercially signed or notarized.
 
+On Linux the application is one AppImage file. A detached shell relay waits for
+the server to stop, checks the size, SHA-256 digest and metadata again, runs the
+new file's package self-test next to the installed one, keeps a copy of the
+current version, renames the new file over it and restores the copy when the
+server does not answer with the expected version. It never asks for elevated
+rights: an application folder that is not writable is reported.
+
 ## Release pipeline threats
 
 Publication requires both native jobs, an annotated tag matching the single

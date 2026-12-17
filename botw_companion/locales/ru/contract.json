@@ -116,6 +116,18 @@
     "markup": [],
     "browser": true
   },
+  "installverifiedupdate-the-linux-appimage-will-be-replaced": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
+  "installverifiedupdate-then-restarted-the-previous-one-is-kept": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": true
+  },
   "installverifiedupdate-the-windows-wizard-will-then-open-and": {
     "params": [],
     "rich": false,

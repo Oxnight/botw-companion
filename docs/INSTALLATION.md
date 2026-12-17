@@ -57,6 +57,13 @@ open the complete help center or restart the guided tour.
 If no save is found, see
 [No save was detected](TROUBLESHOOTING.md#no-save-was-detected).
 
+## Linux x86_64
+
+Linux packages are not published yet. An AppImage built by the project needs
+no installation: allow it to be executed, then open it. It adds its entry to the
+application menu, where **Remove from the menu** takes it back without deleting
+your data. Without FUSE, start it with `--appimage-extract-and-run`.
+
 ## Updating
 
 BOTW Companion briefly checks GitHub Releases at startup. When a newer

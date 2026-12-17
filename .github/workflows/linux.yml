@@ -179,7 +179,7 @@ jobs:
       - name: Test without FUSE
         timeout-minutes: 15
         run: >-
-          docker run --rm --env APPIMAGE_EXTRACT_AND_RUN=1
+          docker run --rm --env APPIMAGE_EXTRACT_AND_RUN=1 --env BOTW_PROJECT_ROOT=/source
           --volume "$PWD:/source:ro" "${{ matrix.image }}"
           bash -c 'bash /source/tools/test_linux_appimage.sh /source/appimage/*.AppImage'
 
@@ -204,6 +204,7 @@ jobs:
         timeout-minutes: 15
         env:
           BOTW_EXPECT_MOUNT: "1"
+          BOTW_PROJECT_ROOT: ${{ github.workspace }}
         run: bash tools/test_linux_appimage.sh appimage/*.AppImage
 
   cemu:

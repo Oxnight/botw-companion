@@ -21,9 +21,7 @@ def packaged_resource_errors() -> list[str]:
 
 
 def package_network_self_test() -> int:
-    # No Linux package is published yet. Only the verified connection matters here,
-    # so the release list is read with a published platform selected.
-    result = UpdateChecker(system="Windows").check(force=True)
+    result = UpdateChecker(system="Linux").check(force=True)
     # A rate-limit response proves that the verified HTTPS connection worked.
     # Release discovery remains rate-limited; only this transport smoke test passes.
     if result.get("status") == "unavailable" and result.get("reason") == "rate_limited":

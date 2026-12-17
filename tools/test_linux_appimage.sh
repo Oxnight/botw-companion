@@ -101,6 +101,71 @@ done
 ! kill -0 "$launcher" 2>/dev/null || fail "Le lanceur tourne encore après l'arrêt."
 launcher=""
 
+# Assisted update through the relay: replacement, failed restart and interruption.
+# The application replaces itself, as no earlier AppImage is published yet.
+if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
+  readonly UPDATES="$DATA/botw-companion/updates"
+  readonly VERSION="$(sed -n 1p "$BOTW_PROJECT_ROOT/botw_companion/VERSION")"
+  readonly NAME="BOTW_Companion_${VERSION}_Linux_x86_64.AppImage"
+  readonly STATE="$UPDATES/installation-linux.json"
+
+  relay() {
+    mkdir -p "$UPDATES"
+    cp "$1" "$UPDATES/$NAME"
+    local digest size
+    digest="$(sha256sum "$UPDATES/$NAME" | cut -d ' ' -f 1)"
+    size="$(stat -c '%s' "$UPDATES/$NAME")"
+    printf '{"ready": true, "version": "%s", "filename": "%s", "size": %s, "digest": "sha256:%s"}\n' \
+      "$VERSION" "$NAME" "$size" "$digest" >"$UPDATES/$NAME.metadata.json"
+    bash "$BOTW_PROJECT_ROOT/botw_companion/linux_update_relay.sh" --test-mode \
+      --root "$UPDATES" --package "$UPDATES/$NAME" --metadata "$UPDATES/$NAME.metadata.json" \
+      --version "$VERSION" --runtime-version "$VERSION" --current-version "$VERSION" --digest "$digest" --size "$size" \
+      --parent-pid 0 --application "$APPLICATION" --port "$PORT" --log "$UPDATES/installation.log" \
+      --release-url "https://github.com/Oxnight/botw-companion/releases/tag/v$VERSION"
+  }
+
+  stop_server() {
+    local identity token
+    identity="$(request GET /api/version || true)"
+    token="$(sed -n 's/.*"session_token": *"\([A-Za-z0-9_-]*\)".*/\1/p' <<<"$identity" | sed -n 1p)"
+    request POST /api/shutdown "X-BOTW-Session-Token: $token" >/dev/null
+    sleep 2
+  }
+
+  expect_state() {
+    grep -F "\"status\": \"$1\"" "$STATE" >/dev/null &&
+      grep -F "\"rollback_performed\": $2" "$STATE" >/dev/null ||
+      { cat "$UPDATES/installation.log" >&2; fail "État inattendu après $3."; }
+  }
+
+  printf 'player data\n' >"$DATA/botw-companion/player-marker"
+  relay "$1" || { cat "$UPDATES/installation.log" >&2; fail "La mise à jour a échoué."; }
+  expect_state succeeded false "la mise à jour"
+  [[ ! -e "$UPDATES/$NAME" ]] || fail "Le paquet installé n'a pas été nettoyé."
+  stop_server
+
+  ! BOTW_UPDATE_FORCE_RESTART_FAILURE=1 relay "$1" || fail "Un redémarrage raté doit être signalé."
+  expect_state failed true "le redémarrage raté"
+  [[ -z "$(find "$(dirname "$APPLICATION")" -name '*.backup-*')" ]] || fail "Sauvegarde non restaurée."
+  stop_server
+
+  printf 'invalid application' >"$WORK/invalid"
+  before="$(sha256sum "$APPLICATION")"
+  ! relay "$WORK/invalid" || fail "Un paquet invalide ne doit jamais être installé."
+  expect_state failed false "le paquet invalide"
+  [[ "$(sha256sum "$APPLICATION")" == "$before" ]] || fail "L'application a été modifiée."
+  sleep 3
+  stop_server
+
+  ! BOTW_UPDATE_KILL_AFTER_SWAP=1 relay "$1" || fail "Le relais devait être interrompu."
+  "$APPLICATION" --package-self-test || fail "L'application n'est plus utilisable après l'interruption."
+  [[ -n "$(find "$(dirname "$APPLICATION")" -name '*.backup-*')" ]] ||
+    fail "La sauvegarde a disparu après l'interruption."
+  [[ "$(cat "$DATA/botw-companion/player-marker")" == "player data" ]] ||
+    fail "Les données personnelles ont changé."
+  echo "Mise à jour, retour arrière et interruption validés."
+fi
+
 "$APPLICATION" --retirer-du-menu
 [[ ! -e "$ENTRY" ]] || fail "L'entrée de menu n'a pas été retirée."
 [[ -d "$DATA/botw-companion" ]] || fail "Les données personnelles ont disparu."

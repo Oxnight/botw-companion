@@ -24,7 +24,7 @@ from .lifecycle import (
 from .linux_desktop import APPLICATION_ID, REMOVE_OPTION, install_menu_entry, remove_menu_entry
 from .linux_permissions import ALLOW_OPTION, allow_controllers
 from .platforms import companion_data_dir
-from .platforms.linux import external_environment
+from .platforms.linux import external_environment, is_extracted
 
 
 DEFAULT_PORT = 8765
@@ -184,7 +184,8 @@ def register_application(environ: Mapping[str, str], logger) -> None:
     if not application or not mounted:
         return
     try:
-        install_menu_entry(Path(application), Path(mounted) / f"{APPLICATION_ID}.png")
+        install_menu_entry(Path(application), Path(mounted) / f"{APPLICATION_ID}.png",
+                           extracted=is_extracted(environ))
     except OSError:
         logger.warning("Entrée de menu non créée", exc_info=True)
 
@@ -192,10 +193,9 @@ def register_application(environ: Mapping[str, str], logger) -> None:
 def standalone_executable(executable: Path, environ: Mapping[str, str], data_root: Path) -> Path:
     # Without FUSE the runtime extracts into one directory shared by every
     # launch and removes it when any of them ends, so the server needs its own.
-    mounted = environ.get("APPDIR", "")
-    if not Path(mounted).name.startswith("appimage_extracted_"):
+    if not is_extracted(environ):
         return executable
-    source = Path(mounted).resolve()
+    source = Path(environ["APPDIR"]).resolve()
     if not executable.is_relative_to(source):
         return executable
     copy = data_root / "extracted-application"

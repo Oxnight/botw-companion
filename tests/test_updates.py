@@ -249,7 +249,7 @@ class UpdateCheckerTests(unittest.TestCase):
 
     def test_unsupported_platform_never_opens_network(self):
         checker = UpdateChecker(
-            system="Linux",
+            system="FreeBSD",
             opener=lambda *_args, **_kwargs: (_ for _ in ()).throw(
                 AssertionError("aucun réseau attendu")
             ),
