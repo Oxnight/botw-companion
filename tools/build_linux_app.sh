@@ -39,7 +39,7 @@ fi
   --quiet \
   "pyinstaller==6.22.2" \
   -r "$PROJECT_ROOT/requirements-runtime.txt"
-PYTHON="$PYTHON" "$PROJECT_ROOT/tools/build_joycon_dsu_linux.sh"
+env PYTHON="$PYTHON" "$PROJECT_ROOT/tools/build_joycon_dsu_linux.sh"
 cd "$PROJECT_ROOT"
 "$BUILD_PYTHON" -m PyInstaller --noconfirm --clean "$SPEC_PATH"
 [[ -x "$APPLICATION/BOTW Companion" ]] || { echo "L'application Linux n'a pas été produite." >&2; exit 1; }
