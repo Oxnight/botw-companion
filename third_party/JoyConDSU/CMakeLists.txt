@@ -75,6 +75,11 @@ target_include_directories(JoyConDSU
 
 target_link_libraries(JoyConDSU PRIVATE SDL3::SDL3)
 
+if(UNIX AND NOT APPLE)
+    # The calibration uses the math library, which Linux does not link by default.
+    target_link_libraries(JoyConDSU PRIVATE m)
+endif()
+
 if(WIN32)
     target_compile_definitions(JoyConDSU PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(JoyConDSU PRIVATE Ws2_32)
