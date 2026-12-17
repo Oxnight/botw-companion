@@ -150,7 +150,7 @@ class DownloadTarget:
         except ValueError:
             parsed_version = None
         expected_names = (
-            {parsed_version.installer_name, parsed_version.dmg_name}
+            {parsed_version.installer_name, parsed_version.dmg_name, parsed_version.appimage_name}
             if parsed_version is not None else set()
         )
         expected_release_url = (
@@ -558,7 +558,7 @@ class UpdateDownloadManager:
             # Installation states and diagnostics share this directory. Only
             # obsolete release assets belong to download-cache cleanup.
             asset_name = re.fullmatch(
-                r"(BOTW_Companion_(.+)_(?:Setup\.exe|macOS_arm64\.dmg))"
+                r"(BOTW_Companion_(.+)_(?:Setup\.exe|macOS_arm64\.dmg|Linux_x86_64\.AppImage))"
                 r"(?:\.part|\.metadata\.json)?", path.name,
             )
             if asset_name is None:
@@ -567,7 +567,7 @@ class UpdateDownloadManager:
                 version = ReleaseVersion.parse(asset_name.group(2))
             except ValueError:
                 continue
-            if asset_name.group(1) not in {version.installer_name, version.dmg_name}:
+            if asset_name.group(1) not in {version.installer_name, version.dmg_name, version.appimage_name}:
                 continue
             if path.is_file() and path.name not in allowed:
                 path.unlink(missing_ok=True)

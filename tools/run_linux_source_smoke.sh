@@ -3,9 +3,14 @@
 # the distribution's own Python, Linux discovery tests and a real local server.
 set -euo pipefail
 
-# Distribution mirrors time out now and then; a second attempt is enough.
+# Distribution mirrors time out now and then, sometimes for a few minutes.
 retry() {
-  "$@" || { sleep 15; "$@"; }
+  local attempt
+  for attempt in 1 2 3 4; do
+    "$@" && return 0
+    sleep $((attempt * 30))
+  done
+  "$@"
 }
 
 if command -v apt-get >/dev/null; then

@@ -45,7 +45,7 @@ REQUIRED_RELEASE_SOURCES = (
     "tests/fixtures/installation_user_data.json", "packaging/UPGRADE_BASELINE",
     "package.json", "package-lock.json", ".github/workflows/release.yml",
     ".github/workflows/linux.yml", "tools/build_linux_app.sh", "tools/test_linux_appimage.sh",
-    "tools/build_joycon_dsu_linux.sh",
+    "tools/build_joycon_dsu_linux.sh", "botw_companion/linux_update_relay.sh",
 )
 INSTALLER_ARTWORK = (
     "tools/build_installer_art.cjs", "tools/build_dmg_layout.sh",

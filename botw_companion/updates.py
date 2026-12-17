@@ -98,6 +98,8 @@ class UpdateChecker:
             return target, version.installer_name
         if target == "macos":
             return target, version.dmg_name
+        if target == "linux":
+            return target, version.appimage_name
         return target, None
 
     @staticmethod
@@ -210,7 +212,7 @@ class UpdateChecker:
 
     def _fresh_payload(self) -> dict:
         target = platform_id(self.system)
-        if target not in {"windows", "macos"}:
+        if target not in {"windows", "macos", "linux"}:
             return {
                 "status": "unsupported",
                 "update_available": False,

@@ -113,6 +113,10 @@ class ReleaseVersion:
         return f"BOTW_Companion_{self.display}_macOS_arm64.dmg"
 
     @property
+    def appimage_name(self) -> str:
+        return f"BOTW_Companion_{self.display}_Linux_x86_64.AppImage"
+
+    @property
     def windows_artifact(self) -> str:
         return f"BOTW-Companion-{self.display}-Windows-x64"
 

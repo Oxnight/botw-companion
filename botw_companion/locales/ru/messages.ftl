@@ -497,6 +497,8 @@ app-the-help-button-allows-you-to-find = { "Кнопка «Справка» от
 # Interface details and remaining application states.
 installverifiedupdate-a-separate-macos-stable-will-check-the = { "Отдельная программа обновления проверит образ DMG для Mac с Apple Silicon, заменит приложение, " }
 installverifiedupdate-then-restart-it-macos-can-ask-for = { "а затем перезапустит его. macOS может запросить разрешение." }
+installverifiedupdate-the-linux-appimage-will-be-replaced = { "AppImage для Linux будет проверен, заменён, " }
+installverifiedupdate-then-restarted-the-previous-one-is-kept = { "а затем перезапущен. При сбое будет восстановлена текущая версия." }
 installverifiedupdate-the-windows-wizard-will-then-open-and = { "Затем откроется мастер установки Windows. После установки приложение перезапустится. " }
 installverifiedupdate-windows-will-not-be-restarted = { "Windows не будет перезагружена." }
 installverifiedupdate-install-this-update-now = { "Установить обновление сейчас?\u000A\u000A" }

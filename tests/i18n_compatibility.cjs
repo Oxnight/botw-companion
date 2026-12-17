@@ -90,6 +90,11 @@ for (const locale of ['fr', 'en']) for (const name of ['app', 'route_planner']) 
       }
       source = normalizeImportErrors(source);
       source = normalizeSyncPresentation(source);
+      // Linux has its own installation notice; the other platforms keep theirs.
+      source = replaceOnce(source, `        : runtimePlatform.id === "linux"
+        ? BOTWI18n.t("installverifiedupdate-the-linux-appimage-will-be-replaced", {}) +
+          BOTWI18n.t("installverifiedupdate-then-restarted-the-previous-one-is-kept", {})
+`, '');
       // The coordinate note now uses the same localized name as the heading.
       // Assert those expressions, then retain the original symbolic baseline.
       const mapLabel = 'x.interior_map_label || BOTWI18n.t("renderdetails-interior-map", {})';

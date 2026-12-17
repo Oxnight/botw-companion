@@ -31,12 +31,13 @@ def _quoted(path: Path) -> str:
     return '"' + value.replace("\\", "\\\\").replace("%", "%%") + '"'
 
 
-def desktop_entry(application: Path) -> str:
+def desktop_entry(application: Path, *, extracted: bool = False) -> str:
+    command = _quoted(application) + (" --appimage-extract-and-run" if extracted else "")
     return "\n".join([
         "[Desktop Entry]",
         "Type=Application",
         "Name=BOTW Companion",
-        f"Exec={_quoted(application)}",
+        f"Exec={command}",
         f"TryExec={application}",
         f"Icon={APPLICATION_ID}",
         "Terminal=false",
@@ -47,18 +48,19 @@ def desktop_entry(application: Path) -> str:
         "Name=Allow controllers",
         "Name[fr]=Autoriser les manettes",
         "Name[ru]=Разрешить контроллеры",
-        f"Exec={_quoted(application)} {ALLOW_OPTION}",
+        f"Exec={command} {ALLOW_OPTION}",
         "",
         "[Desktop Action remove]",
         "Name=Remove from the menu",
         "Name[fr]=Retirer du menu",
         "Name[ru]=Убрать из меню",
-        f"Exec={_quoted(application)} {REMOVE_OPTION}",
+        f"Exec={command} {REMOVE_OPTION}",
         "",
     ])
 
 
 def install_menu_entry(application: Path, icon: Path, *,
+                       extracted: bool = False,
                        environ: Mapping[str, str] | None = None,
                        home: Path | None = None) -> None:
     """Create or repair the entry; a moved application is registered again."""
@@ -69,7 +71,7 @@ def install_menu_entry(application: Path, icon: Path, *,
     shutil.copyfile(icon, target_icon)
     entry = entry_path(values, root)
     entry.parent.mkdir(parents=True, exist_ok=True)
-    entry.write_text(desktop_entry(application), encoding="utf-8")
+    entry.write_text(desktop_entry(application, extracted=extracted), encoding="utf-8")
 
 
 def remove_menu_entry(*, environ: Mapping[str, str] | None = None,

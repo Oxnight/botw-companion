@@ -204,6 +204,8 @@ def offline_resource_errors(*, windows_dsu: bool = False,
         dsu_root = files("botw_companion.dsu").joinpath("macos")
         errors.extend(macos_dsu_errors(dsu_root))
     if linux_dsu:
+        if not files("botw_companion").joinpath("linux_update_relay.sh").is_file():
+            errors.append("Ressource absente : linux_update_relay.sh")
         errors.extend(linux_dsu_errors(files("botw_companion.dsu").joinpath("linux")))
     return errors
 
