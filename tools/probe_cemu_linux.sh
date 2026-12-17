@@ -22,6 +22,11 @@ mkdir -p "$WORK/home"
 export HOME="$WORK/home"
 unset XDG_DATA_HOME XDG_CONFIG_HOME
 
+# Name every missing system library at once instead of one per run.
+(cd "$WORK" && "$CEMU" --appimage-extract >/dev/null)
+missing="$(find "$WORK/squashfs-root" -type f -perm -u+x -name 'Cemu*' -exec ldd {} + | grep "not found" || true)"
+[[ -z "$missing" ]] || printf 'Bibliothèques absentes :\n%s\n' "$missing" >&2
+
 cd "$PROJECT_ROOT"
 APPIMAGE_EXTRACT_AND_RUN=1 setsid xvfb-run --auto-servernum "$CEMU" >"$WORK/cemu.log" 2>&1 &
 emulator=$!
