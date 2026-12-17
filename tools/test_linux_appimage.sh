@@ -146,7 +146,7 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
 
   ! BOTW_UPDATE_FORCE_RESTART_FAILURE=1 relay "$1" || fail "Un redémarrage raté doit être signalé."
   expect_state failed true "le redémarrage raté"
-  [[ -z "$(find "$(dirname "$APPLICATION")" -name '*.backup-*')" ]] || fail "Sauvegarde non restaurée."
+  ! compgen -G "$APPLICATION.backup-*" >/dev/null || fail "Sauvegarde non restaurée."
   stop_server
 
   printf 'invalid application' >"$WORK/invalid"
@@ -159,7 +159,7 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
 
   ! BOTW_UPDATE_KILL_AFTER_SWAP=1 relay "$1" || fail "Le relais devait être interrompu."
   "$APPLICATION" --package-self-test || fail "L'application n'est plus utilisable après l'interruption."
-  [[ -n "$(find "$(dirname "$APPLICATION")" -name '*.backup-*')" ]] ||
+  compgen -G "$APPLICATION.backup-*" >/dev/null ||
     fail "La sauvegarde a disparu après l'interruption."
   [[ "$(cat "$DATA/botw-companion/player-marker")" == "player data" ]] ||
     fail "Les données personnelles ont changé."
