@@ -38,6 +38,18 @@ Public License 2.0; its notice is reproduced in
 
 Official source: <https://github.com/certifi/python-certifi/tree/2025.08.03>
 
+### AppImage type2-runtime 20251108
+
+The Linux AppImage starts with the unmodified AppImage runtime. It is MIT
+licensed and statically links musl, libfuse (GNU LGPL 2.1), squashfuse,
+Zstandard and zlib; the texts are in
+[`licenses/APPIMAGE-RUNTIME.txt`](licenses/APPIMAGE-RUNTIME.txt). Sources:
+<https://github.com/AppImage/type2-runtime/tree/20251108>.
+
+The Linux package also carries the system libraries PyInstaller bundles from
+its AlmaLinux 8 build system, with the license files of each distribution
+package under `licenses/system/` inside the application.
+
 ### BOTW Companion and JoyConDSU
 
 Project-authored BOTW Companion code, including the JoyConDSU engine in this
@@ -54,6 +66,8 @@ with the same name.
 - **Inno Setup 6** creates only the Windows installer. Its official terms
   allow this use and appreciate, but do not require, documentation credit:
   <https://jrsoftware.org/files/is/license.txt>.
+- **appimagetool 1.9.1** (MIT) assembles the Linux AppImage and is not part of
+  it: <https://github.com/AppImage/appimagetool/tree/1.9.1>.
 - **CMake**, Apple Clang/MSVC, **setuptools**, and GitHub Actions are used only
   during builds and are not installed with BOTW Companion.
 - **Playwright 1.62.0** (Apache-2.0) and **axe-core 4.13.0** (MPL-2.0) are used

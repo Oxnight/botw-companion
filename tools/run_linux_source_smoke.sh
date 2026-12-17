@@ -14,7 +14,7 @@ elif command -v pacman >/dev/null; then
 elif command -v zypper >/dev/null; then
   zypper --non-interactive --quiet install python3 python3-pip >/dev/null
 else
-  echo "Unsupported package manager" >&2
+  echo "Gestionnaire de paquets non reconnu" >&2
   exit 1
 fi
 
@@ -52,9 +52,9 @@ for attempt in range(120):
     except OSError:
         time.sleep(0.25)
 else:
-    raise SystemExit("The server did not answer")
+    raise SystemExit("Le serveur n'a pas répondu")
 assert identity["platform"]["id"] == "linux", identity["platform"]
 for language in ("fr", "en", "ru"):
     assert f'<html lang="{language}"'.encode() in get(f"/?lang={language}")
-print("Server answered on Linux:", identity["version"])
+print("Serveur Linux joignable :", identity["version"])
 PY

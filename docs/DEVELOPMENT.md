@@ -164,12 +164,18 @@ Declare every new library, font, image, or data source in
 `THIRD_PARTY_NOTICES.md`, `DATA_SOURCES.md`, or `licenses/` as appropriate, and
 add it to `tools/audit_distribution.py`.
 
-## Linux checks
+## Building for Linux x86_64
 
-Linux is not a published platform yet. `.github/workflows/linux.yml` runs the
-full suite and the three browser engines on Ubuntu, and starts the application
-from source in several distribution containers with
-`tools/run_linux_source_smoke.sh`. It does not build or publish any package.
+Linux is not a published platform yet. On AlmaLinux 8 with Python 3.12,
+`bash tools/build_linux_app.sh` creates the AppImage in `dist/`. The build
+system decides the oldest glibc that can run it, so do not build a distributed
+package on a newer system. `bash tools/test_linux_appimage.sh <file>` starts it
+with a temporary home; set `APPIMAGE_EXTRACT_AND_RUN=1` where FUSE is missing.
+The application adds its menu entry on first launch.
+
+`.github/workflows/linux.yml` runs the full suite and the three browser engines,
+starts the sources and the AppImage in several distribution containers, and
+checks that the official Cemu is detected. It does not publish any package.
 
 ## Publishing a release
 
