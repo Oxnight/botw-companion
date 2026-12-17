@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import re
+import sys
 from typing import Callable, Mapping
 
 
@@ -21,6 +23,17 @@ def _xdg(environ: Mapping[str, str], name: str, fallback: Path) -> Path:
 
 def data_home(environ: Mapping[str, str], home: Path) -> Path:
     return _xdg(environ, "XDG_DATA_HOME", home / ".local" / "share")
+
+
+def external_environment(environ: Mapping[str, str]) -> dict[str, str]:
+    """Undo PyInstaller's library path before starting a system program."""
+    result = dict(environ)
+    original = result.pop("LD_LIBRARY_PATH_ORIG", None)
+    if original is not None:
+        result["LD_LIBRARY_PATH"] = original
+    elif getattr(sys, "frozen", False):
+        result.pop("LD_LIBRARY_PATH", None)
+    return result
 
 
 def companion_data_dir(environ: Mapping[str, str], home: Path) -> Path:
@@ -84,6 +97,29 @@ def process_names(*, strict: bool = False) -> set[str]:
             if name:
                 names.add(name.casefold())
     return names
+
+
+# Nintendo's USB and Bluetooth vendor identifier, as written by the kernel.
+NINTENDO_VENDOR = ":0000057E:"
+HIDRAW_ROOT = Path("/sys/class/hidraw")
+DEVICE_ROOT = Path("/dev")
+
+
+def blocked_controllers(*, access: Callable[[Path, int], bool] = os.access) -> list[str]:
+    """Nintendo controllers that this user may not read."""
+    blocked = []
+    try:
+        devices = sorted(HIDRAW_ROOT.iterdir())
+    except OSError:
+        return []
+    for device in devices:
+        try:
+            description = (device / "device" / "uevent").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if NINTENDO_VENDOR in description.upper() and not access(DEVICE_ROOT / device.name, os.R_OK | os.W_OK):
+            blocked.append(device.name)
+    return blocked
 
 
 def configured_process_names(base: set[str], env_name: str, environ: Mapping[str, str]) -> set[str]:

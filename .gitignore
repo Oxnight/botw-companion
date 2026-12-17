@@ -44,6 +44,10 @@ botw_companion/dsu/macos/JoyConDSU
 botw_companion/dsu/macos/libSDL3.0.dylib
 botw_companion/dsu/macos/manifest.json
 botw_companion/dsu/macos/SDL3-LICENSE.txt
+botw_companion/dsu/linux/JoyConDSU
+botw_companion/dsu/linux/libSDL3.so.0
+botw_companion/dsu/linux/manifest.json
+botw_companion/dsu/linux/SDL3-LICENSE.txt
 
 # BOTW and Ryujinx saves
 *.sav

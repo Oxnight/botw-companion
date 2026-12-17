@@ -13,6 +13,7 @@ import time
 import zlib
 
 from ..platforms import companion_data_dir, platform_label
+from ..platforms.linux import blocked_controllers, external_environment
 from .windows_runtime import signal_stop_event
 
 
@@ -123,9 +124,9 @@ class DsuManager:
             self.executable = executable or self.runtime_dir / "JoyConDSU"
             self.sdl_library = sdl_library or self.runtime_dir / "libSDL3.0.dylib"
         else:
-            self.runtime_dir = resource_root
-            self.executable = executable or resource_root / "JoyConDSU"
-            self.sdl_library = sdl_library or resource_root / "libSDL3.0.dylib"
+            self.runtime_dir = resource_root / "linux"
+            self.executable = executable or self.runtime_dir / "JoyConDSU"
+            self.sdl_library = sdl_library or self.runtime_dir / "libSDL3.so.0"
         self.launcher = launcher or self.runtime_dir / "launch_managed.sh"
         self.support_dir = support_dir or companion_data_dir(system=self.system)
         self.log_path = self.support_dir / "joycon-dsu.log"
@@ -149,7 +150,7 @@ class DsuManager:
             if not self.sdl_library.is_file():
                 return "SDL3.dll doit se trouver à côté de JoyConDSU.exe."
             return None
-        if self.system != "Darwin":
+        if self.system not in ("Darwin", "Linux"):
             return "Le moteur JoyConDSU intégré n’est pas disponible sur ce système."
         if not self.executable.is_file():
             return "Le binaire JoyConDSU est absent du paquet."
@@ -253,7 +254,21 @@ class DsuManager:
             str(self.executable),
             str(os.getpid()),
             "--list-controllers",
-        ], {}
+        ], self._posix_options()
+
+    def _posix_options(self) -> dict:
+        if self.system != "Linux":
+            return {}
+        # The bundled Python libraries must not reach the system shell.
+        return {"env": external_environment(os.environ)}
+
+    def _access_error(self) -> str | None:
+        # A refused controller is often still listed, only without its gyroscope.
+        if (self.system != "Linux" or any(item["compatible"] for item in self.controllers())
+                or not blocked_controllers()):
+            return None
+        return ("Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu "
+                "de BOTW Companion, puis rebranche la manette.")
 
     def controllers(self, *, force: bool = False) -> list[dict]:
         with self._lock:
@@ -306,6 +321,8 @@ class DsuManager:
                     state, label, message = "error", "Erreur DSU", self._last_error
                 elif availability_error:
                     state, label, message = "unavailable", "DSU indisponible", availability_error
+                elif access_error := self._access_error():
+                    state, label, message = "unavailable", "DSU indisponible", access_error
                 else:
                     state, label, message = (
                         "off", "Gyroscope désactivé",
@@ -514,6 +531,10 @@ class DsuManager:
                 return self.status()
 
             source = self._resolve_source(source_id)
+            access_error = self._access_error()
+            if access_error:
+                self._last_error = access_error
+                return self.status()
             if source_id and source is None:
                 self._last_error = "La manette sélectionnée n’est plus connectée."
                 return self.status()
@@ -545,7 +566,7 @@ class DsuManager:
                     str(os.getpid()),
                     *source_args,
                 ]
-                launch_options = {}
+                launch_options = self._posix_options()
             try:
                 self._rotate_log()
                 self._log_handle = self.log_path.open("ab", buffering=0)

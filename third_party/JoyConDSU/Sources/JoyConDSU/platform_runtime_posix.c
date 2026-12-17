@@ -37,6 +37,8 @@ const char *dsu_platform_name(void)
 {
 #ifdef __APPLE__
     return "macOS";
+#elif defined(__linux__)
+    return "Linux";
 #else
     return "POSIX";
 #endif

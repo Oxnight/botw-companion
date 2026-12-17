@@ -3,16 +3,21 @@
 # the distribution's own Python, Linux discovery tests and a real local server.
 set -euo pipefail
 
+# Distribution mirrors time out now and then; a second attempt is enough.
+retry() {
+  "$@" || { sleep 15; "$@"; }
+}
+
 if command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
-  apt-get update -qq
-  apt-get install -qq -y python3 python3-venv >/dev/null
+  retry apt-get update -qq
+  retry apt-get install -qq -y python3 python3-venv >/dev/null
 elif command -v dnf >/dev/null; then
-  dnf install -q -y python3 python3-pip
+  retry dnf install -q -y python3 python3-pip
 elif command -v pacman >/dev/null; then
-  pacman -Syu --noconfirm --quiet python >/dev/null
+  retry pacman -Syu --noconfirm --quiet python >/dev/null
 elif command -v zypper >/dev/null; then
-  zypper --non-interactive --quiet install python3 python3-pip >/dev/null
+  retry zypper --non-interactive --quiet install python3 python3-pip >/dev/null
 else
   echo "Gestionnaire de paquets non reconnu" >&2
   exit 1

@@ -45,6 +45,7 @@ REQUIRED_RELEASE_SOURCES = (
     "tests/fixtures/installation_user_data.json", "packaging/UPGRADE_BASELINE",
     "package.json", "package-lock.json", ".github/workflows/release.yml",
     ".github/workflows/linux.yml", "tools/build_linux_app.sh", "tools/test_linux_appimage.sh",
+    "tools/build_joycon_dsu_linux.sh",
 )
 INSTALLER_ARTWORK = (
     "tools/build_installer_art.cjs", "tools/build_dmg_layout.sh",
@@ -351,7 +352,7 @@ def audit() -> list[str]:
         "tools/build_windows_app.ps1": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "DATA_SOURCES.md"),
         "tools/build_macos_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "DATA_SOURCES.md"),
         "linux/BOTW Companion.spec": ("licenses", "LICENSE", "THIRD_PARTY_NOTICES.md", "DATA_SOURCES.md", "PRIVACY.md", "SECURITY.md"),
-        "tools/build_linux_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "DATA_SOURCES.md", "APPIMAGE-RUNTIME.txt"),
+        "tools/build_linux_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "DATA_SOURCES.md", "APPIMAGE-RUNTIME.txt", "SDL3-3.4.14.txt"),
         "tools/test_windows_installation.ps1": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "PRIVACY.md"),
         "tools/test_macos_installation.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "PRIVACY.md"),
     }

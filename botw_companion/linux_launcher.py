@@ -22,7 +22,9 @@ from .lifecycle import (
     open_loopback, probe_companion_server, resolve_loopback_startup,
 )
 from .linux_desktop import APPLICATION_ID, REMOVE_OPTION, install_menu_entry, remove_menu_entry
+from .linux_permissions import ALLOW_OPTION, allow_controllers
 from .platforms import companion_data_dir
+from .platforms.linux import external_environment
 
 
 DEFAULT_PORT = 8765
@@ -151,17 +153,6 @@ def launch_server(executable: Path, project_root: Path, port: int,
         )
 
 
-def external_environment(environ: Mapping[str, str]) -> dict[str, str]:
-    """Undo PyInstaller's library path before starting a system program."""
-    result = dict(environ)
-    original = result.pop("LD_LIBRARY_PATH_ORIG", None)
-    if original is not None:
-        result["LD_LIBRARY_PATH"] = original
-    elif getattr(sys, "frozen", False):
-        result.pop("LD_LIBRARY_PATH", None)
-    return result
-
-
 def open_default_browser(url: str, *, which=shutil.which, popen=subprocess.Popen) -> bool:
     opener = which("xdg-open")
     if not opener:
@@ -274,6 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path)
     parser.add_argument("--port", type=int)
     parser.add_argument(REMOVE_OPTION, dest="remove_entry", action="store_true")
+    parser.add_argument(ALLOW_OPTION, dest="allow_controllers", action="store_true")
     args, unknown = parser.parse_known_args(argv)
     data_root = companion_data_dir(system="Linux")
     log_path = data_root / "launcher.log"
@@ -282,6 +274,12 @@ def main(argv: list[str] | None = None) -> int:
             raise LauncherError(f"Option de lancement inconnue : {unknown[0]}")
         if args.remove_entry:
             remove_menu_entry()
+            return 0
+        if args.allow_controllers:
+            try:
+                allow_controllers()
+            except OSError as exc:
+                raise LauncherError(str(exc)) from exc
             return 0
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with launcher_log(log_path, __name__) as logger:

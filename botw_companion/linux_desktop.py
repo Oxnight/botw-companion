@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 from typing import Mapping
 
+from .linux_permissions import ALLOW_OPTION
 from .platforms.linux import data_home
 
 
@@ -40,7 +41,13 @@ def desktop_entry(application: Path) -> str:
         f"Icon={APPLICATION_ID}",
         "Terminal=false",
         "Categories=Game;Utility;",
-        "Actions=remove;",
+        "Actions=controllers;remove;",
+        "",
+        "[Desktop Action controllers]",
+        "Name=Allow controllers",
+        "Name[fr]=Autoriser les manettes",
+        "Name[ru]=Разрешить контроллеры",
+        f"Exec={_quoted(application)} {ALLOW_OPTION}",
         "",
         "[Desktop Action remove]",
         "Name=Remove from the menu",

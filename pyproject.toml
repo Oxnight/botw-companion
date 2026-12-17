@@ -38,6 +38,7 @@ botw_companion = [
     "web/map-tiles/*/*.webp",
     "dsu/*.md",
     "dsu/macos/*",
+    "dsu/linux/*",
     "dsu/windows/*.exe",
     "dsu/windows/*.dll",
     "dsu/windows/*.json",

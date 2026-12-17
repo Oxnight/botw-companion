@@ -38,7 +38,7 @@ class LinuxLauncherTests(unittest.TestCase):
             external_environment({"LD_LIBRARY_PATH": "/bundle", "LD_LIBRARY_PATH_ORIG": "/system"}),
             {"LD_LIBRARY_PATH": "/system"},
         )
-        with patch.object(linux_launcher.sys, "frozen", True, create=True):
+        with patch("sys.frozen", True, create=True):
             self.assertEqual(external_environment({"LD_LIBRARY_PATH": "/bundle"}), {})
 
     def test_browser_opens_through_xdg_open(self):

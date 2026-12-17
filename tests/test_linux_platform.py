@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from botw_companion.dsu import DsuManager
 from botw_companion.emulators import emulator_for_path, reliable_running_emulators
+from botw_companion.linux_permissions import RULES_PATH, allow_controllers, rule_command
 from botw_companion.platforms import (
     cemu_is_running, cemu_save_roots, companion_data_dir, linux, ryujinx_is_running,
     ryujinx_save_roots,
@@ -100,6 +102,74 @@ class LinuxProcessTests(unittest.TestCase):
             self.assertFalse(cemu_is_running(system="Linux", environ={}))
             with self.assertRaises(OSError):
                 reliable_running_emulators(system="Linux")
+
+class LinuxControllerAccessTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.sys = Path(temporary.name)
+        patcher = patch.object(linux, "HIDRAW_ROOT", self.sys)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def device(self, name: str, vendor: str):
+        folder = self.sys / name / "device"
+        folder.mkdir(parents=True)
+        (folder / "uevent").write_text(f"HID_ID=0005:{vendor}:00002006\n", encoding="utf-8")
+
+    def test_only_unreadable_nintendo_devices_are_reported(self):
+        self.device("hidraw0", "0000057E")
+        self.device("hidraw1", "0000046D")
+        self.assertEqual(linux.blocked_controllers(access=lambda _path, _mode: False), ["hidraw0"])
+        self.assertEqual(linux.blocked_controllers(access=lambda _path, _mode: True), [])
+
+
+class LinuxMotionServerTests(unittest.TestCase):
+    def test_engine_is_searched_next_to_its_library(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            manager = DsuManager(system="Linux", support_dir=Path(temporary), probe=lambda: None)
+            self.assertEqual(manager.executable.parent.name, "linux")
+            self.assertEqual(manager.sdl_library, manager.executable.parent / "libSDL3.so.0")
+
+
+    def test_a_refused_controller_is_explained_even_when_it_is_listed(self):
+        listed = "CONTROLLER\t1\t1406\t8201\t5\t0\t0\tswitchpro\tPro Controller\t/dev/input/event3\n"
+
+        class Result:
+            returncode = 0
+            stdout = listed
+
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            for name in ("JoyConDSU", "libSDL3.so.0", "launch_managed.sh"):
+                (folder / name).write_bytes(b"")
+            manager = DsuManager(system="Linux", support_dir=folder, probe=lambda: None,
+                                 executable=folder / "JoyConDSU", sdl_library=folder / "libSDL3.so.0",
+                                 launcher=folder / "launch_managed.sh", run=lambda *_a, **_k: Result())
+            with patch("botw_companion.dsu.manager.blocked_controllers", return_value=["hidraw0"]):
+                for status in (manager.status(), manager.start()):
+                    self.assertIn("Autoriser les manettes", status["message"])
+                    self.assertFalse(status["running"])
+            with patch("botw_companion.dsu.manager.blocked_controllers", return_value=[]):
+                manager.stop()
+                self.assertEqual(manager.status()["state"], "off")
+
+
+class LinuxPermissionTests(unittest.TestCase):
+    def test_the_rule_is_limited_to_nintendo_devices(self):
+        command = rule_command("/usr/bin/pkexec")
+        self.assertEqual(command[:3], ["/usr/bin/pkexec", "/bin/sh", "-c"])
+        self.assertIn('KERNELS=="*:057E:*"', command[3])
+        self.assertLess(RULES_PATH.rsplit("/", 1)[1], "73-seat-late.rules")
+
+    def test_a_refusal_is_reported(self):
+        class Result:
+            returncode = 126
+
+        with self.assertRaises(OSError):
+            allow_controllers(which=lambda _name: "/usr/bin/pkexec", runner=lambda *_a, **_k: Result())
+        with self.assertRaises(OSError):
+            allow_controllers(which=lambda _name: None)
 
 
 if __name__ == "__main__":
