@@ -21,6 +21,16 @@ support depends on the hardware, connection, operating system, and SDL3 driver.
 Diagnostics include sample rate, jitter, sample age, calibration quality,
 anomalies, and network state.
 
+## Linux controller access
+
+On Linux a program may read a controller only when the system allows it. Steam
+usually installs that rule already. If the motion page reports that access is
+denied, open **Allow controllers** from the BOTW Companion menu entry, confirm
+with your password, then reconnect the controller. It writes one rule limited to
+Nintendo devices in `/etc/udev/rules.d/70-botw-companion-controllers.rules`;
+delete that file to revoke it. Reading Joy-Con motion on Linux has not yet been
+checked on real hardware.
+
 ## In the emulator
 
 Configure a Cemuhook/DSU motion source with:

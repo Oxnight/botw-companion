@@ -39,9 +39,26 @@ fi
   --quiet \
   "pyinstaller==6.22.2" \
   -r "$PROJECT_ROOT/requirements-runtime.txt"
+PYTHON="$PYTHON" "$PROJECT_ROOT/tools/build_joycon_dsu_linux.sh"
 cd "$PROJECT_ROOT"
 "$BUILD_PYTHON" -m PyInstaller --noconfirm --clean "$SPEC_PATH"
 [[ -x "$APPLICATION/BOTW Companion" ]] || { echo "L'application Linux n'a pas été produite." >&2; exit 1; }
+
+# PyInstaller may rewrite binaries, so the manifest describes the packaged ones.
+readonly PACKAGED_DSU="$INTERNAL/botw_companion/dsu/linux"
+chmod 755 "$PACKAGED_DSU/JoyConDSU" "$PACKAGED_DSU/launch_managed.sh"
+"$PYTHON" - "$PACKAGED_DSU" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+manifest["executable_sha256"] = hashlib.sha256((root / "JoyConDSU").read_bytes()).hexdigest()
+manifest["sdl_sha256"] = hashlib.sha256((root / "libSDL3.so.0").read_bytes()).hexdigest()
+(root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+PY
 
 # Ship the license files of every distribution library that was bundled.
 while IFS= read -r library; do
@@ -56,7 +73,7 @@ while IFS= read -r library; do
 done < <(find "$INTERNAL" -maxdepth 1 \( -name '*.so' -o -name '*.so.*' \))
 
 for document in LICENSE THIRD_PARTY_NOTICES.md DATA_SOURCES.md PRIVACY.md SECURITY.md \
-  licenses/PYTHON-3.12.txt licenses/CERTIFI-MPL-2.0.txt licenses/APPIMAGE-RUNTIME.txt; do
+  licenses/PYTHON-3.12.txt licenses/SDL3-3.4.14.txt licenses/CERTIFI-MPL-2.0.txt licenses/APPIMAGE-RUNTIME.txt; do
   [[ -f "$INTERNAL/$document" ]] || { echo "Document absent de l'application Linux : $document" >&2; exit 1; }
 done
 

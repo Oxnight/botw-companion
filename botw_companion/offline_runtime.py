@@ -124,8 +124,55 @@ def macos_dsu_errors(dsu_root) -> list[str]:
     return errors
 
 
+def linux_dsu_errors(dsu_root) -> list[str]:
+    """Validate the x86_64 Linux DSU engine bundled with the application."""
+    errors = []
+    required = (
+        "JoyConDSU",
+        "libSDL3.so.0",
+        "launch_managed.sh",
+        "manifest.json",
+        "SDL3-LICENSE.txt",
+    )
+    for name in required:
+        if not dsu_root.joinpath(name).is_file():
+            errors.append(f"Ressource DSU Linux absente : {name}")
+    manifest_path = dsu_root.joinpath("manifest.json")
+    if not manifest_path.is_file():
+        return errors
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"Manifeste DSU Linux invalide : {exc}")
+        return errors
+    expected = {
+        "schema_version": 1,
+        "architecture": "x86_64",
+        "protocol": 1001,
+        "port": 26760,
+    }
+    for key, value in expected.items():
+        if manifest.get(key) != value:
+            errors.append(
+                f"Manifeste DSU Linux incohérent : {key}={manifest.get(key)!r}"
+            )
+    for name, key in (
+        ("JoyConDSU", "executable_sha256"),
+        ("libSDL3.so.0", "sdl_sha256"),
+    ):
+        resource = dsu_root.joinpath(name)
+        if not resource.is_file():
+            continue
+        actual = hashlib.sha256(resource.read_bytes()).hexdigest()
+        expected_hash = str(manifest.get(key, "")).casefold()
+        if actual != expected_hash:
+            errors.append(f"Empreinte DSU Linux invalide : {name}")
+    return errors
+
+
 def offline_resource_errors(*, windows_dsu: bool = False,
-                            macos_dsu: bool = False) -> list[str]:
+                            macos_dsu: bool = False,
+                            linux_dsu: bool = False) -> list[str]:
     """Validate every required resource without network access."""
     data_root = files("botw_companion.data")
     web_root = files("botw_companion.web")
@@ -156,6 +203,8 @@ def offline_resource_errors(*, windows_dsu: bool = False,
             errors.append("Ressource absente : macos_update_relay.sh")
         dsu_root = files("botw_companion.dsu").joinpath("macos")
         errors.extend(macos_dsu_errors(dsu_root))
+    if linux_dsu:
+        errors.extend(linux_dsu_errors(files("botw_companion.dsu").joinpath("linux")))
     return errors
 
 

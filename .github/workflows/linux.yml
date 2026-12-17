@@ -57,6 +57,12 @@ jobs:
         timeout-minutes: 15
         run: npx playwright install --with-deps chromium firefox webkit
 
+      - name: Check the controller permission rule
+        run: |
+          python3 -c 'from botw_companion.linux_permissions import RULES; print(RULES, end="")' \
+            > "$RUNNER_TEMP/70-botw-companion-controllers.rules"
+          udevadm verify "$RUNNER_TEMP/70-botw-companion-controllers.rules"
+
       - name: Check shared locale resources
         run: |
           python3 tools/i18n.py check
@@ -116,7 +122,9 @@ jobs:
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Install build tools
-        run: dnf install -q -y binutils file findutils python3.12 python3.12-pip
+        run: >-
+          dnf install -q -y binutils cmake file findutils gcc make systemd-devel
+          python3.12 python3.12-pip
 
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

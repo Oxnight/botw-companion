@@ -4,12 +4,15 @@ from PyInstaller.utils.hooks import collect_data_files
 
 project_root = Path(SPECPATH).parent
 package_root = project_root / "botw_companion"
+dsu_root = project_root / "botw_companion" / "dsu" / "linux"
 datas = collect_data_files(
     "botw_companion",
     excludes=[
         "data/catalog.json",
         "dsu/windows/*",
         "dsu/macos/*",
+        "dsu/linux/JoyConDSU",
+        "dsu/linux/libSDL3.so.0",
     ],
 )
 datas.extend(collect_data_files("certifi"))
@@ -27,7 +30,10 @@ datas.extend([
 a = Analysis(
     [str(project_root / "linux_entry.py")],
     pathex=[str(project_root)],
-    binaries=[],
+    binaries=[
+        (str(dsu_root / "JoyConDSU"), "botw_companion/dsu/linux"),
+        (str(dsu_root / "libSDL3.so.0"), "botw_companion/dsu/linux"),
+    ],
     datas=datas,
     hiddenimports=[],
     hookspath=[],

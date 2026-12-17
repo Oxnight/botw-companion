@@ -51976,7 +51976,10 @@
     "du village d'Euzero - commerce",
     "Configuration Linux invalide",
     "La configuration Linux doit être un objet JSON",
-    "Cette application est réservée aux ordinateurs x86_64."
+    "Cette application est réservée aux ordinateurs x86_64.",
+    "Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu de BOTW Companion, puis rebranche la manette.",
+    "Autorisation impossible : pkexec est absent de ce système.",
+    "L’autorisation des manettes a été refusée ou a échoué."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

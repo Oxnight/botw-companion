@@ -78,6 +78,21 @@ for resource in /app.js /style.css /map-tiles/z3/7_6.webp; do
 done
 
 token="$(sed -n '1s/.*#session=//p' "$OPENED")"
+# The motion server starts without any controller and then waits for one.
+grep -F '"state": "off"' <<<"$(request GET /api/dsu)" >/dev/null || fail "Moteur gyroscope indisponible."
+started="$(request POST /api/dsu/start "X-BOTW-Session-Token: $token")"
+grep -E '"state": "(waiting_controller|starting)"' <<<"$started" >/dev/null ||
+  fail "Le serveur DSU n'a pas démarré : $started"
+motion=""
+for ((attempt = 1; attempt <= 80; attempt++)); do
+  motion="$(request GET /api/dsu)"
+  ! grep -F '"state": "waiting_controller"' <<<"$motion" >/dev/null || break
+  sleep 0.25
+done
+grep -F '"state": "waiting_controller"' <<<"$motion" >/dev/null ||
+  fail "Le serveur DSU ne répond pas sur le port 26760."
+request POST /api/dsu/stop "X-BOTW-Session-Token: $token" >/dev/null
+grep -F '"state": "off"' <<<"$(request GET /api/dsu)" >/dev/null || fail "Le serveur DSU ne s'arrête pas."
 request POST /api/shutdown "X-BOTW-Session-Token: $token" >/dev/null
 for ((attempt = 1; attempt <= 80; attempt++)); do
   kill -0 "$launcher" 2>/dev/null || break

@@ -14,7 +14,7 @@ from .updates import UpdateChecker
 
 def packaged_resource_errors() -> list[str]:
     return [
-        *offline_resource_errors(),
+        *offline_resource_errors(linux_dsu=True),
         *remote_runtime_dependencies(),
         *certificate_bundle_errors(),
     ]
