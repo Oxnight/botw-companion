@@ -51973,7 +51973,10 @@
     "Va à X 3975.0, Z -1561.0, près du village d'Euzero - commerce puis parle au personnage présent ou déclenche l'événement indiqué par le journal.",
     "Village d'Euzero - commerce",
     "de Boutique de vêtements d'Euzero",
-    "du village d'Euzero - commerce"
+    "du village d'Euzero - commerce",
+    "Configuration Linux invalide",
+    "La configuration Linux doit être un objet JSON",
+    "Cette application est réservée aux ordinateurs x86_64."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

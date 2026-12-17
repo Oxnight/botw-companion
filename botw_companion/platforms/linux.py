@@ -19,8 +19,12 @@ def _xdg(environ: Mapping[str, str], name: str, fallback: Path) -> Path:
     return Path(value) if value.startswith("/") else fallback
 
 
+def data_home(environ: Mapping[str, str], home: Path) -> Path:
+    return _xdg(environ, "XDG_DATA_HOME", home / ".local" / "share")
+
+
 def companion_data_dir(environ: Mapping[str, str], home: Path) -> Path:
-    return _xdg(environ, "XDG_DATA_HOME", home / ".local" / "share") / "botw-companion"
+    return data_home(environ, home) / "botw-companion"
 
 
 def ryujinx_save_roots(environ: Mapping[str, str], home: Path) -> list[Path]:

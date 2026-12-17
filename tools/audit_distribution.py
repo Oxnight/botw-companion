@@ -32,7 +32,7 @@ LEGAL_DOCUMENTS = (
     "licenses/FLUENT-APACHE-2.0.txt", "licenses/BABEL-2.17.0.txt",
     "licenses/UNICODE-CLDR.txt", "licenses/ATTRS-25.3.0.txt",
     "licenses/PYTZ-2025.2.txt", "licenses/TYPING-EXTENSIONS-4.15.0.txt",
-    "licenses/ESBUILD-0.25.12.txt",
+    "licenses/ESBUILD-0.25.12.txt", "licenses/APPIMAGE-RUNTIME.txt",
 )
 REQUIRED_RELEASE_SOURCES = (
     "tools/browser_smoke.js", "tools/browser_test_server.py",
@@ -44,6 +44,7 @@ REQUIRED_RELEASE_SOURCES = (
     "tools/upgrade_baselines.py", "tools/seed_installation_data.py",
     "tests/fixtures/installation_user_data.json", "packaging/UPGRADE_BASELINE",
     "package.json", "package-lock.json", ".github/workflows/release.yml",
+    ".github/workflows/linux.yml", "tools/build_linux_app.sh", "tools/test_linux_appimage.sh",
 )
 INSTALLER_ARTWORK = (
     "tools/build_installer_art.cjs", "tools/build_dmg_layout.sh",
@@ -273,10 +274,13 @@ def audit() -> list[str]:
             "Bundle of CA Root Certificates", "Mozilla Public License",
             "http://mozilla.org/MPL/2.0/",
         ),
+        "licenses/APPIMAGE-RUNTIME.txt": (
+            "statically linked code", "GNU LESSER GENERAL PUBLIC LICENSE", "musl",
+        ),
         "THIRD_PARTY_NOTICES.md": (
             "CPython 3.12", "Simple DirectMedia Layer 3.4.14",
             "certifi 2025.8.3", "PyInstaller 6.22.2", "Inno Setup 6", "Playwright 1.62.0",
-            "axe-core 4.13.0",
+            "axe-core 4.13.0", "type2-runtime 20251108", "appimagetool 1.9.1",
         ),
         "CONTRIBUTING.md": (
             "## Before you start", "## Verify your changes", "## Pull requests",
@@ -346,6 +350,8 @@ def audit() -> list[str]:
         "macos/BOTW Companion.spec": ("licenses", "LICENSE", "THIRD_PARTY_NOTICES.md", "DATA_SOURCES.md", "PRIVACY.md", "SECURITY.md"),
         "tools/build_windows_app.ps1": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "DATA_SOURCES.md"),
         "tools/build_macos_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "DATA_SOURCES.md"),
+        "linux/BOTW Companion.spec": ("licenses", "LICENSE", "THIRD_PARTY_NOTICES.md", "DATA_SOURCES.md", "PRIVACY.md", "SECURITY.md"),
+        "tools/build_linux_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "DATA_SOURCES.md", "APPIMAGE-RUNTIME.txt"),
         "tools/test_windows_installation.ps1": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "PRIVACY.md"),
         "tools/test_macos_installation.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "PRIVACY.md"),
     }

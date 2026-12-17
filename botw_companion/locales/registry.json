@@ -14,7 +14,7 @@
       "display_names": {
         "en": "French"
       },
-      "revision": "15e5bcfbd11442aedd9fe7396e74fb13fdda1613906a8087b76af3be1cf68541"
+      "revision": "2825cf76dc9aea0e0b9164e2a22b6e8ac861a23d8fdadbc3d99ef12a9e70a48f"
     },
     "en": {
       "schema": 1,
@@ -25,7 +25,7 @@
       "aliases": [],
       "fallback": null,
       "enabled": true,
-      "revision": "c1a9cf24a80aa70dc710d75d59e500ff41759583ffdc65c1367b8c132f9b167e"
+      "revision": "5c93a4f98a0a0f75406c84035b1b72f17da8c705e58ca766c0e6e5a570f2baea"
     },
     "ru": {
       "schema": 1,
@@ -36,7 +36,7 @@
       "aliases": [],
       "fallback": null,
       "enabled": true,
-      "revision": "5b08f066ce9af31f3e581c6fe6e05237f9c480071b9d5095b818af3daf80547c"
+      "revision": "c61d08f44b060d5764f843a682469bd65e2fdd9d633e4e5b92140e0354d2ba0b"
     }
   },
   "aliases": {
