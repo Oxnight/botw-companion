@@ -164,6 +164,13 @@ Declare every new library, font, image, or data source in
 `THIRD_PARTY_NOTICES.md`, `DATA_SOURCES.md`, or `licenses/` as appropriate, and
 add it to `tools/audit_distribution.py`.
 
+## Linux checks
+
+Linux is not a published platform yet. `.github/workflows/linux.yml` runs the
+full suite and the three browser engines on Ubuntu, and starts the application
+from source in several distribution containers with
+`tools/run_linux_source_smoke.sh`. It does not build or publish any package.
+
 ## Publishing a release
 
 Only the maintainer prepares releases. See [RELEASE_PROCESS.md](RELEASE_PROCESS.md).

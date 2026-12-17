@@ -1,0 +1,106 @@
+name: Linux tests
+
+# Linux is not published yet. This workflow is separate from the release
+# workflow so that it cannot block a Windows or macOS publication.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    name: Test Linux x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --disable-pip-version-check --quiet -r requirements-runtime.txt
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Test all Node suites
+        run: node --test tests/*.cjs
+
+      - name: Audit licenses and distribution contents
+        run: python3 tools/audit_distribution.py
+
+      - name: Test Python code and package
+        timeout-minutes: 20
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Prepare Chromium, Firefox, and WebKit
+        timeout-minutes: 15
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Check shared locale resources
+        run: |
+          python3 tools/i18n.py check
+          python3 tools/audit_localization.py
+
+      - name: Test the site in all three engines
+        timeout-minutes: 15
+        run: bash tools/run_browser_smoke.sh
+
+      - name: Preserve browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure-${{ github.run_id }}-linux
+          path: |
+            test-results/browser/*.png
+            browser-test-*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  distributions:
+    name: Run on ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - ubuntu:26.04
+          - debian:12
+          - debian:13
+          - fedora:latest
+          - archlinux:latest
+          - opensuse/tumbleweed:latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test from source
+        timeout-minutes: 20
+        run: >-
+          docker run --rm --volume "$PWD:/source:ro" --workdir /source
+          "${{ matrix.image }}" bash tools/run_linux_source_smoke.sh

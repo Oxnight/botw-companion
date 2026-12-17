@@ -190,7 +190,7 @@ def ryujinx_save_roots(*, system: str | None = None,
 
 
 
-def _cemu_mlc_from_settings(data_dir: Path) -> list[Path]:
+def _cemu_mlc_from_settings(data_dir: Path, *, proton: bool = False) -> list[Path]:
     settings = data_dir / "settings.xml"
     if not settings.is_file():
         return []
@@ -201,6 +201,10 @@ def _cemu_mlc_from_settings(data_dir: Path) -> list[Path]:
     value = root.findtext("mlc_path")
     if not value or not value.strip():
         return []
+    if proton:
+        translated = linux.host_path(value.strip())
+        if translated is not None:
+            return [translated]
     candidate = Path(value.strip()).expanduser()
     if not candidate.is_absolute():
         candidate = data_dir / candidate
@@ -223,10 +227,11 @@ def cemu_save_roots(*, system: str | None = None,
     elif resolved == "Windows":
         app_dirs = windows.cemu_data_dirs(values, root, which)
     else:
-        app_dirs = []
+        app_dirs = linux.cemu_data_dirs(values, root)
     mlc_roots: list[Path] = list(data_dirs)
     for data_dir in app_dirs:
-        mlc_roots.extend(_cemu_mlc_from_settings(data_dir))
+        mlc_roots.extend(_cemu_mlc_from_settings(
+            data_dir, proton=resolved not in ("Darwin", "Windows")))
         mlc_roots.append(data_dir / "mlc01")
     return _unique([mlc / "usr" / "save" for mlc in mlc_roots])
 
@@ -240,7 +245,7 @@ def cemu_is_running(*, system: str | None = None,
         return windows.cemu_is_running(process_names, values)
     if resolved == "Darwin":
         return macos.cemu_is_running(process_names, values)
-    return False
+    return linux.cemu_is_running(process_names, values)
 
 
 def server_instance_guard(*, system: str | None = None,
@@ -267,7 +272,7 @@ def ryujinx_is_running(*, system: str | None = None,
         return windows.ryujinx_is_running(process_names, values)
     if resolved == "Darwin":
         return macos.ryujinx_is_running(process_names, values)
-    return False
+    return linux.ryujinx_is_running(process_names, values)
 
 
 def system_shutdown_notifier(callback: Callable[[str], None], *,
