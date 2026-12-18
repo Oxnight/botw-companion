@@ -124,6 +124,47 @@ class LinuxControllerAccessTests(unittest.TestCase):
         self.assertEqual(linux.blocked_controllers(access=lambda _path, _mode: True), [])
 
 
+class LinuxControllerHintTests(unittest.TestCase):
+    def manager(self, folder: Path, listing: str):
+        class Result:
+            returncode = 0
+            stdout = listing
+
+        for name in ("JoyConDSU", "libSDL3.so.0", "launch_managed.sh"):
+            (folder / name).write_bytes(b"")
+        return DsuManager(system="Linux", support_dir=folder, probe=lambda: None,
+                          executable=folder / "JoyConDSU", sdl_library=folder / "libSDL3.so.0",
+                          launcher=folder / "launch_managed.sh", run=lambda *_a, **_k: Result())
+
+    def test_steam_input_is_named_when_only_its_virtual_pad_is_listed(self):
+        virtual = "CONTROLLER\t1\t10462\t4607\t1\t0\t0\txbox360\tSteam Virtual Gamepad\t\n"
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("botw_companion.dsu.manager.process_names", return_value={"steam"}), \
+                patch("botw_companion.dsu.manager.blocked_controllers", return_value=[]), \
+                patch("botw_companion.dsu.manager.kernel_driven_controllers", return_value=[]):
+            message = self.manager(Path(temporary), virtual).status()["message"]
+            self.assertIn("Steam Input", message)
+            with patch("botw_companion.dsu.manager.process_names", return_value=set()):
+                self.assertNotIn("Steam Input", self.manager(Path(temporary), virtual).status()["message"])
+
+    def test_the_kernel_driver_is_named_when_it_hides_the_motion(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("botw_companion.dsu.manager.blocked_controllers", return_value=[]), \
+                patch("botw_companion.dsu.manager.kernel_driven_controllers", return_value=["hidraw3"]):
+            message = self.manager(Path(temporary), "").status()["message"]
+            self.assertIn("hid_nintendo", message)
+
+    def test_kernel_driven_devices_are_read_from_the_system_tree(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for name, vendor, driver in (("hidraw0", "0000057E", "nintendo"), ("hidraw1", "0000057E", "hid-generic"),
+                                         ("hidraw2", "0000046D", "nintendo")):
+                folder = Path(temporary) / name / "device"
+                folder.mkdir(parents=True)
+                (folder / "uevent").write_text(f"DRIVER={driver}\nHID_ID=0003:{vendor}:00002009\n", encoding="utf-8")
+            with patch.object(linux, "HIDRAW_ROOT", Path(temporary)):
+                self.assertEqual(linux.kernel_driven_controllers(), ["hidraw0"])
+
+
 class LinuxMotionServerTests(unittest.TestCase):
     def test_engine_is_searched_next_to_its_library(self):
         with tempfile.TemporaryDirectory() as temporary:

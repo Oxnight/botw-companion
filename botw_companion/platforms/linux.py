@@ -146,6 +146,27 @@ def blocked_controllers(*, access: Callable[[Path, int], bool] = os.access) -> l
     return blocked
 
 
+# The virtual gamepad that Steam Input shows instead of the real controller.
+STEAM_VIRTUAL_GAMEPAD = (0x28DE, 0x11FF)
+
+
+def kernel_driven_controllers() -> list[str]:
+    """Nintendo controllers that the kernel driver hid_nintendo has claimed."""
+    claimed = []
+    try:
+        devices = sorted(HIDRAW_ROOT.iterdir())
+    except OSError:
+        return []
+    for device in devices:
+        try:
+            description = (device / "device" / "uevent").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if NINTENDO_VENDOR in description.upper() and "DRIVER=nintendo" in description:
+            claimed.append(device.name)
+    return claimed
+
+
 def configured_process_names(base: set[str], env_name: str, environ: Mapping[str, str]) -> set[str]:
     extras = {name.strip().casefold() for name in environ.get(env_name, "").replace(",", ";").split(";") if name.strip()}
     return {name.casefold() for name in base} | extras
