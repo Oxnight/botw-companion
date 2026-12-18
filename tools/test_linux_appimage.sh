@@ -101,6 +101,30 @@ done
 ! kill -0 "$launcher" 2>/dev/null || fail "Le lanceur tourne encore après l'arrêt."
 launcher=""
 
+# Stopping with the emulator: once Cemu has been seen and then closed, the application
+# ends. A copy of sleep named Cemu stands for it, as the process name is what counts.
+mkdir -p "$WORK/emulator"
+cp "$(command -v sleep)" "$WORK/emulator/Cemu"
+"$WORK/emulator/Cemu" 600 &
+emulator=$!
+: >"$OPENED"
+"$APPLICATION" --port "$PORT" &
+launcher=$!
+for ((attempt = 1; attempt <= 120; attempt++)); do
+  [[ -s "$OPENED" ]] && break
+  sleep 0.25
+done
+[[ -s "$OPENED" ]] || fail "Le lanceur n'a pas démarré avec l'émulateur."
+grep -F '"Cemu"' <<<"$(request GET /api/version)" >/dev/null || fail "L'émulateur n'est pas détecté."
+kill "$emulator"
+for ((attempt = 1; attempt <= 480; attempt++)); do
+  kill -0 "$launcher" 2>/dev/null || break
+  sleep 0.25
+done
+! kill -0 "$launcher" 2>/dev/null || fail "L'application ne s'est pas arrêtée avec l'émulateur."
+launcher=""
+echo "Arrêt avec l'émulateur validé."
+
 # Game Mode: a full-screen browser replaces the desktop one, and closing it ends the
 # application. A fake Flatpak stands for the browser of SteamOS.
 readonly KIOSK="$WORK/kiosk"

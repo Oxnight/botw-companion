@@ -274,8 +274,59 @@ jobs:
         run: |
           uname -r
           sudo modprobe uhid && echo "uhid chargé" || echo "uhid indisponible"
-          ls -l /dev/uhid || true
+          stat -c '%A %U %G' /dev/uhid || true
           sudo modprobe hid_nintendo && echo "hid_nintendo chargé" || echo "hid_nintendo indisponible"
           lsmod | grep -E "uhid|hid_nintendo" || true
-          ls /sys/bus/hid/drivers 2>/dev/null | head -20 || true
+          find /sys/bus/hid/drivers -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null || true
           test -c /dev/uhid
+
+  dialog:
+    name: Error dialog on a desktop
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BOTW-Companion-Linux-x86_64
+          path: appimage
+
+      - name: Install the display and the dialog tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y xvfb xdotool zenity >/dev/null
+
+      - name: Show the startup error
+        timeout-minutes: 5
+        run: bash tools/test_linux_dialog.sh appimage/*.AppImage
+
+  cemu-flatpak:
+    name: Detect the Flatpak build of Cemu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Informative, like the other Cemu probe: it needs a display and Flatpak.
+    continue-on-error: true
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Cemu from Flathub
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y flatpak xvfb >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub info.cemu.Cemu
+
+      - name: Start Cemu and check detection
+        timeout-minutes: 5
+        run: bash tools/probe_cemu_flatpak.sh

@@ -39,6 +39,11 @@ xvfb-run --auto-servernum bash -c '
     sleep 0.5
   done
   ! kill -0 "$launcher" 2>/dev/null
+  # The end of the session must stop the server too, not only the launcher.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then
+    echo "Le serveur tourne encore après la fin de la session." >&2
+    exit 1
+  fi
   [[ -n "$found" ]]
 ' "$APPLICATION" "$PORT" "$WORK"
 echo "Mode Jeu validé avec Firefox : $(flatpak --user info org.mozilla.firefox | sed -n 1p)"
