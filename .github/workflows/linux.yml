@@ -322,7 +322,7 @@ jobs:
         timeout-minutes: 10
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -qq -y flatpak xvfb >/dev/null
+          sudo apt-get install -qq -y adwaita-icon-theme flatpak librsvg2-common xvfb >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub info.cemu.Cemu
