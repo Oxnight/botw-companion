@@ -33,7 +33,9 @@ xvfb-run --auto-servernum bash -c '
     sleep 1
   done
   echo "fenêtre trouvée : ${found:-non}"
-  [[ -n "$found" ]] && kill -TERM "$launcher"
+  # The runtime does not pass a signal on: the end of a session reaches the launcher itself.
+  child="$(pgrep -P "$launcher" | sed -n 1p)"
+  [[ -n "$found" && -n "$child" ]] && kill -TERM "$child"
   for ((attempt = 1; attempt <= 40; attempt++)); do
     kill -0 "$launcher" 2>/dev/null || break
     sleep 0.5

@@ -102,10 +102,12 @@ done
 launcher=""
 
 # Stopping with the emulator: once Cemu has been seen and then closed, the application
-# ends. A copy of sleep named Cemu stands for it, as the process name is what counts.
+# ends. A copy of bash named Cemu stands for it, as the process name is what counts; it
+# waits on a pipe, so it starts no other process.
 mkdir -p "$WORK/emulator"
-cp "$(command -v sleep)" "$WORK/emulator/Cemu"
-"$WORK/emulator/Cemu" 600 &
+cp "$(command -v bash)" "$WORK/emulator/Cemu"
+mkfifo "$WORK/emulator/wait"
+"$WORK/emulator/Cemu" -c 'exec 3<>"$0"; read -r -t 600 <&3' "$WORK/emulator/wait" &
 emulator=$!
 : >"$OPENED"
 "$APPLICATION" --port "$PORT" &
