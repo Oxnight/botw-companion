@@ -110,6 +110,25 @@ HIDRAW_ROOT = Path("/sys/class/hidraw")
 DEVICE_ROOT = Path("/dev")
 
 
+def is_game_mode(environ: Mapping[str, str], names: Callable[[], set[str]] | None = None) -> bool:
+    """Whether the application runs in the Steam Deck Game Mode, without a desktop.
+
+    Valve documents no switch for it. The signals below come from community
+    reports, so BOTW_COMPANION_GAME_MODE=0 or 1 always has the last word.
+    """
+    override = environ.get("BOTW_COMPANION_GAME_MODE")
+    if override in ("0", "1"):
+        return override == "1"
+    desktop = environ.get("XDG_CURRENT_DESKTOP", "").casefold()
+    if desktop == "gamescope" or environ.get("GAMESCOPE_WAYLAND_DISPLAY"):
+        return True
+    if desktop or not any(environ.get(name) for name in ("SteamGameId", "SteamAppId")):
+        return False
+    # Started by Steam with no desktop session: only the Plasma shell tells
+    # Desktop Mode apart.
+    return "plasmashell" not in (names() if names is not None else process_names())
+
+
 def blocked_controllers(*, access: Callable[[Path, int], bool] = os.access) -> list[str]:
     """Nintendo controllers that this user may not read."""
     blocked = []

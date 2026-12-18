@@ -81,6 +81,13 @@ save path.
   official Releases page to rerun the installer. Personal tracking, routes,
   preferences, and backups are stored outside the application directory.
 
+## The Linux application does not start
+
+Run it from a terminal to read the message, and look at `launcher.log` in
+`~/.local/share/botw-companion`. A system without FUSE needs
+`--appimage-extract-and-run`; the menu entry then uses it automatically. On a
+Steam Deck, see the Game Mode notes in [INSTALLATION.md](INSTALLATION.md).
+
 ## DSU motion controls do not work
 
 - Confirm that the selected source reports both a gyroscope and accelerometer.

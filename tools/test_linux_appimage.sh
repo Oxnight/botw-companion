@@ -101,6 +101,34 @@ done
 ! kill -0 "$launcher" 2>/dev/null || fail "Le lanceur tourne encore après l'arrêt."
 launcher=""
 
+# Game Mode: a full-screen browser replaces the desktop one, and closing it ends the
+# application. A fake Flatpak stands for the browser of SteamOS.
+readonly KIOSK="$WORK/kiosk"
+printf '#!/bin/sh\ncase "$1" in\n  info) exit 0 ;;\n  run) printf "%%s\\n" "$*" >>"%s"; sleep 4; exit 0 ;;\nesac\n' "$KIOSK" >"$WORK/bin/flatpak"
+chmod 755 "$WORK/bin/flatpak"
+BOTW_COMPANION_GAME_MODE=1 "$APPLICATION" --port "$PORT" &
+launcher=$!
+for ((attempt = 1; attempt <= 120; attempt++)); do
+  [[ -s "$KIOSK" ]] && ! kill -0 "$launcher" 2>/dev/null && break
+  sleep 0.25
+done
+! kill -0 "$launcher" 2>/dev/null || fail "Le mode Jeu n'a pas pris fin avec la fenêtre."
+launcher=""
+grep -E "run org.mozilla.firefox --kiosk --new-instance --profile [^ ]*botw-companion-kiosk http://127.0.0.1:$PORT/#session=" "$KIOSK" >/dev/null ||
+  fail "Commande plein écran inattendue : $(cat "$KIOSK")"
+for ((attempt = 1; attempt <= 40; attempt++)); do
+  request GET /api/version >/dev/null 2>&1 || break
+  sleep 0.25
+done
+! request GET /api/version >/dev/null 2>&1 || fail "Le serveur tourne encore après la fermeture de la fenêtre."
+
+: >"$KIOSK"
+printf '{' >"$DATA/botw-companion/launcher.json"
+! BOTW_COMPANION_GAME_MODE=1 "$APPLICATION" --port "$PORT" || fail "Une configuration invalide doit être signalée."
+grep -F "data:text/html" "$KIOSK" >/dev/null || fail "L'erreur n'est pas affichée dans le navigateur."
+rm -f "$DATA/botw-companion/launcher.json"
+echo "Mode Jeu validé avec un navigateur simulé."
+
 # Assisted update through the relay: replacement, failed restart and interruption.
 # The application replaces itself, as no earlier AppImage is published yet.
 if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
@@ -121,7 +149,7 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
       --root "$UPDATES" --package "$UPDATES/$NAME" --metadata "$UPDATES/$NAME.metadata.json" \
       --version "$VERSION" --runtime-version "$VERSION" --current-version "$VERSION" --digest "$digest" --size "$size" \
       --parent-pid 0 --application "$APPLICATION" --port "$PORT" --log "$UPDATES/installation.log" \
-      --release-url "https://github.com/Oxnight/botw-companion/releases/tag/v$VERSION"
+      --release-url "https://github.com/Oxnight/botw-companion/releases/tag/v$VERSION" "${@:2}"
   }
 
   stop_server() {
@@ -143,6 +171,13 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
   expect_state succeeded false "la mise à jour"
   [[ ! -e "$UPDATES/$NAME" ]] || fail "Le paquet installé n'a pas été nettoyé."
   stop_server
+
+  # Game Mode: the update is verified, then Steam restarts the application.
+  relay "$1" --verify-only || { cat "$UPDATES/installation.log" >&2; fail "La vérification seule a échoué."; }
+  expect_state succeeded false "la vérification seule"
+  grep -F "bibliothèque Steam" "$STATE" >/dev/null || fail "Le message du mode Jeu est absent."
+  sleep 2
+  ! request GET /api/version >/dev/null 2>&1 || fail "Le serveur de vérification tourne encore."
 
   ! BOTW_UPDATE_FORCE_RESTART_FAILURE=1 relay "$1" || fail "Un redémarrage raté doit être signalé."
   expect_state failed true "le redémarrage raté"
