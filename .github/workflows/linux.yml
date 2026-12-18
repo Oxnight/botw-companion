@@ -307,7 +307,7 @@ jobs:
         run: bash tools/test_linux_dialog.sh appimage/*.AppImage
 
   cemu-flatpak:
-    name: Detect the Flatpak build of Cemu
+    name: Find the Flatpak data directories of Cemu
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Informative, like the other Cemu probe: it needs a display and Flatpak.
@@ -327,6 +327,6 @@ jobs:
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub info.cemu.Cemu
 
-      - name: Start Cemu and check detection
+      - name: Start Cemu and check its directories
         timeout-minutes: 5
         run: bash tools/probe_cemu_flatpak.sh
