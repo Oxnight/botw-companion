@@ -228,3 +228,36 @@ jobs:
       - name: Start Cemu and check detection
         timeout-minutes: 10
         run: bash tools/probe_cemu_linux.sh
+
+  game-mode:
+    name: Game Mode with the real Firefox
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Informative from its first run: a hosted runner is not a Steam Deck, and
+    # Flatpak needs unprivileged user namespaces here.
+    continue-on-error: true
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BOTW-Companion-Linux-x86_64
+          path: appimage
+
+      - name: Install Firefox as SteamOS does
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y flatpak xvfb xdotool >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.mozilla.firefox
+
+      - name: Start the application as Game Mode does
+        timeout-minutes: 10
+        run: bash tools/test_linux_game_mode.sh appimage/*.AppImage

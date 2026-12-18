@@ -268,7 +268,7 @@ class DsuManager:
                 or not blocked_controllers()):
             return None
         return ("Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu "
-                "de BOTW Companion, puis rebranche la manette.")
+                "de BOTW Companion, puis rebranche la manette. Sur Steam Deck, fais-le une fois en mode Bureau.")
 
     def controllers(self, *, force: bool = False) -> list[dict]:
         with self._lock:

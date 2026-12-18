@@ -4,6 +4,7 @@
 set -euo pipefail
 
 TEST_MODE=0
+VERIFY_ONLY=0
 ROOT=""
 PACKAGE=""
 METADATA=""
@@ -25,6 +26,7 @@ LAUNCHED_PID=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --test-mode) TEST_MODE=1; shift ;;
+    --verify-only) VERIFY_ONLY=1; shift ;;
     --root) ROOT="$2"; shift 2 ;;
     --package) PACKAGE="$2"; shift 2 ;;
     --metadata) METADATA="$2"; shift 2 ;;
@@ -132,7 +134,7 @@ probe_version() {
 }
 
 launch_application() {
-  if [[ "$TEST_MODE" == "1" ]]; then
+  if [[ "$TEST_MODE" == "1" || "$VERIFY_ONLY" == "1" ]]; then
     "$APPLICATION" --server --port "$PORT" --sans-navigateur >>"$LOG" 2>&1 &
   else
     nohup "$APPLICATION" --port "$PORT" >>"$LOG" 2>&1 &
@@ -160,13 +162,19 @@ stop_new_application() {
   fi
 }
 
+# Reopen the application after a failure, unless Steam has to do it.
+reopen_application() {
+  [[ "$VERIFY_ONLY" == "1" ]] || launch_application
+}
+
 restore_backup() {
   [[ -f "$BACKUP" ]] || return 1
   stop_new_application
   mv -f "$BACKUP" "$APPLICATION" || return 1
   SWAPPED=0
   launch_application
-  wait_for_version "$ORIGINAL_RUNTIME_VERSION"
+  wait_for_version "$ORIGINAL_RUNTIME_VERSION" || return 1
+  [[ "$VERIFY_ONLY" == "0" ]] || stop_new_application
 }
 
 cleanup() {
@@ -189,7 +197,7 @@ finish_relay() {
       if (( SWAPPED == 1 )); then
         restore_backup
       else
-        launch_application
+        reopen_application
       fi
       write_state failed "Le relais Linux a été interrompu. L’application actuelle est conservée." true false
     fi
@@ -206,7 +214,7 @@ trap 'exit 143' TERM
 abandon() {
   local message="$1" code="$2"
   write_state failed "$message" true false
-  launch_application || true
+  reopen_application || true
   exit "$code"
 }
 
@@ -225,7 +233,7 @@ PARENT_STOPPED=1
   abandon "L’empreinte du paquet téléchargé ne correspond plus." 6
 metadata="$(tr -d ' \n' <"$METADATA")"
 [[ "$metadata" == *'"ready":true'* && "$metadata" == *"\"version\":\"$VERSION\""* &&
-  "$metadata" == *"\"filename\":\"$EXPECTED_NAME\""* && "$metadata" == *"\"size\":$SIZE"[,}]* &&
+  "$metadata" == *"\"filename\":\"$EXPECTED_NAME\""* && ("$metadata" == *"\"size\":$SIZE,"* || "$metadata" == *"\"size\":$SIZE}"*) &&
   "$metadata" == *"\"digest\":\"sha256:$DIGEST\""* ]] ||
   abandon "Les métadonnées locales de la mise à jour ne sont plus valides." 7
 [[ -f "$APPLICATION" && -w "$(dirname "$APPLICATION")" ]] ||
@@ -254,7 +262,12 @@ fi
 launch_application
 if probe_version; then
   COMMITTED=1
-  write_state succeeded "BOTW Companion a été mis à jour et redémarré." false false
+  if [[ "$VERIFY_ONLY" == "1" ]]; then
+    stop_new_application
+    write_state succeeded "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam." false false
+  else
+    write_state succeeded "BOTW Companion a été mis à jour et redémarré." false false
+  fi
   # An interrupted earlier update can leave copies next to the application.
   rm -f "$APPLICATION".backup-* "$APPLICATION".new-* "$PACKAGE" "$METADATA" || true
   exit 0

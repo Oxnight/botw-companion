@@ -18,8 +18,8 @@ async function assertLocalizedLayout(page) {
   });
   try {
     await routeBody.evaluate(element => {element.hidden = false;});
-    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-      await page.setViewportSize({width, height: viewport.height});
+    for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({width, height: width === 1280 ? 800 : viewport.height});
       const result = await page.evaluate(async () => {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const overflow = [...document.querySelectorAll(

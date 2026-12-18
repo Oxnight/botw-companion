@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 from pathlib import Path
@@ -24,7 +25,7 @@ from .lifecycle import (
 from .linux_desktop import APPLICATION_ID, REMOVE_OPTION, install_menu_entry, remove_menu_entry
 from .linux_permissions import ALLOW_OPTION, allow_controllers
 from .platforms import companion_data_dir
-from .platforms.linux import external_environment, is_extracted
+from .platforms.linux import external_environment, is_extracted, is_game_mode
 
 
 DEFAULT_PORT = 8765
@@ -163,6 +164,82 @@ def open_default_browser(url: str, *, which=shutil.which, popen=subprocess.Popen
     return True
 
 
+def _firefox(profile: Path, url: str) -> list[str]:
+    return ["--kiosk", "--new-instance", "--profile", str(profile), url]
+
+
+def _chromium(profile: Path, url: str) -> list[str]:
+    return ["--kiosk", f"--user-data-dir={profile}", "--no-first-run", url]
+
+
+# Browsers that Game Mode can show full screen, in order of preference. Each one
+# gets its own profile and a new instance: a browser that is already open would
+# take the address and end the command at once, and the application would stop.
+KIOSK_BROWSERS = (
+    ("flatpak", "org.mozilla.firefox", _firefox),
+    ("flatpak", "org.chromium.Chromium", _chromium),
+    ("flatpak", "com.google.Chrome", _chromium),
+    ("native", "firefox", _firefox),
+    ("native", "chromium", _chromium),
+    ("native", "google-chrome", _chromium),
+)
+
+
+def kiosk_command(url: str, config: Mapping[str, object], *, which=shutil.which,
+                  run=subprocess.run, home: Path | None = None,
+                  data_root: Path | None = None) -> list[str] | None:
+    """The command that shows the page full screen, or None without a browser."""
+    custom = config.get("browser_command")
+    if isinstance(custom, list) and custom and all(isinstance(item, str) for item in custom):
+        return [item.replace("{url}", url) for item in custom]
+    root = Path.home() if home is None else home
+    support = companion_data_dir(system="Linux") if data_root is None else data_root
+    flatpak = which("flatpak")
+    for kind, name, arguments in KIOSK_BROWSERS:
+        if kind == "flatpak":
+            if not flatpak:
+                continue
+            installed = run([flatpak, "info", name], check=False, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, env=external_environment(os.environ))
+            if installed.returncode != 0:
+                continue
+            # The data directory of a Flatpak application is the one place it can always write.
+            profile = root / ".var" / "app" / name / "data" / "botw-companion-kiosk"
+            command = [flatpak, "run", name, *arguments(profile, url)]
+        elif which(name):
+            profile = support / "kiosk-profile" / name
+            command = [which(name), *arguments(profile, url)]
+        else:
+            continue
+        try:
+            profile.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        return command
+    return None
+
+
+def open_kiosk_browser(url: str, config: Mapping[str, object], *, which=shutil.which,
+                       run=subprocess.run, popen=subprocess.Popen):
+    """Start the full-screen browser of Game Mode; the caller waits for it."""
+    command = kiosk_command(url, config, which=which, run=run)
+    if command is None:
+        return None
+    return popen(command, env=external_environment(os.environ), stdin=subprocess.DEVNULL,
+                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def show_error_page(message: str, config: Mapping[str, object], *, opener=open_kiosk_browser):
+    """Game Mode has no dialog box: the error becomes a page in the browser."""
+    page = (
+        '<!doctype html><meta charset="utf-8"><title>BOTW Companion</title>'
+        '<body style="font:28px sans-serif;margin:3em;background:#111;color:#eee">'
+        f'<h1>BOTW Companion</h1><pre style="white-space:pre-wrap">{html.escape(message)}</pre>'
+    )
+    # A data address needs no read access to any file, even inside a Flatpak sandbox.
+    return opener("data:text/html;charset=utf-8," + quote(page), config)
+
+
 def show_error(message: str, *, which=shutil.which, runner=subprocess.run) -> None:
     for program, arguments in (
         ("zenity", ["--error", "--title=BOTW Companion", "--no-markup", f"--text={message}"]),
@@ -204,14 +281,28 @@ def standalone_executable(executable: Path, environ: Mapping[str, str], data_roo
     return copy / executable.relative_to(source)
 
 
-def serve_until_stopped(process) -> int:
+def stop_all(*processes) -> None:
+    for process in processes:
+        if process is not None and process.poll() is None:
+            process.terminate()
+
+
+def serve_until_stopped(process, window=None) -> int:
     # An AppImage stays mounted only while its first process runs, so the
-    # launcher waits for the server and passes on the end of the session.
+    # launcher waits for the server and passes on the end of the session. In
+    # Game Mode, closing the full-screen browser ends the application.
     for name in ("SIGTERM", "SIGINT", "SIGHUP"):
         signum = getattr(signal, name, None)
         if signum is not None:
-            signal.signal(signum, lambda *_args: process.terminate())
-    return process.wait()
+            signal.signal(signum, lambda *_args: stop_all(process, window))
+    while window is not None and process.poll() is None:
+        if window.poll() is not None:
+            stop_all(process)
+            break
+        time.sleep(0.5)
+    code = process.wait()
+    stop_all(window)
+    return code
 
 
 def run(*, config_path: Path | None = None,
@@ -220,6 +311,8 @@ def run(*, config_path: Path | None = None,
         browser=open_default_browser,
         popen=subprocess.Popen,
         frozen: bool | None = None,
+        game_mode: bool | None = None,
+        kiosk=open_kiosk_browser,
         wait=serve_until_stopped) -> int:
     data_root = companion_data_dir(system="Linux")
     config = load_config(config_path or data_root / "launcher.json")
@@ -255,9 +348,17 @@ def run(*, config_path: Path | None = None,
         frozen=packaged,
     )
     identity = wait_until_ready(port, __version__, process, probe=probe)
-    if not await_browser_handoff(port, identity):
+    window = None
+    if (is_game_mode(os.environ) if game_mode is None else game_mode):
+        window = kiosk(authenticated_browser_url(port, identity), config)
+        if window is None:
+            process.terminate()
+            raise LauncherError(
+                "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau."
+            )
+    elif not await_browser_handoff(port, identity):
         browser(authenticated_browser_url(port, identity))
-    return wait(process)
+    return wait(process, window)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -269,6 +370,7 @@ def main(argv: list[str] | None = None) -> int:
     args, unknown = parser.parse_known_args(argv)
     data_root = companion_data_dir(system="Linux")
     log_path = data_root / "launcher.log"
+    game_mode = is_game_mode(os.environ)
     try:
         if unknown:
             raise LauncherError(f"Option de lancement inconnue : {unknown[0]}")
@@ -291,7 +393,13 @@ def main(argv: list[str] | None = None) -> int:
                 logger.exception("Échec du lanceur Linux")
                 raise
     except Exception as exc:
-        show_error(launcher_error(exc, log_path, known=isinstance(exc, LauncherError)))
+        message = launcher_error(exc, log_path, known=isinstance(exc, LauncherError))
+        window = show_error_page(message, {}) if game_mode else None
+        if window is not None:
+            # Leaving now would make Steam close the window at once.
+            window.wait()
+        else:
+            show_error(message)
         return 1
 
 

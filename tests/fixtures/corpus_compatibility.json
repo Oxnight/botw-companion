@@ -51977,7 +51977,7 @@
     "Configuration Linux invalide",
     "La configuration Linux doit être un objet JSON",
     "Cette application est réservée aux ordinateurs x86_64.",
-    "Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu de BOTW Companion, puis rebranche la manette.",
+    "Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu de BOTW Companion, puis rebranche la manette. Sur Steam Deck, fais-le une fois en mode Bureau.",
     "Autorisation impossible : pkexec est absent de ce système.",
     "L’autorisation des manettes a été refusée ou a échoué.",
     "L’installation assistée est disponible uniquement dans l’AppImage Linux x86_64.",
@@ -51994,7 +51994,9 @@
     "Le dossier de l’application n’est pas modifiable. Déplace l’AppImage dans ton dossier personnel.",
     "La nouvelle application n’a pas passé les contrôles avant installation.",
     "La version actuelle n’a pas pu être sauvegardée.",
-    "Le remplacement a échoué. L’application actuelle est conservée."
+    "Le remplacement a échoué. L’application actuelle est conservée.",
+    "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau.",
+    "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

@@ -17,7 +17,7 @@ import time
 import uuid
 
 from .platforms import companion_data_dir
-from .platforms.linux import external_environment, is_extracted
+from .platforms.linux import external_environment, is_extracted, is_game_mode
 from .persistence import atomic_write_json, read_json
 from .update_downloads import UpdateInstallCandidate
 from .versioning import ReleaseVersion, CURRENT_VERSION
@@ -242,6 +242,10 @@ class LinuxUpdateInstaller:
             "--log", str(log_path.resolve()),
             "--release-url", candidate.release_url,
         ]
+        if is_game_mode(os.environ):
+            # Steam owns the running application: it is verified, then left for a
+            # restart from the Library.
+            command.append("--verify-only")
         try:
             self._process = self.popen(
                 command,

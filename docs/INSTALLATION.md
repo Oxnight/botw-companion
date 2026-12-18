@@ -64,6 +64,34 @@ no installation: allow it to be executed, then open it. It adds its entry to the
 application menu, where **Remove from the menu** takes it back without deleting
 your data. Without FUSE, start it with `--appimage-extract-and-run`.
 
+### Steam Deck
+
+The Game Mode behaviour below follows community reports and tests with a
+simulated browser; it has not been tried on a real Steam Deck.
+
+1. In Desktop Mode, install Firefox from Discover if it is not there. Game Mode
+   shows the page in a browser, and without one it cannot even display an error.
+2. Copy the AppImage to your home folder and open it once.
+3. Right-click **BOTW Companion** in the application menu and choose
+   **Add to Steam**.
+4. In Game Mode, start it from the Library. The page opens full screen in its own
+   browser profile; closing that window ends the application.
+5. In the shortcut's controller settings, choose *Gamepad with Mouse Trackpad*
+   (or use the touch screen) to point at the page.
+
+To use another browser, add `"browser_command": ["flatpak", "run", "org.example.Browser",
+"--kiosk", "{url}"]` to `launcher.json` in the data folder. When the Game Mode
+detection is wrong, set `BOTW_COMPANION_GAME_MODE` to `1` or `0` in the shortcut's
+launch options. Startup errors appear as a page in the same browser; the log is
+`launcher.log` in the data folder.
+
+An assisted update installs and checks the new version, then asks you to start it
+again from the Library. Reading the built-in motion sensors of the Steam Deck has
+not been verified; motion controls use Joy-Con and other controllers as on the
+other systems. Valve's own rules usually allow access to those controllers
+already; if **Allow controllers** asks for a password you have not set, run
+`passwd` in a terminal of Desktop Mode first.
+
 ## Updating
 
 BOTW Companion briefly checks GitHub Releases at startup. When a newer
