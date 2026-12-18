@@ -261,3 +261,21 @@ jobs:
       - name: Start the application as Game Mode does
         timeout-minutes: 10
         run: bash tools/test_linux_game_mode.sh appimage/*.AppImage
+
+  virtual-controller:
+    name: Probe a virtual controller
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Informative: it only reports whether a hosted runner can simulate a
+    # Nintendo controller, which decides how much of the motion path CI can test.
+    continue-on-error: true
+    steps:
+      - name: Look for the kernel pieces
+        run: |
+          uname -r
+          sudo modprobe uhid && echo "uhid chargé" || echo "uhid indisponible"
+          ls -l /dev/uhid || true
+          sudo modprobe hid_nintendo && echo "hid_nintendo chargé" || echo "hid_nintendo indisponible"
+          lsmod | grep -E "uhid|hid_nintendo" || true
+          ls /sys/bus/hid/drivers 2>/dev/null | head -20 || true
+          test -c /dev/uhid

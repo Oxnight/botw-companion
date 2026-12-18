@@ -51996,7 +51996,9 @@
     "La version actuelle n’a pas pu être sauvegardée.",
     "Le remplacement a échoué. L’application actuelle est conservée.",
     "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau.",
-    "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam."
+    "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam.",
+    "Steam capte les manettes avant le Companion. Dans les paramètres Manette de Steam, désactive Steam Input pour ce type de manette, puis rebranche-la.",
+    "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, rebranche-la, puis réessaie."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

@@ -13,7 +13,10 @@ import time
 import zlib
 
 from ..platforms import companion_data_dir, platform_label
-from ..platforms.linux import blocked_controllers, external_environment
+from ..platforms.linux import (
+    STEAM_VIRTUAL_GAMEPAD, blocked_controllers, external_environment, kernel_driven_controllers,
+    process_names,
+)
 from .windows_runtime import signal_stop_event
 
 
@@ -270,6 +273,22 @@ class DsuManager:
         return ("Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu "
                 "de BOTW Companion, puis rebranche la manette. Sur Steam Deck, fais-le une fois en mode Bureau.")
 
+    def _controller_hint(self) -> str | None:
+        """Why no controller exposes motion, when Linux is known to hide it."""
+        controllers = self.controllers() if self.system == "Linux" else []
+        if self.system != "Linux" or any(item["compatible"] for item in controllers):
+            return None
+        steam_only = controllers and all(
+            (item["vendor_id"], item["product_id"]) == STEAM_VIRTUAL_GAMEPAD for item in controllers)
+        if steam_only and "steam" in process_names():
+            return ("Steam capte les manettes avant le Companion. Dans les paramètres Manette de Steam, "
+                    "désactive Steam Input pour ce type de manette, puis rebranche-la.")
+        if kernel_driven_controllers():
+            return ("Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son "
+                    "gyroscope. Autorise les manettes depuis le menu de BOTW Companion, "
+                    "rebranche-la, puis réessaie.")
+        return None
+
     def controllers(self, *, force: bool = False) -> list[dict]:
         with self._lock:
             if self._refresh_process():
@@ -323,6 +342,8 @@ class DsuManager:
                     state, label, message = "unavailable", "DSU indisponible", availability_error
                 elif access_error := self._access_error():
                     state, label, message = "unavailable", "DSU indisponible", access_error
+                elif hint := self._controller_hint():
+                    state, label, message = "off", "Gyroscope désactivé", hint
                 else:
                     state, label, message = (
                         "off", "Gyroscope désactivé",

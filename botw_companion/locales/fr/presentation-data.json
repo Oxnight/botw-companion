@@ -12637,6 +12637,8 @@
     "Une erreur inattendue s’est produite. Consulte le journal pour les détails.": "Une erreur inattendue s’est produite. Consulte le journal pour les détails.",
     "Configuration macOS invalide": "Configuration macOS invalide",
     "Configuration Linux invalide": "Configuration Linux invalide",
+    "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, rebranche-la, puis réessaie.": "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, rebranche-la, puis réessaie.",
+    "Steam capte les manettes avant le Companion. Dans les paramètres Manette de Steam, désactive Steam Input pour ce type de manette, puis rebranche-la.": "Steam capte les manettes avant le Companion. Dans les paramètres Manette de Steam, désactive Steam Input pour ce type de manette, puis rebranche-la.",
     "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam.": "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam.",
     "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau.": "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau.",
     "L’installation assistée est disponible uniquement dans l’AppImage Linux x86_64.": "L’installation assistée est disponible uniquement dans l’AppImage Linux x86_64.",

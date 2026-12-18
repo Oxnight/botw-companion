@@ -31,6 +31,15 @@ Nintendo devices in `/etc/udev/rules.d/70-botw-companion-controllers.rules`;
 delete that file to revoke it. Reading Joy-Con motion on Linux has not yet been
 checked on real hardware.
 
+If the motion page names **Steam Input**, Steam has taken the controller and
+shows a virtual gamepad without motion: turn off Steam Input for that type of
+controller in the Controller settings of Steam, or close Steam, then reconnect
+the controller. If it names **hid_nintendo**, the kernel driver handles the
+controller; allow controllers as above and reconnect it. As a last resort,
+unload the driver with `sudo modprobe -r hid_nintendo` to test, and blacklist it
+only if nothing else relies on it. Both messages come from community reports and
+have not been confirmed with a real controller.
+
 ## In the emulator
 
 Configure a Cemuhook/DSU motion source with:
