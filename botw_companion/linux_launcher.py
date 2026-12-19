@@ -22,10 +22,11 @@ from .lifecycle import (
     loopback_port_available as port_available,
     open_loopback, probe_companion_server, resolve_loopback_startup,
 )
-from .linux_desktop import APPLICATION_ID, REMOVE_OPTION, install_menu_entry, remove_menu_entry
+from .linux_desktop import UNINSTALL_OPTION
+from .linux_installer import set_up, uninstall
 from .linux_permissions import ALLOW_OPTION, allow_controllers
 from .platforms import companion_data_dir
-from .platforms.linux import external_environment, is_extracted, is_game_mode
+from .platforms.linux import external_environment, is_extracted, is_game_mode, restart_environment
 
 
 DEFAULT_PORT = 8765
@@ -255,16 +256,17 @@ def show_error(message: str, *, which=shutil.which, runner=subprocess.run) -> No
         print(message, file=sys.stderr)
 
 
-def register_application(environ: Mapping[str, str], logger) -> None:
-    """Register an AppImage in the desktop menu; a failure never blocks a launch."""
-    application, mounted = environ.get("APPIMAGE"), environ.get("APPDIR")
-    if not application or not mounted:
-        return
-    try:
-        install_menu_entry(Path(application), Path(mounted) / f"{APPLICATION_ID}.png",
-                           extracted=is_extracted(environ))
-    except OSError:
-        logger.warning("Entrée de menu non créée", exc_info=True)
+def restart_installed(application: Path, arguments: list[str], *, execute=os.execve) -> None:
+    """Replace this process with the installed copy, which then owns the session."""
+    execute(str(application), [str(application), *arguments], restart_environment(os.environ))
+
+
+def stop_running_instance(port: int = DEFAULT_PORT, *, probe=probe_companion_server) -> None:
+    identity = probe(port, timeout=0.5)
+    if identity is not None:
+        token = identity.get("session_token")
+        if request_shutdown(port, token if isinstance(token, str) else None):
+            wait_until_stopped(port, probe=probe)
 
 
 def standalone_executable(executable: Path, environ: Mapping[str, str], data_root: Path) -> Path:
@@ -322,7 +324,13 @@ def run(*, config_path: Path | None = None,
     identity, available = resolve_loopback_startup(port, probe=probe, available=port_available)
     if identity is not None:
         if identity.get("version") == __version__:
-            browser(authenticated_browser_url(port, identity))
+            url = authenticated_browser_url(port, identity)
+            if is_game_mode(os.environ) if game_mode is None else game_mode:
+                window = kiosk(url, config)
+                if window is not None:
+                    window.wait()
+                    return 0
+            browser(url)
             return 0
         token = identity.get("session_token")
         if not request_shutdown(
@@ -365,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--port", type=int)
-    parser.add_argument(REMOVE_OPTION, dest="remove_entry", action="store_true")
+    parser.add_argument(UNINSTALL_OPTION, dest="uninstall", action="store_true")
     parser.add_argument(ALLOW_OPTION, dest="allow_controllers", action="store_true")
     args, unknown = parser.parse_known_args(argv)
     data_root = companion_data_dir(system="Linux")
@@ -374,8 +382,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if unknown:
             raise LauncherError(f"Option de lancement inconnue : {unknown[0]}")
-        if args.remove_entry:
-            remove_menu_entry()
+        if args.uninstall:
+            port = args.port or int(load_config(data_root / "launcher.json").get("port", DEFAULT_PORT))
+            uninstall(os.environ, data_root, stop=lambda: stop_running_instance(port))
             return 0
         if args.allow_controllers:
             try:
@@ -387,8 +396,10 @@ def main(argv: list[str] | None = None) -> int:
         with launcher_log(log_path, __name__) as logger:
             logger.info("Lancement de BOTW Companion %s", __version__)
             try:
-                register_application(os.environ, logger)
-                return run(config_path=args.config, port_override=args.port)
+                installed = set_up(os.environ, data_root, game_mode=game_mode, logger=logger)
+                if installed is not None:
+                    restart_installed(installed, sys.argv[1:] if argv is None else argv)
+                return run(config_path=args.config, port_override=args.port, game_mode=game_mode)
             except Exception:
                 logger.exception("Échec du lanceur Linux")
                 raise

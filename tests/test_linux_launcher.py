@@ -3,7 +3,6 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from botw_companion import linux_launcher
 from botw_companion.linux_app import _server_arguments
 from botw_companion.linux_desktop import (
     desktop_entry,
@@ -17,7 +16,7 @@ from botw_companion.linux_launcher import (
     external_environment,
     load_config,
     open_default_browser,
-    register_application,
+    restart_installed,
     kiosk_command,
     serve_until_stopped,
     show_error,
@@ -73,6 +72,16 @@ class LinuxLauncherTests(unittest.TestCase):
             self.assertTrue(copy.is_relative_to(root / "data"))
             mounted = {"APPDIR": str(root / ".mount_BOTW")}
             self.assertEqual(standalone_executable(executable, mounted, root / "data"), executable)
+
+    def test_the_installed_copy_takes_over_with_a_clean_environment(self):
+        calls = []
+        with patch.dict("os.environ", {"APPIMAGE": "/download", "APPDIR": "/mount"}):
+            restart_installed(Path("/home/a/Applications/B.AppImage"), ["--port", "9000"],
+                              execute=lambda *values: calls.append(values))
+        path, arguments, environment = calls[0]
+        self.assertEqual(arguments, [path, "--port", "9000"])
+        self.assertNotIn("APPIMAGE", environment)
+        self.assertNotIn("APPDIR", environment)
 
     def test_server_arguments_keep_the_emulator_watcher(self):
         self.assertEqual(
@@ -179,13 +188,6 @@ class LinuxMenuEntryTests(unittest.TestCase):
         content = desktop_entry(Path("/opt/a b/100%/BOTW.AppImage"))
         self.assertIn('Exec="', content)
         self.assertIn("100%%", content)
-
-    def test_only_an_appimage_is_registered(self):
-        with patch.object(linux_launcher, "install_menu_entry") as install:
-            register_application({}, None)
-            install.assert_not_called()
-            register_application({"APPIMAGE": "/a.AppImage", "APPDIR": "/mount"}, None)
-            install.assert_called_once()
 
 
 if __name__ == "__main__":

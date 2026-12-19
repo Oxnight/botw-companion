@@ -7,7 +7,8 @@ import unittest
 
 from botw_companion.i18n.presentation import translate_text
 from botw_companion.linux_desktop import desktop_entry
-from botw_companion.linux_updates import LinuxUpdateError, LinuxUpdateInstaller, _relay_environment
+from botw_companion.platforms.linux import restart_environment
+from botw_companion.linux_updates import LinuxUpdateError, LinuxUpdateInstaller
 from botw_companion.update_downloads import DownloadTarget, UpdateInstallCandidate
 from botw_companion.updates import UpdateChecker
 from botw_companion.versioning import CURRENT_VERSION, ReleaseVersion
@@ -80,14 +81,14 @@ class LinuxUpdateInstallerTests(unittest.TestCase):
         self.assertEqual(self.commands, [])
 
     def test_relay_does_not_inherit_the_old_appimage(self):
-        environment = _relay_environment({
+        environment = restart_environment({
             "APPIMAGE": "/a", "APPDIR": "/m", "_PYI_APPLICATION_HOME_DIR": "/x",
             "DISPLAY": ":0", "APPIMAGE_EXTRACT_AND_RUN": "1",
         })
         self.assertEqual(environment, {"DISPLAY": ":0", "APPIMAGE_EXTRACT_AND_RUN": "1"})
 
     def test_a_launch_without_fuse_is_repeated_without_fuse(self):
-        environment = _relay_environment({"APPDIR": "/tmp/appimage_extracted_0123"})
+        environment = restart_environment({"APPDIR": "/tmp/appimage_extracted_0123"})
         self.assertEqual(environment, {"APPIMAGE_EXTRACT_AND_RUN": "1"})
         # A Linux path keeps its slashes when this test runs on Windows.
         content = desktop_entry(PurePosixPath("/a.AppImage"), extracted=True)
