@@ -287,14 +287,14 @@ def audit() -> list[str]:
             "## Before you start", "## Verify your changes", "## Pull requests",
             "docs/DEVELOPMENT.md",
         ),
-        "docs/INSTALLATION.md": ("## Windows", "## macOS Apple Silicon", "## Updating"),
-        "docs/DSU.md": ("127.0.0.1", "26760", "## In the emulator"),
+        "docs/INSTALLATION.md": ("## Windows", "## macOS Apple Silicon", "## Linux x86_64", "## Updating"),
+        "docs/DSU.md": ("127.0.0.1", "26760", "## Linux controller access", "## In the emulator"),
         "docs/TROUBLESHOOTING.md": (
             "## No save was detected", "## DSU motion controls do not work",
         ),
         "docs/DEVELOPMENT.md": (
             "## Python tests and audits", "## Building for Windows x64",
-            "## Building for macOS Apple Silicon",
+            "## Building for macOS Apple Silicon", "## Building for Linux x86_64",
         ),
         "docs/UPDATE_SECURITY.md": (
             "## Trusted inputs", "## Release pipeline threats",

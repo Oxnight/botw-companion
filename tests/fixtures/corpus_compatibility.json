@@ -52009,7 +52009,8 @@
     "BOTW Companion a été désinstallé.",
     "L’installation a échoué. L’application va s’ouvrir sans être installée.",
     "Connexion HTTPS GitHub vérifiée depuis l'application Linux",
-    "Tu peux fermer cet onglet. Relance BOTW Companion de la même façon que tu l’as ouvert."
+    "Tu peux fermer cet onglet. Relance BOTW Companion de la même façon que tu l’as ouvert.",
+    "Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu de BOTW Companion, ou lance l’AppImage avec --autoriser-manettes, puis rebranche la manette. Sur Steam Deck, fais-le une fois en mode Bureau."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

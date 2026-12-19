@@ -5,7 +5,7 @@ body:
     id: environment
     attributes:
       label: Application and environment
-      description: App version, Windows/macOS version, browser, selected language, and installer or source launch.
+      description: App version, Windows or macOS version or Linux distribution and desktop (or Steam Deck mode), browser, selected language, and installer, AppImage or source launch.
     validations:
       required: true
   - type: textarea

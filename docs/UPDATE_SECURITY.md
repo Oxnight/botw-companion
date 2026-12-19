@@ -48,7 +48,7 @@ same asset; changed validators restart the transfer. Invalid or incomplete
 packages never become installable. Space checks and server locks bound download
 and installation handoffs.
 
-Both platform coordinators verify ready-state metadata, paths, size, and digest
+Every platform coordinator verifies ready-state metadata, paths, size, and digest
 before installation. Windows repeats verification in its detached relay, runs
 the per-user Setup assistant without forced application shutdown or OS restart,
 and checks the relaunched version. Failure retains the installer and logs.

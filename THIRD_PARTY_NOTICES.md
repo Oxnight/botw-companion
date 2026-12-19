@@ -8,7 +8,7 @@ editorial sources are listed separately in
 
 ### CPython 3.12
 
-The Windows and macOS applications include a CPython 3.12 runtime. Python is
+The Windows, macOS, and Linux applications include a CPython 3.12 runtime. Python is
 distributed under the Python Software Foundation License Version 2 and includes
 material governed by the notices reproduced in the complete official text:
 [`licenses/PYTHON-3.12.txt`](licenses/PYTHON-3.12.txt).

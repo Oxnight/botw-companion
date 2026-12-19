@@ -67,8 +67,9 @@ For interface changes, also run the browser tests described in
 [the development guide](docs/DEVELOPMENT.md#browser-tests).
 
 Windows changes must remain compatible with Windows 10/11 x64. macOS changes
-must target macOS 14 or later on Apple Silicon. GitHub Actions builds and tests
-the native installers.
+must target macOS 14 or later on Apple Silicon. Linux changes must run on x86_64
+with glibc 2.28 or later, whatever the distribution. GitHub Actions builds and
+tests the native packages.
 
 ## Pull requests
 
@@ -83,7 +84,7 @@ submitting, confirm that:
 - all tests pass;
 - the commit contains no build output, logs, or personal files;
 - the documentation matches the behavior;
-- both supported platforms were considered;
+- the three supported platforms were considered;
 - licenses were reviewed when a resource or tool was added.
 
 By contributing, you confirm that you have the right to provide the change

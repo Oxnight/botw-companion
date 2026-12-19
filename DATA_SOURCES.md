@@ -18,7 +18,7 @@ content. It grants no rights to third-party trademarks, data, or assets.
 | Zelda Dungeon | Checks for routes, chests, Koroks, bosses, and quests | [Zelda Dungeon](https://www.zeldadungeon.net/breath-of-the-wild-walkthrough/). Used as a factual reference; no article, media, or program is bundled. |
 | Palais de Zelda | French terminology and cross-checks | [Palais de Zelda](https://www.palaiszelda.com/breathofthewild/). Names and facts were normalized; no page, image, or program is bundled. |
 | Nintendo | Official terminology and game rules | [Official game page](https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/). Factual reference only. |
-| Application icons | Windows ICO and macOS ICNS | Artwork stored in `windows/` and `macos/`. The maintainer holds the rights to this artwork; its authoring sources are not included. |
+| Application icons | Windows ICO and macOS ICNS; the Linux package uses an image from the ICNS | Artwork stored in `windows/` and `macos/`. The maintainer holds the rights to this artwork; its authoring sources are not included. |
 | Installer artwork | Windows wizard images and the macOS disk image background | Project artwork rendered by `tools/build_installer_art.cjs` from original shapes and the application icon above, whose terms it inherits. Stored in `windows/installer/` and `macos/dmg/`. Text is drawn with fonts of the build machine; no font file is bundled. |
 
 Offline guides are original project summaries. Their records retain source

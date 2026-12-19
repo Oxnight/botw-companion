@@ -67,6 +67,7 @@ Personal data is stored outside the application:
 ```text
 Windows: %LOCALAPPDATA%\BOTW Companion
 macOS:   ~/Library/Application Support/BOTW Companion
+Linux:   ~/.local/share/botw-companion
 ```
 
 Upgrades and uninstallations leave this data in place. See
