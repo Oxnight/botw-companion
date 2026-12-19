@@ -54,8 +54,15 @@ for desktop in GNOME KDE; do
     echo "assistant affiché par : ${found:-aucune fenêtre}"
     pkill -x zenity || true
     pkill -x kdialog || true
-    sleep 2
-    pkill -f "BOTW Companion.*18783" || true
+    sleep 3
+    # The runtime does not pass a signal on: stop the launcher itself, by its identifier.
+    for child in $(pgrep -P "$launcher"); do
+      kill -TERM "$child" 2>/dev/null || true
+    done
+    for ((attempt = 1; attempt <= 20; attempt++)); do
+      kill -0 "$launcher" 2>/dev/null || break
+      sleep 0.5
+    done
     [[ "$found" == "$2" ]]
   ' "$APPLICATION" "$WORK" "$([[ "$desktop" == KDE ]] && echo kdialog || echo zenity)"
 done

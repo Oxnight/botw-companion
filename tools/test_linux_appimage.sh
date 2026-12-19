@@ -275,4 +275,5 @@ fi
 "$APPLICATION" --desinstaller
 [[ ! -e "$ENTRY" ]] || fail "L'entrée de menu n'a pas été retirée."
 [[ -d "$DATA/botw-companion" ]] || fail "Les données personnelles ont disparu."
-echo "AppImage validée : $(. /etc/os-release && echo "$PRETTY_NAME")"
+# A new shell reads os-release: it defines names that this script already uses.
+echo "AppImage validée : $(bash -c '. /etc/os-release && echo "$PRETTY_NAME"')"
