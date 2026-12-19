@@ -29,6 +29,7 @@ download() {
   echo "$digest  $destination" | sha256sum --check --quiet
 }
 
+"$PYTHON" -c 'import tkinter' || { echo "Tk est absent de ce Python : la fenêtre d'installation manquerait." >&2; exit 1; }
 rm -rf "$PROJECT_ROOT/dist" "$APPDIR"
 mkdir -p "$BUILD_ROOT"
 if [[ ! -x "$BUILD_PYTHON" ]]; then
@@ -43,6 +44,8 @@ env PYTHON="$PYTHON" "$PROJECT_ROOT/tools/build_joycon_dsu_linux.sh"
 cd "$PROJECT_ROOT"
 "$BUILD_PYTHON" -m PyInstaller --noconfirm --clean "$SPEC_PATH"
 [[ -x "$APPLICATION/BOTW Companion" ]] || { echo "L'application Linux n'a pas été produite." >&2; exit 1; }
+
+[[ -n "$(find "$INTERNAL" -name '_tkinter*.so')" ]] || { echo "Tk absent de l'application Linux." >&2; exit 1; }
 
 # PyInstaller may rewrite binaries, so the manifest describes the packaged ones.
 readonly PACKAGED_DSU="$INTERNAL/botw_companion/dsu/linux"
@@ -73,7 +76,7 @@ while IFS= read -r library; do
 done < <(find "$INTERNAL" -maxdepth 1 \( -name '*.so' -o -name '*.so.*' \))
 
 for document in LICENSE THIRD_PARTY_NOTICES.md DATA_SOURCES.md PRIVACY.md SECURITY.md \
-  licenses/PYTHON-3.12.txt licenses/SDL3-3.4.14.txt licenses/CERTIFI-MPL-2.0.txt licenses/APPIMAGE-RUNTIME.txt; do
+  licenses/PYTHON-3.12.txt licenses/SDL3-3.4.14.txt licenses/CERTIFI-MPL-2.0.txt licenses/APPIMAGE-RUNTIME.txt licenses/TCL-TK.txt; do
   [[ -f "$INTERNAL/$document" ]] || { echo "Document absent de l'application Linux : $document" >&2; exit 1; }
 done
 

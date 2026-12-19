@@ -101,8 +101,9 @@ done
 ! kill -0 "$launcher" 2>/dev/null || fail "Le lanceur tourne encore après l'arrêt."
 launcher=""
 
-# First-launch assistant, with a fake dialog tool that answers like a player: English,
-# installation with a desktop shortcut, then uninstallation.
+# First-launch assistant where the window cannot open (no display server answers), with a
+# fake dialog tool that answers like a player: English, installation with a desktop
+# shortcut, then uninstallation. tools/test_linux_wizard.sh checks the window itself.
 readonly WIZARD="$WORK/wizard"
 mkdir -p "$WIZARD/home/Desktop" "$WIZARD/bin"
 cat >"$WIZARD/bin/zenity" <<'ZENITY'
@@ -115,7 +116,7 @@ exit 0
 ZENITY
 chmod 755 "$WIZARD/bin/zenity"
 wizard() {
-  HOME="$WIZARD/home" PATH="$WIZARD/bin:$PATH" DISPLAY=:99 XDG_CURRENT_DESKTOP=GNOME "$@"
+  HOME="$WIZARD/home" PATH="$WIZARD/bin:$PATH" DISPLAY=:4747 XDG_CURRENT_DESKTOP=GNOME "$@"
 }
 readonly INSTALLED="$WIZARD/home/Applications/BOTW_Companion.AppImage"
 : >"$OPENED"
@@ -126,6 +127,8 @@ for ((attempt = 1; attempt <= 120; attempt++)); do
   sleep 0.25
 done
 [[ -s "$OPENED" ]] || fail "L'application n'a pas démarré après l'assistant."
+grep -F "boîtes de dialogue zenity" "$WIZARD/home/.local/share/botw-companion/launcher.log" >/dev/null ||
+  fail "Les boîtes de dialogue de secours n'ont pas été utilisées."
 [[ -x "$INSTALLED" ]] || fail "L'application n'a pas été installée."
 grep -F "$INSTALLED" "$WIZARD/home/.local/share/applications/fr.oxnight.botw-companion.desktop" >/dev/null ||
   fail "Le menu ne désigne pas la copie installée."

@@ -23,7 +23,7 @@ from .lifecycle import (
     open_loopback, probe_companion_server, resolve_loopback_startup,
 )
 from .linux_desktop import UNINSTALL_OPTION
-from .linux_installer import set_up, uninstall
+from .linux_installer import QUIT, set_up, uninstall
 from .linux_permissions import ALLOW_OPTION, allow_controllers
 from .platforms import companion_data_dir
 from .platforms.linux import external_environment, is_extracted, is_game_mode, restart_environment
@@ -384,7 +384,9 @@ def main(argv: list[str] | None = None) -> int:
             raise LauncherError(f"Option de lancement inconnue : {unknown[0]}")
         if args.uninstall:
             port = args.port or int(load_config(data_root / "launcher.json").get("port", DEFAULT_PORT))
-            uninstall(os.environ, data_root, stop=lambda: stop_running_instance(port))
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            with launcher_log(log_path, __name__) as logger:
+                uninstall(os.environ, data_root, logger=logger, stop=lambda: stop_running_instance(port))
             return 0
         if args.allow_controllers:
             try:
@@ -397,6 +399,8 @@ def main(argv: list[str] | None = None) -> int:
             logger.info("Lancement de BOTW Companion %s", __version__)
             try:
                 installed = set_up(os.environ, data_root, game_mode=game_mode, logger=logger)
+                if installed == QUIT:
+                    return 0
                 if installed is not None:
                     restart_installed(installed, sys.argv[1:] if argv is None else argv)
                 return run(config_path=args.config, port_override=args.port, game_mode=game_mode)

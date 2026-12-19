@@ -50,6 +50,13 @@ The Linux package also carries the system libraries PyInstaller bundles from
 its AlmaLinux 8 build system, with the license files of each distribution
 package under `licenses/system/` inside the application.
 
+### Tcl/Tk 8.6
+
+The Linux first-launch window uses Tcl/Tk, taken unmodified from the AlmaLinux 8
+packages of the build system. The text of their BSD-style license is in
+[`licenses/TCL-TK.txt`](licenses/TCL-TK.txt). Official source:
+<https://www.tcl-lang.org/software/tcltk/license.html>
+
 ### BOTW Companion and JoyConDSU
 
 Project-authored BOTW Companion code, including the JoyConDSU engine in this

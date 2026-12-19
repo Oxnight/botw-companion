@@ -6,6 +6,7 @@ Without a dialog tool or a display, the application only registers itself in the
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import os
 from pathlib import Path
 import shutil
@@ -13,8 +14,7 @@ import subprocess
 from typing import Mapping
 
 from . import __version__
-from .i18n import default_locale, registry
-from .i18n.presentation import translate_text
+from .i18n import default_locale, message, registry
 from .launcher_support import remember_language, saved_language
 from .linux_desktop import (
     APPLICATION_ID, desktop_entry, install_menu_entry, remove_menu_entry,
@@ -25,6 +25,9 @@ from .versioning import ReleaseVersion
 
 
 RECORD_NAME = "installation.json"
+CHUNK_BYTES = 1024 * 1024
+# Returned when the player asked not to open the application now.
+QUIT = "quit"
 TITLE = "BOTW Companion"
 # Shown before any language is chosen.
 LANGUAGE_PROMPT = "Langue · Language · Язык"
@@ -105,6 +108,72 @@ def inform(tool: tuple[str, str], text: str, *, run=subprocess.run) -> None:
     _dialog(tool, arguments, run=run)
 
 
+
+@dataclass(frozen=True)
+class Answer:
+    mode: str  # "menu", "desktop" or "portable"
+    launch: bool = True
+
+
+class NativeDialogs:
+    """The desktop dialog boxes, for a session where the window cannot open."""
+
+    def __init__(self, tool: tuple[str, str], *, run=subprocess.run) -> None:
+        self.tool, self.run = tool, run
+
+    def setup(self, *, language: str | None, destination: Path, offers_desktop: bool,
+              remember, install) -> Answer | None:
+        if language is None:
+            language = choose(self.tool, LANGUAGE_PROMPT, languages(), run=self.run)
+            if language is None:
+                return None
+            remember(language)
+        options = [("menu", message("linux-setup-choice-menu", language))]
+        if offers_desktop:
+            options.append(("desktop", message("linux-setup-choice-desktop", language)))
+        options.append(("portable", message("linux-setup-option-portable", language)))
+        mode = choose(self.tool, message("linux-setup-choice-question", language), options, run=self.run)
+        if mode is None:
+            return None
+        if mode != "portable":
+            try:
+                install(mode, lambda _fraction: None)
+            except OSError:
+                self.inform("linux-setup-failed", language)
+                raise
+            self.inform("linux-setup-done", language)
+        return Answer(mode)
+
+    def confirm(self, identity: str, language: str) -> bool:
+        return confirm(self.tool, message(identity, language), run=self.run)
+
+    def inform(self, identity: str, language: str) -> None:
+        inform(self.tool, message(identity, language), run=self.run)
+
+    def close(self) -> None:
+        pass
+
+
+def front_end(environ: Mapping[str, str], icon: Path, logger, *, which=shutil.which,
+              run=subprocess.run):
+    """The setup window, the desktop dialog boxes without it, or nothing."""
+    if not (environ.get("DISPLAY") or environ.get("WAYLAND_DISPLAY")):
+        return None
+    try:
+        from .linux_wizard import SetupWindow
+        window = SetupWindow(icon, logger)
+    except Exception:
+        # A package without Tk or a display that refuses it: never block a launch.
+        logger.warning("Assistant graphique impossible", exc_info=True)
+    else:
+        logger.info("Assistant : fenêtre de l'application")
+        return window
+    tool = dialog_tool(environ, which=which)
+    if tool is None:
+        return None
+    logger.info("Assistant : boîtes de dialogue %s", tool[0])
+    return NativeDialogs(tool, run=run)
+
 def _read_record(data_root: Path) -> dict:
     try:
         value = read_json(data_root / RECORD_NAME)
@@ -127,15 +196,16 @@ def _is_newer(recorded: object) -> bool:
         return False
 
 
-def _copy_application(source: Path, target: Path) -> None:
-    if source.resolve() == target.resolve():
-        return
+def _copy_application(application: Path, target: Path, progress=lambda _fraction: None) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    staging = target.with_name(target.name + ".new")
-    shutil.copyfile(source, staging)
-    staging.chmod(0o755)
-    os.replace(staging, target)
-
+    staged = target.with_name(target.name + ".new")
+    total = application.stat().st_size or 1
+    with application.open("rb") as source, staged.open("wb") as destination:
+        while chunk := source.read(CHUNK_BYTES):
+            destination.write(chunk)
+            progress(destination.tell() / total)
+    staged.chmod(0o755)
+    os.replace(staged, target)
 
 def _write_shortcut(environ: Mapping[str, str], home: Path, application: Path, extracted: bool,
                     *, run) -> bool:
@@ -155,38 +225,49 @@ def _write_shortcut(environ: Mapping[str, str], home: Path, application: Path, e
 
 
 def set_up(environ: Mapping[str, str], data_root: Path, *, game_mode: bool, logger,
-           which=shutil.which, run=subprocess.run, home: Path | None = None) -> Path | None:
+           which=shutil.which, run=subprocess.run, home: Path | None = None,
+           windows=front_end) -> Path | str | None:
     """Run the assistant once, then keep the menu entry right. Never blocks a launch.
 
     Return the installed copy when the application must restart from it, so that
-    this session and its updates use the installed file and not the download.
+    this session and its updates use the installed file and not the download,
+    or QUIT when the player does not want it opened now.
     """
     application, mounted = environ.get("APPIMAGE"), environ.get("APPDIR")
     if not application or not mounted:
         return None
+    icon = Path(mounted) / f"{APPLICATION_ID}.png"
+    shown = []
+
+    def interface():
+        if not shown:
+            shown.append(None if game_mode else windows(environ, icon, logger, which=which, run=run))
+        return shown[0]
+
     try:
-        return _set_up(Path(application), Path(mounted) / f"{APPLICATION_ID}.png", environ, data_root,
-                       game_mode, which, run, Path.home() if home is None else home)
+        return _set_up(Path(application), icon, environ, data_root, game_mode, interface, run,
+                       Path.home() if home is None else home)
     except OSError:
         logger.warning("Installation ou entrée de menu impossible", exc_info=True)
         return None
+    finally:
+        if shown and shown[0] is not None:
+            shown[0].close()
 
 
 def _set_up(application: Path, icon: Path, environ: Mapping[str, str], data_root: Path,
-            game_mode: bool, which, run, home: Path) -> Path | None:
+            game_mode: bool, interface, run, home: Path) -> Path | str | None:
     record = _read_record(data_root)
     extracted = is_extracted(environ)
     target = installed_path(home)
-    tool = None if game_mode else dialog_tool(environ, which=which)
     if record.get("mode") == "portable":
         return None
     if record.get("mode") == "installed" and target.is_file():
         shortcut = bool(record.get("desktop_shortcut"))
         if application.resolve() != target.resolve():
             # A newer file downloaded by hand: offer what an installer would do.
-            if not (tool and _is_newer(record.get("version")) and confirm(tool, translate_text(
-                    "Remplacer la version installée de BOTW Companion par celle-ci ?",
-                    saved_language(data_root)), run=run)):
+            ui = interface() if _is_newer(record.get("version")) else None
+            if ui is None or not ui.confirm("linux-setup-replace-question", saved_language(data_root)):
                 return None
             _copy_application(application, target)
             _write_record(data_root, "installed", desktop_shortcut=shortcut)
@@ -198,53 +279,46 @@ def _set_up(application: Path, icon: Path, environ: Mapping[str, str], data_root
         return None
     if game_mode:
         return None
-    if tool is None:
+    ui = interface()
+    if ui is None:
         install_menu_entry(application, icon, extracted=extracted, environ=environ, home=home)
         return None
-    # A language already chosen is kept, as the Windows installer keeps it.
-    if (data_root / "presentation.json").exists():
-        language = saved_language(data_root)
-    else:
-        language = choose(tool, LANGUAGE_PROMPT, languages(), run=run)
-        if language is None:
-            # Closed without an answer: start now and ask again next time.
-            return None
+
+    def remember(language: str) -> None:
         data_root.mkdir(parents=True, exist_ok=True)
         remember_language(data_root, language)
-    options = [("menu", translate_text("Installer, avec l’entrée de menu", language))]
-    if desktop_directory(environ, home) is not None:
-        options.append(("desktop", translate_text(
-            "Installer, avec l’entrée de menu et un raccourci sur le bureau", language)))
-    options.append(("portable", translate_text("Lancer sans rien installer", language)))
-    mode = choose(tool, translate_text("Installer BOTW Companion sur cet ordinateur ?", language),
-                  options, run=run)
-    if mode is None:
-        return None
-    if mode == "portable":
-        _write_record(data_root, "portable")
-        return None
-    try:
-        _copy_application(application, target)
+
+    def install(mode: str, progress) -> None:
+        _copy_application(application, target, progress)
         install_menu_entry(target, icon, extracted=extracted, environ=environ, home=home)
         shortcut = mode == "desktop" and _write_shortcut(environ, home, target, extracted, run=run)
-    except OSError:
-        inform(tool, translate_text(
-            "L’installation a échoué. L’application va s’ouvrir sans être installée.", language), run=run)
-        raise
-    _write_record(data_root, "installed", desktop_shortcut=shortcut)
-    inform(tool, translate_text(
-        "BOTW Companion est installé. Tu peux supprimer le fichier téléchargé.", language), run=run)
+        _write_record(data_root, "installed", desktop_shortcut=shortcut)
+
+    # A language already chosen is kept, as the Windows installer keeps it.
+    chosen = saved_language(data_root) if (data_root / "presentation.json").exists() else None
+    answer = ui.setup(language=chosen, destination=target,
+                      offers_desktop=desktop_directory(environ, home) is not None,
+                      remember=remember, install=install)
+    if answer is None:
+        # Closed without an answer: start now and ask again next time.
+        return None
+    if answer.mode == "portable":
+        _write_record(data_root, "portable")
+        return None
+    if not answer.launch:
+        return QUIT
     return target if application.resolve() != target.resolve() else None
 
 
-def uninstall(environ: Mapping[str, str], data_root: Path, *, which=shutil.which,
-              run=subprocess.run, home: Path | None = None, stop=None) -> None:
+def uninstall(environ: Mapping[str, str], data_root: Path, *, logger, which=shutil.which,
+              run=subprocess.run, home: Path | None = None, stop=None, windows=front_end) -> None:
     """Remove the menu entry, the shortcut and the installed copy, never the data."""
     root = Path.home() if home is None else home
-    tool = dialog_tool(environ, which=which)
+    mounted = environ.get("APPDIR", "")
+    ui = windows(environ, Path(mounted) / f"{APPLICATION_ID}.png", logger, which=which, run=run)
     language = saved_language(data_root)
-    if tool and not confirm(tool, translate_text(
-            "Désinstaller BOTW Companion ? Tes données personnelles sont conservées.", language), run=run):
+    if ui and not ui.confirm("linux-setup-uninstall-question", language):
+        ui.close()
         return
     if stop is not None:
         stop()
@@ -260,5 +334,6 @@ def uninstall(environ: Mapping[str, str], data_root: Path, *, which=shutil.which
                     *root.glob(".var/app/*/data/botw-companion-kiosk")):
         shutil.rmtree(created, ignore_errors=True)
     (data_root / RECORD_NAME).unlink(missing_ok=True)
-    if tool:
-        inform(tool, translate_text("BOTW Companion a été désinstallé.", language), run=run)
+    if ui:
+        ui.inform("linux-setup-uninstalled", language)
+        ui.close()
