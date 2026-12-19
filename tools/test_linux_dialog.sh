@@ -35,35 +35,30 @@ xvfb-run --auto-servernum bash -c '
 ' "$APPLICATION" "$WORK"
 echo "Boîte de dialogue d'erreur validée avec zenity."
 
-# The first-launch assistant must open a real window with each dialog tool.
-for desktop in GNOME KDE; do
-  rm -f "$WORK/home/.local/share/botw-companion/"{installation,launcher}.json
-  XDG_CURRENT_DESKTOP="$desktop" xvfb-run --auto-servernum bash -c '
-    "$0" --port 18783 >"$1/wizard.out" 2>&1 &
-    launcher=$!
+# Where the setup window cannot open, the assistant asks through these tools: each
+# must accept the arguments of the list and open a real window.
+readonly PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+for tool in zenity kdialog; do
+  PYTHONPATH="$PROJECT_ROOT" xvfb-run --auto-servernum bash -c '
+    "$1" -c "
+import shutil, sys
+from botw_companion.linux_installer import choose
+choose((sys.argv[1], shutil.which(sys.argv[1])), \"Question\", [(\"menu\", \"Menu\"), (\"portable\", \"Portable\")])
+" "$0" &
+    question=$!
     found=""
     for ((attempt = 1; attempt <= 60; attempt++)); do
-      window="$(xdotool search --name "BOTW Companion" 2>/dev/null | sed -n 1p)"
-      if [[ -n "$window" ]]; then
-        found="$(cat "/proc/$(xdotool getwindowpid "$window" 2>/dev/null)/comm" 2>/dev/null || true)"
+      if xdotool search --name "BOTW Companion" >/dev/null 2>&1; then
+        found=1
         break
       fi
-      kill -0 "$launcher" 2>/dev/null || break
+      kill -0 "$question" 2>/dev/null || break
       sleep 1
     done
-    echo "assistant affiché par : ${found:-aucune fenêtre}"
-    pkill -x zenity || true
-    pkill -x kdialog || true
-    sleep 3
-    # The runtime does not pass a signal on: stop the launcher itself, by its identifier.
-    for child in $(pgrep -P "$launcher"); do
-      kill -TERM "$child" 2>/dev/null || true
-    done
-    for ((attempt = 1; attempt <= 20; attempt++)); do
-      kill -0 "$launcher" 2>/dev/null || break
-      sleep 0.5
-    done
-    [[ "$found" == "$2" ]]
-  ' "$APPLICATION" "$WORK" "$([[ "$desktop" == KDE ]] && echo kdialog || echo zenity)"
+    echo "question affichée par $0 : ${found:-non}"
+    pkill -x "$0" || true
+    wait "$question" || true
+    [[ -n "$found" ]]
+  ' "$tool" "${PYTHON:-python3}"
 done
-echo "Assistant validé avec zenity et kdialog."
+echo "Boîtes de dialogue de secours validées avec zenity et kdialog."

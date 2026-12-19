@@ -46,7 +46,8 @@ def restart_environment(environ: Mapping[str, str]) -> dict[str, str]:
     """The desktop session, without anything that points into the running AppImage."""
     result = external_environment(environ)
     for name in list(result):
-        if name in {"APPIMAGE", "APPDIR", "ARGV0", "OWD"} or name.startswith(("_PYI", "_MEI", "PYINSTALLER")):
+        # PyInstaller points Tcl and Tk at the files of the running package.
+        if name in {"APPIMAGE", "APPDIR", "ARGV0", "OWD", "TCL_LIBRARY", "TK_LIBRARY"} or name.startswith(("_PYI", "_MEI", "PYINSTALLER")):
             del result[name]
     # A launch with --appimage-extract-and-run leaves no variable behind, and
     # the next AppImage must start the same way on a system without FUSE.

@@ -1,14 +1,17 @@
 from pathlib import Path
-import re
+import sys
 import tempfile
+import types
 import unittest
+from unittest.mock import patch
 
 from botw_companion import __version__, linux_installer
-from botw_companion.i18n.presentation import translate_text
+from botw_companion.i18n import message, registry
 from botw_companion.launcher_support import saved_language
 from botw_companion.linux_desktop import entry_path
 from botw_companion.linux_installer import (
-    RECORD_NAME, choose, desktop_directory, dialog_tool, installed_path, set_up, uninstall,
+    QUIT, RECORD_NAME, Answer, NativeDialogs, choose, desktop_directory, dialog_tool, front_end,
+    installed_path, set_up, uninstall,
 )
 from botw_companion.persistence import atomic_write_json, read_json
 
@@ -38,6 +41,33 @@ class Logger:
     def warning(self, *_args, **_options):
         raise AssertionError("the assistant failed")
 
+    def info(self, *_args, **_options):
+        pass
+
+
+def native(environ, _icon, _logger, *, which, run):
+    """The dialog boxes only: no test may open a real window."""
+    tool = dialog_tool(environ, which=which)
+    return None if tool is None else NativeDialogs(tool, run=run)
+
+
+class Window:
+    """Stand in for the setup window and give a prepared answer."""
+
+    def __init__(self, answer):
+        self.answer = answer
+        self.closed = False
+
+    def setup(self, *, language, destination, offers_desktop, remember, install):
+        if self.answer is not None:
+            remember(language or "en")
+            if self.answer.mode != "portable":
+                install(self.answer.mode, lambda _fraction: None)
+        return self.answer
+
+    def close(self):
+        self.closed = True
+
 
 class LinuxInstallerTests(unittest.TestCase):
     def setUp(self):
@@ -57,7 +87,31 @@ class LinuxInstallerTests(unittest.TestCase):
     def run_set_up(self, player, *, game_mode=False, tool=True, environ=None):
         return set_up(environ or self.environ, self.data, game_mode=game_mode, logger=Logger(),
                which=lambda name: f"/usr/bin/{name}" if tool and name == "zenity" else None,
-               run=player, home=self.home)
+               run=player, home=self.home, windows=native)
+
+    def run_window(self, window):
+        return set_up(self.environ, self.data, game_mode=False, logger=Logger(), home=self.home,
+                      windows=lambda *_args, **_options: window)
+
+    def remove(self, player):
+        uninstall(self.environ, self.data, logger=Logger(), which=lambda name: f"/usr/bin/{name}",
+                  run=player, home=self.home, windows=native)
+
+    def test_the_window_installs_and_restarts_the_installed_copy(self):
+        window = Window(Answer("menu"))
+        self.assertEqual(self.run_window(window), installed_path(self.home))
+        self.assertTrue(window.closed)
+
+    def test_unchecking_launch_installs_without_opening_the_application(self):
+        self.assertEqual(self.run_window(Window(Answer("menu", launch=False))), QUIT)
+        self.assertTrue(installed_path(self.home).is_file())
+
+    def test_the_copy_reports_its_progress(self):
+        seen = []
+        target = self.home / "copy"
+        linux_installer._copy_application(self.download, target, seen.append)
+        self.assertEqual(seen[-1], 1.0)
+        self.assertEqual(target.read_bytes(), b"application")
 
     def test_installation_copies_the_application_and_keeps_the_language(self):
         restart = self.run_set_up(Player("ru", "desktop"))
@@ -124,7 +178,7 @@ class LinuxInstallerTests(unittest.TestCase):
         self.run_set_up(Player("en", "desktop"))
         kept = self.data / "manual_tracking.json"
         kept.write_text("{}", encoding="utf-8")
-        uninstall(self.environ, self.data, which=lambda name: f"/usr/bin/{name}", run=Player(), home=self.home)
+        self.remove(Player())
         self.assertFalse(installed_path(self.home).exists())
         self.assertFalse(entry_path(self.environ, self.home).exists())
         self.assertFalse((self.home / "Desktop/fr.oxnight.botw-companion.desktop").exists())
@@ -133,8 +187,7 @@ class LinuxInstallerTests(unittest.TestCase):
 
     def test_a_refused_uninstallation_changes_nothing(self):
         self.run_set_up(Player("en", "menu"))
-        uninstall(self.environ, self.data, which=lambda name: f"/usr/bin/{name}",
-                  run=Player(accepts=False), home=self.home)
+        self.remove(Player(accepts=False))
         self.assertTrue(installed_path(self.home).exists())
 
     def test_the_dialog_tool_follows_the_desktop(self):
@@ -156,13 +209,37 @@ class LinuxInstallerTests(unittest.TestCase):
         (config / "user-dirs.dirs").write_text('XDG_DESKTOP_DIR="$HOME/Bureau"\n', encoding="utf-8")
         self.assertEqual(desktop_directory({}, self.home), self.home / "Bureau")
 
-    def test_every_sentence_is_translated(self):
-        source = Path(linux_installer.__file__).read_text(encoding="utf-8")
-        sentences = re.findall(r'translate_text\(\s*"([^"]+)"', source)
-        self.assertGreaterEqual(len(sentences), 9)
-        for sentence in sentences:
-            for language in ("en", "ru"):
-                self.assertNotEqual(translate_text(sentence, language), sentence, sentence)
+    def test_the_window_comes_first_then_the_dialog_boxes(self):
+        environ = {"DISPLAY": ":0"}
+        which = lambda name: f"/usr/bin/{name}"
+
+        def fake(window):
+            return patch.dict(sys.modules, {"botw_companion.linux_wizard": types.SimpleNamespace(
+                SetupWindow=window)})
+
+        class Quiet(Logger):
+            def warning(self, *_args, **_options):
+                pass
+
+        def refused(_icon, _logger):
+            raise RuntimeError("no display")
+
+        self.assertIsNone(front_end({}, Path("icon"), Quiet(), which=which))
+        with fake(lambda _icon, _logger: "window"):
+            self.assertEqual(front_end(environ, Path("icon"), Quiet(), which=which), "window")
+        with fake(refused):
+            self.assertIsInstance(front_end(environ, Path("icon"), Quiet(), which=which), NativeDialogs)
+            self.assertIsNone(front_end(environ, Path("icon"), Quiet(), which=lambda _name: None))
+
+    def test_the_window_has_every_sentence_in_each_language(self):
+        package = Path(linux_installer.__file__).parent
+        identities = [line.split(" = ")[0] for line in
+                      (package / "locales/fr/messages.ftl").read_text(encoding="utf-8").splitlines()
+                      if line.startswith("linux-setup-")]
+        self.assertGreaterEqual(len(identities), 36)
+        for language in registry()["locales"]:
+            for identity in identities:
+                self.assertTrue(message(identity, language), identity)
 
 
 if __name__ == "__main__":

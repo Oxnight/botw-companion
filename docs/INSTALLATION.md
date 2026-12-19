@@ -59,20 +59,24 @@ distributions, including Linux Mint and SteamOS, have not been run.
 1. Get the file ending in `_Linux_x86_64.AppImage`.
 2. Allow it to be executed: in the file manager, open its **Properties** and
    enable execution, or run `chmod +x` on the file.
-3. Open it. The first launch asks for the language, then how to install.
+3. Open it. The first launch opens a setup window like the Windows one: language,
+   welcome, license, destination, options, then installation.
 
 Installing copies the application to `~/Applications/BOTW_Companion.AppImage`,
 adds it to the application menu and, when chosen, puts a shortcut on the
 desktop. No administrator password is needed, and the downloaded file can then
-be deleted. Closing the window starts the application and asks again next time.
+be deleted. Unchecking **Launch BOTW Companion** on the last page only installs.
+**Cancel**, or closing the window, opens the application without installing and
+asks again next time.
 
 **Run without installing** adds no file outside the data directory, and is
 remembered. Keep the downloaded AppImage and open it each time. To be asked
 again, delete `installation.json` in the data directory. Without a menu entry,
 allow controllers by running the file with `--autoriser-manettes`.
 
-These windows use `kdialog` or `zenity`, which most desktops provide. Without
-either, the application only adds its menu entry. A system without FUSE needs
+The window needs an X11 display, or XWayland. Where it cannot open, the same
+questions come in `kdialog` or `zenity` boxes, and without those the application
+only adds its menu entry. A system without FUSE needs
 `--appimage-extract-and-run`; the menu entry then uses it automatically.
 
 The menu entry also offers **Allow controllers** (see

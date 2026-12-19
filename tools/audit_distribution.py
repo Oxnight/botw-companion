@@ -33,6 +33,7 @@ LEGAL_DOCUMENTS = (
     "licenses/UNICODE-CLDR.txt", "licenses/ATTRS-25.3.0.txt",
     "licenses/PYTZ-2025.2.txt", "licenses/TYPING-EXTENSIONS-4.15.0.txt",
     "licenses/ESBUILD-0.25.12.txt", "licenses/APPIMAGE-RUNTIME.txt",
+    "licenses/TCL-TK.txt",
 )
 REQUIRED_RELEASE_SOURCES = (
     "tools/browser_smoke.js", "tools/browser_test_server.py",
@@ -45,7 +46,7 @@ REQUIRED_RELEASE_SOURCES = (
     "tests/fixtures/installation_user_data.json", "packaging/UPGRADE_BASELINE",
     "package.json", "package-lock.json", ".github/workflows/release.yml",
     ".github/workflows/linux.yml", "tools/build_linux_app.sh", "tools/test_linux_appimage.sh",
-    "tools/build_joycon_dsu_linux.sh", "botw_companion/linux_update_relay.sh", "tools/test_linux_game_mode.sh", "tools/test_linux_dialog.sh",
+    "tools/build_joycon_dsu_linux.sh", "botw_companion/linux_update_relay.sh", "tools/test_linux_game_mode.sh", "tools/test_linux_dialog.sh", "tools/test_linux_wizard.sh",
 )
 INSTALLER_ARTWORK = (
     "tools/build_installer_art.cjs", "tools/build_dmg_layout.sh",
@@ -352,7 +353,7 @@ def audit() -> list[str]:
         "tools/build_windows_app.ps1": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "DATA_SOURCES.md"),
         "tools/build_macos_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "DATA_SOURCES.md"),
         "linux/BOTW Companion.spec": ("licenses", "LICENSE", "THIRD_PARTY_NOTICES.md", "DATA_SOURCES.md", "PRIVACY.md", "SECURITY.md"),
-        "tools/build_linux_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "DATA_SOURCES.md", "APPIMAGE-RUNTIME.txt", "SDL3-3.4.14.txt"),
+        "tools/build_linux_app.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "DATA_SOURCES.md", "APPIMAGE-RUNTIME.txt", "SDL3-3.4.14.txt", "TCL-TK.txt"),
         "tools/test_windows_installation.ps1": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "PRIVACY.md"),
         "tools/test_macos_installation.sh": ("LICENSE", "THIRD_PARTY_NOTICES.md", "PYTHON-3.12.txt", "SDL3-3.4.14.txt", "PRIVACY.md"),
     }

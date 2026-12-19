@@ -171,8 +171,10 @@ Linux packages are not published yet. On AlmaLinux 8 with Python 3.12,
 system decides the oldest glibc that can run it, so do not build a distributed
 package on a newer system. `bash tools/test_linux_appimage.sh <file>` starts it
 with a temporary home; set `APPIMAGE_EXTRACT_AND_RUN=1` where FUSE is missing.
-On first launch it offers to install itself; `tools/test_linux_dialog.sh` checks
-those windows and the error dialog on a real X display.
+On first launch it offers to install itself; `tools/test_linux_wizard.sh` goes
+through that window in a distribution container and saves a screenshot of each
+page, and `tools/test_linux_dialog.sh` checks the dialog boxes used without it.
+Building needs Python's Tk module (`python3.12-tkinter` on AlmaLinux).
 
 `.github/workflows/linux.yml` runs the full suite and the three browser engines,
 starts the sources and the AppImage in several distribution containers, and

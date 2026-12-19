@@ -17976,5 +17976,221 @@
     "rich": false,
     "markup": [],
     "browser": false
+  },
+  "linux-setup-title": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-welcome-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-welcome-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-license-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-license-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-license-accept": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-license-decline": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-folder-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-folder-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-options-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-options-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-option-desktop": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-option-portable": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-ready-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-ready-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-ready-shortcut": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-installing-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-installing-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-done-heading": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-done-text": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-done": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-failed": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-launch": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-back": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-next": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-cancel": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-install": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-finish": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-yes": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-no": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-choice-question": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-choice-menu": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-choice-desktop": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-replace-question": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-uninstall-question": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
+  },
+  "linux-setup-uninstalled": {
+    "params": [],
+    "rich": false,
+    "markup": [],
+    "browser": false
   }
 }
