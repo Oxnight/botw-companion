@@ -63,6 +63,7 @@ class SetupWindow:
         self.focusable: list[tuple[str, object]] = []
         self.focus = 0
         self.primary = None
+        self.keyboard = False
         self.root.protocol("WM_DELETE_WINDOW", lambda: self.result.set("cancel"))
         self.root.bind("<Escape>", lambda _event: self.result.set("cancel"))
         self.root.bind("<Tab>", lambda _event: self._move_focus(1))
@@ -94,10 +95,10 @@ class SetupWindow:
         self.root.title(title)
         self.focusable, self.focus, self.primary = [], 0, None
 
-    def _show(self, *, cautious: bool = False) -> str:
+    def _show(self) -> str:
         """Display the page and wait for the button that leaves it."""
-        # Return presses the main button, except where a question deserves care.
-        if not cautious and self.focusable and self.focusable[0][0].startswith("button-"):
+        # Return presses the main button, which is "No" for a question.
+        if self.focusable and self.focusable[0][0].startswith("button-"):
             self.focus = next((index for index, (_tag, press) in enumerate(self.focusable)
                                if press is self.primary), 0)
         self._draw_focus()
@@ -154,9 +155,12 @@ class SetupWindow:
         box = [self._px(v) for v in (x, y + 2, x + 13, y + 15)]
         shape = self.canvas.create_oval if radio else self.canvas.create_rectangle
         shape(*box, fill=ACCENT if checked else FIELD, outline=ACCENT if checked else BORDER, tags=tag)
-        if checked:
+        if checked and radio:
             inner = [self._px(v) for v in (x + 4, y + 6, x + 9, y + 11)]
             shape(*inner, fill="#000000", outline="", tags=tag)
+        elif checked:
+            tick = [self._px(v) for v in (x + 3, y + 8, x + 5, y + 11, x + 10, y + 5)]
+            self.canvas.create_line(*tick, fill="#000000", width=self._px(2), tags=tag)
         self.canvas.create_text(self._px(x + 22), self._px(y), text=label, anchor="nw", fill=TEXT,
                                 font=self._font(13), tags=tag)
         self.canvas.tag_bind(tag, "<Button-1>", lambda _event: press())
@@ -171,13 +175,14 @@ class SetupWindow:
 
     def _draw_focus(self) -> None:
         self.canvas.delete("focus")
-        if self.focusable:
+        if self.keyboard and self.focusable:
             box = self.canvas.bbox(self.focusable[self.focus % len(self.focusable)][0])
             if box:
                 self.canvas.create_rectangle(box[0] - 3, box[1] - 3, box[2] + 3, box[3] + 3,
                                              outline=GOLD, dash=(2, 2), tags="focus")
 
     def _move_focus(self, step: int) -> str:
+        self.keyboard = True
         if self.focusable:
             self.focus = (self.focus + step) % len(self.focusable)
             self._draw_focus()
@@ -367,9 +372,9 @@ class SetupWindow:
     def confirm(self, identity: str, language: str) -> bool:
         self._page("question", "BOTW Companion", (460, 180))
         self._text(24, 28, message(identity, language), 412, size=14)
-        right = self._button(446, 166, message("linux-setup-no", language), "cancel")
-        self._button(right, 166, message("linux-setup-yes", language), "next", primary=True)
-        return self._show(cautious=True) == "next"
+        right = self._button(446, 166, message("linux-setup-no", language), "cancel", primary=True)
+        self._button(right, 166, message("linux-setup-yes", language), "next")
+        return self._show() == "next"
 
     def inform(self, identity: str, language: str) -> None:
         self._page("information", "BOTW Companion", (460, 180))
