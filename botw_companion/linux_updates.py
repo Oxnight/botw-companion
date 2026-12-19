@@ -17,7 +17,7 @@ import time
 import uuid
 
 from .platforms import companion_data_dir
-from .platforms.linux import external_environment, is_extracted, is_game_mode
+from .platforms.linux import is_game_mode, restart_environment
 from .persistence import atomic_write_json, read_json
 from .update_downloads import UpdateInstallCandidate
 from .versioning import ReleaseVersion, CURRENT_VERSION
@@ -47,19 +47,6 @@ def _safe_state(path: Path) -> dict:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return {}
     return value if isinstance(value, dict) else {}
-
-
-def _relay_environment(environ) -> dict[str, str]:
-    """The desktop session, without anything that points into the old AppImage."""
-    result = external_environment(environ)
-    for name in list(result):
-        if name in {"APPIMAGE", "APPDIR", "ARGV0", "OWD"} or name.startswith(("_PYI", "_MEI", "PYINSTALLER")):
-            del result[name]
-    # A launch with --appimage-extract-and-run leaves no variable behind, and
-    # the new AppImage must start the same way on a system without FUSE.
-    if is_extracted(environ):
-        result["APPIMAGE_EXTRACT_AND_RUN"] = "1"
-    return result
 
 
 def _relay_is_running(pid: int) -> bool:
@@ -255,7 +242,7 @@ class LinuxUpdateInstaller:
                 stderr=subprocess.DEVNULL,
                 close_fds=True,
                 start_new_session=True,
-                env=_relay_environment(os.environ),
+                env=restart_environment(os.environ),
             )
             if self._process.poll() is not None:
                 raise OSError("The Linux relay exited before the handoff")

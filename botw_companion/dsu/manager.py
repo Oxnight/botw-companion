@@ -275,8 +275,10 @@ class DsuManager:
 
     def _controller_hint(self) -> str | None:
         """Why no controller exposes motion, when Linux is known to hide it."""
-        controllers = self.controllers() if self.system == "Linux" else []
-        if self.system != "Linux" or any(item["compatible"] for item in controllers):
+        if self.system != "Linux":
+            return None
+        controllers = self.controllers()
+        if any(item["compatible"] for item in controllers):
             return None
         steam_only = controllers and all(
             (item["vendor_id"], item["product_id"]) == STEAM_VIRTUAL_GAMEPAD for item in controllers)

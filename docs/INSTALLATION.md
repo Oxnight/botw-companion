@@ -59,10 +59,15 @@ If no save is found, see
 
 ## Linux x86_64
 
-Linux packages are not published yet. An AppImage built by the project needs
-no installation: allow it to be executed, then open it. It adds its entry to the
-application menu, where **Remove from the menu** takes it back without deleting
-your data. Without FUSE, start it with `--appimage-extract-and-run`.
+Linux packages are not published yet. Allow an AppImage built by the project to
+be executed, then open it. On first launch it asks for the language, then
+whether to install: it copies itself to `~/Applications`, adds its entry to the
+application menu and, when chosen, a desktop shortcut. It can also run without
+installing anything. **Uninstall** in the menu entry stops the application,
+removes the installed files and its own browser profiles, and keeps your data.
+If you allowed controllers, the rule stays in
+`/etc/udev/rules.d/70-botw-companion-controllers.rules` until you delete it. Without a dialog tool (`zenity` or `kdialog`), it only adds
+its menu entry. Without FUSE, start it with `--appimage-extract-and-run`.
 
 ### Steam Deck
 
@@ -71,7 +76,7 @@ simulated browser; it has not been tried on a real Steam Deck.
 
 1. In Desktop Mode, install Firefox from Discover if it is not there. Game Mode
    shows the page in a browser, and without one it cannot even display an error.
-2. Copy the AppImage to your home folder and open it once.
+2. Open the AppImage once and choose to install it.
 3. Right-click **BOTW Companion** in the application menu and choose
    **Add to Steam**.
 4. In Game Mode, start it from the Library. The page opens full screen in its own

@@ -107,8 +107,8 @@ def platform_metadata(system: str | None = None, *,
             "installation_label": "application Linux",
             "native_dsu_engine": "JoyConDSU",
             "relaunch_hint": (
-                "Tu peux fermer cet onglet. Relance BOTW Companion depuis "
-                "ton lanceur ou son dossier d’installation."
+                "Tu peux fermer cet onglet. Relance BOTW Companion "
+                "de la même façon que tu l’as ouvert."
             ),
             "shortcut_modifier": "Ctrl",
         },

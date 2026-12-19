@@ -267,9 +267,6 @@ jobs:
     needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Informative until it has run once: the simulation follows the drivers'
-    # sources and no real controller confirms it.
-    continue-on-error: true
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -325,7 +322,7 @@ jobs:
       - name: Install the display and the dialog tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -qq -y xvfb xdotool zenity >/dev/null
+          sudo apt-get install -qq -y kdialog xvfb xdotool zenity >/dev/null
 
       - name: Show the startup error
         timeout-minutes: 5

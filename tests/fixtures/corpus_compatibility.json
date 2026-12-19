@@ -51998,7 +51998,18 @@
     "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau.",
     "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam.",
     "Steam capte les manettes avant le Companion. Dans les paramètres Manette de Steam, désactive Steam Input pour ce type de manette, puis rebranche-la.",
-    "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, rebranche-la, puis réessaie."
+    "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, rebranche-la, puis réessaie.",
+    "Installer, avec l’entrée de menu",
+    "Installer, avec l’entrée de menu et un raccourci sur le bureau",
+    "Lancer sans rien installer",
+    "Installer BOTW Companion sur cet ordinateur ?",
+    "BOTW Companion est installé. Tu peux supprimer le fichier téléchargé.",
+    "Remplacer la version installée de BOTW Companion par celle-ci ?",
+    "Désinstaller BOTW Companion ? Tes données personnelles sont conservées.",
+    "BOTW Companion a été désinstallé.",
+    "L’installation a échoué. L’application va s’ouvrir sans être installée.",
+    "Connexion HTTPS GitHub vérifiée depuis l'application Linux",
+    "Tu peux fermer cet onglet. Relance BOTW Companion de la même façon que tu l’as ouvert."
   ],
   "reviewed_3d_positions": 900,
   "reviewed_sky_octoroks": {

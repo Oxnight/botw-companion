@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.join(__dirname, "../botw_companion/web/app.j
 const actions = source.slice(source.indexOf("async function installVerifiedUpdate("),
   source.indexOf("async function checkForUpdates("));
 
-function setup(fetch, confirm = () => true) {
+function setup(fetch, confirm = () => true, {platform = "macos", locale} = {}) {
   const button = {disabled: false, textContent: "Installer et redémarrer"};
   const progress = {textContent: ""};
   const handoffs = [];
@@ -18,11 +18,11 @@ function setup(fetch, confirm = () => true) {
     window: {BOTWBrowserSession: {clientId: "test-browser-client-1234", installed: state => handoffs.push(state)}},
     fetch, confirm, clearTimeout() {}, updateDownloadTimer: null,
     updatePrimaryBusy: false, updateInstallationPending: false,
-    runtimePlatform: {id: "macos"},
+    runtimePlatform: {id: platform},
     $: id => id === "#downloadUpdate" ? button : progress,
     toast() {}, refreshUpdateDownload: async () => {}, startUpdateDownload: async () => {},
   });
-  localize(context);
+  localize(context, locale);
   vm.runInContext(actions, context);
   return {context, button, handoffs};
 }
@@ -73,3 +73,14 @@ test("cancelling confirmation does not stop the application or request installat
   assert.equal(await vm.runInContext("installVerifiedUpdate()", context), false);
   assert.equal(context.updateInstallationPending, false);
 });
+
+for (const locale of ["fr", "en", "ru"]) {
+  test(`${locale}: Linux announces its own installation, not another system's`, async () => {
+    let asked = "";
+    const {context} = setup(async () => assert.fail("No request after cancellation"),
+      message => { asked = message; return false; }, {platform: "linux", locale});
+    await vm.runInContext("installVerifiedUpdate()", context);
+    assert.match(asked, /AppImage/);
+    assert.doesNotMatch(asked, /Windows|macOS|DMG/);
+  });
+}

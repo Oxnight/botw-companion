@@ -1,4 +1,4 @@
-"""Add and remove the menu entry of the portable Linux application."""
+"""Add and remove the menu entry of the Linux AppImage."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from .platforms.linux import data_home
 
 
 APPLICATION_ID = "fr.oxnight.botw-companion"
-REMOVE_OPTION = "--retirer-du-menu"
+UNINSTALL_OPTION = "--desinstaller"
 
 
 def entry_path(environ: Mapping[str, str], home: Path) -> Path:
@@ -42,7 +42,7 @@ def desktop_entry(application: Path, *, extracted: bool = False) -> str:
         f"Icon={APPLICATION_ID}",
         "Terminal=false",
         "Categories=Game;Utility;",
-        "Actions=controllers;remove;",
+        "Actions=controllers;uninstall;",
         "",
         "[Desktop Action controllers]",
         "Name=Allow controllers",
@@ -50,11 +50,11 @@ def desktop_entry(application: Path, *, extracted: bool = False) -> str:
         "Name[ru]=Разрешить контроллеры",
         f"Exec={command} {ALLOW_OPTION}",
         "",
-        "[Desktop Action remove]",
-        "Name=Remove from the menu",
-        "Name[fr]=Retirer du menu",
-        "Name[ru]=Убрать из меню",
-        f"Exec={command} {REMOVE_OPTION}",
+        "[Desktop Action uninstall]",
+        "Name=Uninstall",
+        "Name[fr]=Désinstaller",
+        "Name[ru]=Удалить",
+        f"Exec={command} {UNINSTALL_OPTION}",
         "",
     ])
 

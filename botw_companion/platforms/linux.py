@@ -13,6 +13,12 @@ REMOVABLE_ROOT = Path("/run/media")
 CEMU_FLATPAK = "info.cemu.Cemu"
 # Candidate identifiers, not yet checked against a real installation.
 RYUJINX_FLATPAKS = ("org.ryujinx.Ryujinx", "io.github.ryubing.Ryujinx")
+# Nintendo's USB and Bluetooth vendor identifier, as written by the kernel.
+NINTENDO_VENDOR = ":0000057E:"
+HIDRAW_ROOT = Path("/sys/class/hidraw")
+DEVICE_ROOT = Path("/dev")
+# The virtual gamepad that Steam Input shows instead of the real controller.
+STEAM_VIRTUAL_GAMEPAD = (0x28DE, 0x11FF)
 
 
 def _xdg(environ: Mapping[str, str], name: str, fallback: Path) -> Path:
@@ -33,6 +39,19 @@ def external_environment(environ: Mapping[str, str]) -> dict[str, str]:
         result["LD_LIBRARY_PATH"] = original
     elif getattr(sys, "frozen", False):
         result.pop("LD_LIBRARY_PATH", None)
+    return result
+
+
+def restart_environment(environ: Mapping[str, str]) -> dict[str, str]:
+    """The desktop session, without anything that points into the running AppImage."""
+    result = external_environment(environ)
+    for name in list(result):
+        if name in {"APPIMAGE", "APPDIR", "ARGV0", "OWD"} or name.startswith(("_PYI", "_MEI", "PYINSTALLER")):
+            del result[name]
+    # A launch with --appimage-extract-and-run leaves no variable behind, and
+    # the next AppImage must start the same way on a system without FUSE.
+    if is_extracted(environ):
+        result["APPIMAGE_EXTRACT_AND_RUN"] = "1"
     return result
 
 
@@ -104,12 +123,6 @@ def process_names(*, strict: bool = False) -> set[str]:
     return names
 
 
-# Nintendo's USB and Bluetooth vendor identifier, as written by the kernel.
-NINTENDO_VENDOR = ":0000057E:"
-HIDRAW_ROOT = Path("/sys/class/hidraw")
-DEVICE_ROOT = Path("/dev")
-
-
 def is_game_mode(environ: Mapping[str, str], names: Callable[[], set[str]] | None = None) -> bool:
     """Whether the application runs in the Steam Deck Game Mode, without a desktop.
 
@@ -129,9 +142,9 @@ def is_game_mode(environ: Mapping[str, str], names: Callable[[], set[str]] | Non
     return "plasmashell" not in (names() if names is not None else process_names())
 
 
-def blocked_controllers(*, access: Callable[[Path, int], bool] = os.access) -> list[str]:
-    """Nintendo controllers that this user may not read."""
-    blocked = []
+def _nintendo_devices() -> list[tuple[str, str]]:
+    """The hidraw name and kernel description of each Nintendo device."""
+    found = []
     try:
         devices = sorted(HIDRAW_ROOT.iterdir())
     except OSError:
@@ -141,30 +154,20 @@ def blocked_controllers(*, access: Callable[[Path, int], bool] = os.access) -> l
             description = (device / "device" / "uevent").read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        if NINTENDO_VENDOR in description.upper() and not access(DEVICE_ROOT / device.name, os.R_OK | os.W_OK):
-            blocked.append(device.name)
-    return blocked
+        if NINTENDO_VENDOR in description.upper():
+            found.append((device.name, description))
+    return found
 
 
-# The virtual gamepad that Steam Input shows instead of the real controller.
-STEAM_VIRTUAL_GAMEPAD = (0x28DE, 0x11FF)
+def blocked_controllers(*, access: Callable[[Path, int], bool] = os.access) -> list[str]:
+    """Nintendo controllers that this user may not read."""
+    return [name for name, _description in _nintendo_devices()
+            if not access(DEVICE_ROOT / name, os.R_OK | os.W_OK)]
 
 
 def kernel_driven_controllers() -> list[str]:
     """Nintendo controllers that the kernel driver hid_nintendo has claimed."""
-    claimed = []
-    try:
-        devices = sorted(HIDRAW_ROOT.iterdir())
-    except OSError:
-        return []
-    for device in devices:
-        try:
-            description = (device / "device" / "uevent").read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        if NINTENDO_VENDOR in description.upper() and "DRIVER=nintendo" in description:
-            claimed.append(device.name)
-    return claimed
+    return [name for name, description in _nintendo_devices() if "DRIVER=nintendo" in description]
 
 
 def configured_process_names(base: set[str], env_name: str, environ: Mapping[str, str]) -> set[str]:

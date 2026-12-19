@@ -101,6 +101,51 @@ done
 ! kill -0 "$launcher" 2>/dev/null || fail "Le lanceur tourne encore après l'arrêt."
 launcher=""
 
+# First-launch assistant, with a fake dialog tool that answers like a player: English,
+# installation with a desktop shortcut, then uninstallation.
+readonly WIZARD="$WORK/wizard"
+mkdir -p "$WIZARD/home/Desktop" "$WIZARD/bin"
+cat >"$WIZARD/bin/zenity" <<'ZENITY'
+#!/bin/sh
+case "$*" in
+  *--list*"Langue"*) echo en ;;
+  *--list*) echo desktop ;;
+esac
+exit 0
+ZENITY
+chmod 755 "$WIZARD/bin/zenity"
+wizard() {
+  HOME="$WIZARD/home" PATH="$WIZARD/bin:$PATH" DISPLAY=:99 XDG_CURRENT_DESKTOP=GNOME "$@"
+}
+readonly INSTALLED="$WIZARD/home/Applications/BOTW_Companion.AppImage"
+: >"$OPENED"
+wizard "$APPLICATION" --port "$PORT" &
+launcher=$!
+for ((attempt = 1; attempt <= 120; attempt++)); do
+  [[ -s "$OPENED" ]] && break
+  sleep 0.25
+done
+[[ -s "$OPENED" ]] || fail "L'application n'a pas démarré après l'assistant."
+[[ -x "$INSTALLED" ]] || fail "L'application n'a pas été installée."
+grep -F "$INSTALLED" "$WIZARD/home/.local/share/applications/fr.oxnight.botw-companion.desktop" >/dev/null ||
+  fail "Le menu ne désigne pas la copie installée."
+[[ -x "$WIZARD/home/Desktop/fr.oxnight.botw-companion.desktop" ]] || fail "Raccourci du bureau absent."
+grep -F '"en"' "$WIZARD/home/.local/share/botw-companion/presentation.json" >/dev/null ||
+  fail "La langue choisie n'a pas été retenue."
+token="$(sed -n '1s/.*#session=//p' "$OPENED")"
+request POST /api/shutdown "X-BOTW-Session-Token: $token" >/dev/null
+for ((attempt = 1; attempt <= 80; attempt++)); do
+  kill -0 "$launcher" 2>/dev/null || break
+  sleep 0.25
+done
+launcher=""
+wizard "$APPLICATION" --desinstaller || fail "La désinstallation a échoué."
+[[ ! -e "$INSTALLED" && ! -e "$WIZARD/home/Desktop/fr.oxnight.botw-companion.desktop" &&
+  ! -e "$WIZARD/home/.local/share/applications/fr.oxnight.botw-companion.desktop" ]] ||
+  fail "La désinstallation a laissé des fichiers."
+[[ -f "$WIZARD/home/.local/share/botw-companion/presentation.json" ]] || fail "Données perdues."
+echo "Assistant d'installation validé."
+
 # Stopping with the emulator: once Cemu has been seen and then closed, the application
 # ends. A copy of bash named Cemu stands for it, as the process name is what counts; it
 # waits on a pipe, so it starts no other process.
@@ -159,8 +204,8 @@ echo "Mode Jeu validé avec un navigateur simulé."
 # The application replaces itself, as no earlier AppImage is published yet.
 if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
   readonly UPDATES="$DATA/botw-companion/updates"
-  readonly VERSION="$(sed -n 1p "$BOTW_PROJECT_ROOT/botw_companion/VERSION")"
-  readonly NAME="BOTW_Companion_${VERSION}_Linux_x86_64.AppImage"
+  readonly PACKAGE_VERSION="$(sed -n 1p "$BOTW_PROJECT_ROOT/botw_companion/VERSION")"
+  readonly NAME="BOTW_Companion_${PACKAGE_VERSION}_Linux_x86_64.AppImage"
   readonly STATE="$UPDATES/installation-linux.json"
 
   relay() {
@@ -170,12 +215,12 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
     digest="$(sha256sum "$UPDATES/$NAME" | cut -d ' ' -f 1)"
     size="$(stat -c '%s' "$UPDATES/$NAME")"
     printf '{"ready": true, "version": "%s", "filename": "%s", "size": %s, "digest": "sha256:%s"}\n' \
-      "$VERSION" "$NAME" "$size" "$digest" >"$UPDATES/$NAME.metadata.json"
+      "$PACKAGE_VERSION" "$NAME" "$size" "$digest" >"$UPDATES/$NAME.metadata.json"
     bash "$BOTW_PROJECT_ROOT/botw_companion/linux_update_relay.sh" --test-mode \
       --root "$UPDATES" --package "$UPDATES/$NAME" --metadata "$UPDATES/$NAME.metadata.json" \
-      --version "$VERSION" --runtime-version "$VERSION" --current-version "$VERSION" --digest "$digest" --size "$size" \
+      --version "$PACKAGE_VERSION" --runtime-version "$PACKAGE_VERSION" --current-version "$PACKAGE_VERSION" --digest "$digest" --size "$size" \
       --parent-pid 0 --application "$APPLICATION" --port "$PORT" --log "$UPDATES/installation.log" \
-      --release-url "https://github.com/Oxnight/botw-companion/releases/tag/v$VERSION" "${@:2}"
+      --release-url "https://github.com/Oxnight/botw-companion/releases/tag/v$PACKAGE_VERSION" "${@:2}"
   }
 
   stop_server() {
@@ -227,7 +272,7 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
   echo "Mise à jour, retour arrière et interruption validés."
 fi
 
-"$APPLICATION" --retirer-du-menu
+"$APPLICATION" --desinstaller
 [[ ! -e "$ENTRY" ]] || fail "L'entrée de menu n'a pas été retirée."
 [[ -d "$DATA/botw-companion" ]] || fail "Les données personnelles ont disparu."
 echo "AppImage validée : $(. /etc/os-release && echo "$PRETTY_NAME")"
