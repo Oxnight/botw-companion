@@ -22,6 +22,16 @@ First confirm that both BOTW Companion and its installer came from the
 - Check `~/Library/Application Support/BOTW Companion/launcher.log`.
 - Replace the application with a fresh copy from the DMG.
 
+### Linux
+
+- Check that the AppImage is allowed to be executed.
+- Run it from a terminal to read the message. A system without FUSE needs
+  `--appimage-extract-and-run`.
+- Check `~/.local/share/botw-companion/launcher.log`.
+- Open a freshly downloaded AppImage; it offers to replace an older installed
+  version. Personal data is preserved.
+- On a Steam Deck, see the Game Mode notes in [INSTALLATION.md](INSTALLATION.md).
+
 ## The interface does not appear
 
 The interface normally uses `http://127.0.0.1:8765`. A second launch reuses the
@@ -43,6 +53,21 @@ address.
 3. In Ryujinx, use the menu action that opens the game's user save directory
    and confirm that it exists.
 4. In Cemu, check the `mlc_path` in `settings.xml` when using a custom path.
+
+On Linux, BOTW Companion looks for the native, Flatpak, and EmuDeck locations of
+Cemu, including an SD card, and for the native and Flatpak locations of Ryujinx.
+For another location, give the data folder of the emulator, the one containing
+`mlc01` or `settings.xml` for Cemu and `bis` for Ryujinx, when starting BOTW
+Companion from a terminal:
+
+```bash
+CEMU_DATA_DIR="/path/to/Cemu" ./BOTW_Companion.AppImage
+RYUJINX_DATA_DIR="/path/to/Ryujinx" ./BOTW_Companion.AppImage
+```
+
+From Steam, put the same assignment before `%command%` in the launch options.
+The menu entry does not receive variables set in a terminal. A Flatpak emulator that
+is not detected is worth reporting with its identifier.
 
 A development checkout can pass a specific path to the `interface` command.
 The installed application uses automatic discovery to avoid storing a fragile
@@ -81,12 +106,13 @@ save path.
   official Releases page to rerun the installer. Personal tracking, routes,
   preferences, and backups are stored outside the application directory.
 
-## The Linux application does not start
+## A Linux update fails
 
-Run it from a terminal to read the message, and look at `launcher.log` in
-`~/.local/share/botw-companion`. A system without FUSE needs
-`--appimage-extract-and-run`; the menu entry then uses it automatically. On a
-Steam Deck, see the Game Mode notes in [INSTALLATION.md](INSTALLATION.md).
+- Read the message in the update banner, and the log under the `updates/logs`
+  directory in the user data directory.
+- Check that the folder containing the AppImage is writable and has free space.
+- The previous version is restored when the new one does not start. You can also
+  download the new AppImage from Releases and open it.
 
 ## DSU motion controls do not work
 
@@ -97,6 +123,9 @@ Steam Deck, see the Game Mode notes in [INSTALLATION.md](INSTALLATION.md).
 - Reconnect the controller over USB or Bluetooth, then refresh the source list.
 - Review the diagnostics and the `joycon-dsu.log` path shown in the interface.
 
+On Linux, the system may refuse access to the controller, or Steam may hold it:
+see [Linux controller access](DSU.md#linux-controller-access).
+
 A controller may expose buttons without exposing motion sensors to SDL3. BOTW
 Companion will not list it as a compatible motion source in that case.
 
@@ -105,7 +134,7 @@ Companion will not list it as a compatible motion source in that case.
 Include:
 
 - the exact BOTW Companion version;
-- the operating system and version;
+- the operating system and version; on Linux, the distribution and desktop;
 - Ryujinx or Cemu;
 - minimal reproduction steps;
 - the displayed error and relevant final log lines.

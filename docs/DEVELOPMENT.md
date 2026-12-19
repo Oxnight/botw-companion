@@ -166,12 +166,13 @@ add it to `tools/audit_distribution.py`.
 
 ## Building for Linux x86_64
 
-Linux is not a published platform yet. On AlmaLinux 8 with Python 3.12,
+Linux packages are not published yet. On AlmaLinux 8 with Python 3.12,
 `bash tools/build_linux_app.sh` creates the AppImage in `dist/`. The build
 system decides the oldest glibc that can run it, so do not build a distributed
 package on a newer system. `bash tools/test_linux_appimage.sh <file>` starts it
 with a temporary home; set `APPIMAGE_EXTRACT_AND_RUN=1` where FUSE is missing.
-The application adds its menu entry on first launch.
+On first launch it offers to install itself; `tools/test_linux_dialog.sh` checks
+those windows and the error dialog on a real X display.
 
 `.github/workflows/linux.yml` runs the full suite and the three browser engines,
 starts the sources and the AppImage in several distribution containers, and
@@ -210,8 +211,9 @@ outside translation. Run the full Python and browser suites after changes.
 
 - `audit_distribution.py`, version/ref/asset checks, and browser helpers enforce
   repository and distribution rules.
-- `build_windows_app.ps1` and `build_macos_app.sh` produce native packages;
-  `test_*_installation` validates them on the corresponding operating system.
+- `build_windows_app.ps1`, `build_macos_app.sh`, and `build_linux_app.sh`
+  produce native packages; `test_*_installation` and `test_linux_appimage.sh`
+  validate them on the corresponding operating system.
 - `build_joycon_dsu_*` builds the project-authored engine and pinned SDL3 source.
 - Catalog, geography, localization, and reference builders maintain offline
   data from explicit source inputs. They are not startup dependencies and must
@@ -265,6 +267,8 @@ python tools/validate_local.py --phase checks
 python tools/validate_local.py --phase browsers
 python tools/validate_local.py --phase packages
 ```
+
+`validate_local.py` does not build or test the Linux package: its workflow does.
 
 The command stops and propagates the first failure. An unavailable `actionlint`
 is reported as unexecuted. Existing browser watchdogs, installation checks and

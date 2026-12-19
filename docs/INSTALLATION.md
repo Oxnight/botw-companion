@@ -10,6 +10,7 @@ the repository and installing development tools are not required.
 | --- | --- | --- |
 | Windows | `_Setup.exe` | Windows 10 version 1809 or later, Windows 11, x64 processor |
 | macOS | `_macOS_arm64.dmg` | macOS 14 or later, Apple Silicon only |
+| Linux (not published yet) | `_Linux_x86_64.AppImage` | x86_64 processor, glibc 2.28 or later, desktop session or Steam Deck |
 
 The packages include Python, offline data and maps, JoyConDSU, SDL3, licenses,
 icons, and the launcher. Python, Git, Node.js, CMake, Homebrew, Xcode, Visual
@@ -48,26 +49,35 @@ The macOS package uses an ad hoc signature and is not notarized. If macOS blocks
 it, attempt to open it once, confirm that the DMG came from the official
 Releases page, then use **System Settings > Privacy & Security > Open Anyway**.
 
-## First launch
-
-The launcher opens the local interface in the default browser. The initial
-guide explains the detected save and optional motion controls. Use **Help** to
-open the complete help center or restart the guided tour.
-
-If no save is found, see
-[No save was detected](TROUBLESHOOTING.md#no-save-was-detected).
-
 ## Linux x86_64
 
-Linux packages are not published yet. Allow an AppImage built by the project to
-be executed, then open it. On first launch it asks for the language, then
-whether to install: it copies itself to `~/Applications`, adds its entry to the
-application menu and, when chosen, a desktop shortcut. It can also run without
-installing anything. **Uninstall** in the menu entry stops the application,
-removes the installed files and its own browser profiles, and keeps your data.
-If you allowed controllers, the rule stays in
-`/etc/udev/rules.d/70-botw-companion-controllers.rules` until you delete it. Without a dialog tool (`zenity` or `kdialog`), it only adds
-its menu entry. Without FUSE, start it with `--appimage-extract-and-run`.
+Linux packages are not published yet. The package is one AppImage for
+distributions with glibc 2.28 or later. It is tested in Ubuntu, Debian,
+AlmaLinux, Fedora, openSUSE Tumbleweed, and Arch Linux containers; other
+distributions, including Linux Mint and SteamOS, have not been run.
+
+1. Get the file ending in `_Linux_x86_64.AppImage`.
+2. Allow it to be executed: in the file manager, open its **Properties** and
+   enable execution, or run `chmod +x` on the file.
+3. Open it. The first launch asks for the language, then how to install.
+
+Installing copies the application to `~/Applications/BOTW_Companion.AppImage`,
+adds it to the application menu and, when chosen, puts a shortcut on the
+desktop. No administrator password is needed, and the downloaded file can then
+be deleted. Closing the window starts the application and asks again next time.
+
+**Run without installing** adds no file outside the data directory, and is
+remembered. Keep the downloaded AppImage and open it each time. To be asked
+again, delete `installation.json` in the data directory. Without a menu entry,
+allow controllers by running the file with `--autoriser-manettes`.
+
+These windows use `kdialog` or `zenity`, which most desktops provide. Without
+either, the application only adds its menu entry. A system without FUSE needs
+`--appimage-extract-and-run`; the menu entry then uses it automatically.
+
+The menu entry also offers **Allow controllers** (see
+[DSU motion setup](DSU.md#linux-controller-access)) and **Uninstall**. The
+package is not signed: only run a file from the official Releases page.
 
 ### Steam Deck
 
@@ -96,6 +106,16 @@ not been verified; motion controls use Joy-Con and other controllers as on the
 other systems. Valve's own rules usually allow access to those controllers
 already; if **Allow controllers** asks for a password you have not set, run
 `passwd` in a terminal of Desktop Mode first.
+
+## First launch
+
+The launcher opens the local interface in the default browser; the Steam Deck
+Game Mode uses its own full-screen window instead. The initial
+guide explains the detected save and optional motion controls. Use **Help** to
+open the complete help center or restart the guided tour.
+
+If no save is found, see
+[No save was detected](TROUBLESHOOTING.md#no-save-was-detected).
 
 ## Updating
 
@@ -146,6 +166,14 @@ relay waits for that decision before treating startup as failed.
 Older installed versions without assisted macOS installation require a manual
 drag-and-replace from the DMG.
 
+On Linux, **Install and restart** replaces the AppImage that is running. A
+detached relay waits for the server to stop, checks the new file again and runs
+its self-test, keeps a copy of the current version, then puts the new one in its
+place. If the new version does not answer, the copy is restored and reopened. A
+folder that is not writable is reported; no administrator rights are requested.
+Without this, open a newer downloaded AppImage: it offers to replace the
+installed version.
+
 There is no need to uninstall first. The package can also be downloaded
 manually from Releases.
 
@@ -155,16 +183,27 @@ directory:
 ```text
 Windows: %LOCALAPPDATA%\BOTW Companion
 macOS:   ~/Library/Application Support/BOTW Companion
+Linux:   ~/.local/share/botw-companion
 ```
+
+On Linux, `XDG_DATA_HOME` replaces `~/.local/share` when it is set.
 
 These labels are shown in the English interface. Before publication, the workflow tests clean installation and assisted upgrade
 paths on Windows and macOS, including a verified restart and preservation of
-the reference Application Support data.
+the reference Application Support data. The Linux workflow tests installation,
+replacement, rollback, and interruption on several distributions; an upgrade
+from an older Linux version is not tested yet.
 
 ## Uninstalling
 
 - Windows: use **Installed apps > BOTW Companion > Uninstall**.
 - macOS: move **BOTW Companion.app** from Applications to the Trash.
+- Linux: choose **Uninstall** in the menu entry of BOTW Companion. It stops the
+  application, removes the menu entry, the shortcut, the installed AppImage and
+  its own browser profiles. If you allowed controllers, delete
+  `/etc/udev/rules.d/70-botw-companion-controllers.rules` with administrator
+  rights to revoke the rule. Delete yourself a downloaded AppImage that was
+  never installed.
 
 Personal data is intentionally preserved. Export it first if needed, then
 delete the user directory above to remove it.

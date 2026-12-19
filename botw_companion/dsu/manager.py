@@ -271,7 +271,8 @@ class DsuManager:
                 or not blocked_controllers()):
             return None
         return ("Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu "
-                "de BOTW Companion, puis rebranche la manette. Sur Steam Deck, fais-le une fois en mode Bureau.")
+                "de BOTW Companion, ou lance l’AppImage avec --autoriser-manettes, puis rebranche la "
+                "manette. Sur Steam Deck, fais-le une fois en mode Bureau.")
 
     def _controller_hint(self) -> str | None:
         """Why no controller exposes motion, when Linux is known to hide it."""

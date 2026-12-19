@@ -83,7 +83,7 @@ aliases, unknown manifest fields and fallback cycles are rejected.
 `native_name` labels the language in the selector. An optional `display_names`
 object maps interface locale IDs to alternative labels for this language.
 Selection follows explicit or saved preferences; the OS/browser language is not
-automatically selected. The Windows installer saves its language as the first
+automatically selected. The Windows installer and the Linux first-launch assistant save their language as the first
 preference when none exists. Fallback metadata describes relationships and does not
 supply missing release content or count toward translated coverage.
 
