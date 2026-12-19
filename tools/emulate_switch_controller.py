@@ -67,6 +67,7 @@ class SwitchController:
         self.memory = flash_memory()
         self.timer = 0
         self.rotating = False
+        self.samples = 0
         self.subcommands: list[int] = []
 
     def _state(self) -> bytes:
@@ -74,10 +75,17 @@ class SwitchController:
         # Battery full, no button, both sticks centered.
         return bytes([self.timer, 0x8E, 0, 0, 0]) + _stick_pair(2048, 2048) * 2 + b"\0"
 
-    def input_report(self) -> bytes:
+    def _sample(self) -> bytes:
+        # A real sensor is never perfectly still: the engine rejects a silent one.
+        self.samples += 1
+        noise = [(self.samples * step) % 5 - 2 for step in (1, 2, 3, 4, 7, 9)]
         rotation = ROTATION if self.rotating else 0
-        sample = struct.pack("<6h", 0, 0, ONE_G, 0, 0, rotation)
-        return (b"\x30" + self._state() + sample * 3).ljust(REPORT_SIZE, b"\0")
+        values = (0, 0, ONE_G, 0, 0, rotation)
+        return struct.pack("<6h", *(value + shift for value, shift in zip(values, noise)))
+
+    def input_report(self) -> bytes:
+        samples = b"".join(self._sample() for _ in range(3))
+        return (b"\x30" + self._state() + samples).ljust(REPORT_SIZE, b"\0")
 
     def reply(self, report: bytes) -> bytes | None:
         """The answer to one output report, or None when it expects none."""

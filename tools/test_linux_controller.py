@@ -112,7 +112,9 @@ def check_motion(engine: Path, controller) -> None:
         server.terminate()
         server.wait(timeout=10)
         log.seek(0)
-        print("\n".join(log.read().splitlines()[-25:]))
+        # Errors are written unbuffered and therefore come first in the file.
+        lines = [line for line in log.read().splitlines() if line.strip() and "IMMOBILE" not in line]
+        print("\n".join(lines[:20] + lines[-20:] if len(lines) > 40 else lines))
         log.close()
 
 

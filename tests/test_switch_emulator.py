@@ -31,9 +31,15 @@ class SwitchEmulatorTests(unittest.TestCase):
         controller = SwitchController()
         report = controller.input_report()
         self.assertEqual((len(report), report[0]), (REPORT_SIZE, 0x30))
-        self.assertEqual(struct.unpack_from("<6h", report, 13), (0, 0, ONE_G, 0, 0, 0))
+        for value, expected in zip(struct.unpack_from("<6h", report, 13), (0, 0, ONE_G, 0, 0, 0)):
+            self.assertAlmostEqual(value, expected, delta=2)
         controller.rotating = True
-        self.assertNotEqual(struct.unpack_from("<6h", controller.input_report(), 13)[5], 0)
+        self.assertGreater(struct.unpack_from("<6h", controller.input_report(), 13)[5], 1000)
+
+    def test_the_sensor_is_never_perfectly_still(self):
+        controller = SwitchController()
+        readings = {struct.unpack_from("<6h", controller.input_report(), 13)[3] for _ in range(20)}
+        self.assertGreater(len(readings), 1)
 
     def test_reports_without_a_reply_are_ignored(self):
         self.assertIsNone(SwitchController().reply(bytes([0x10]) + bytes(20)))
