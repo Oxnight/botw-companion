@@ -176,6 +176,9 @@ The application adds its menu entry on first launch.
 `.github/workflows/linux.yml` runs the full suite and the three browser engines,
 starts the sources and the AppImage in several distribution containers, and
 checks that the official Cemu is detected. It does not publish any package.
+`tools/test_linux_controller.py` creates a simulated Nintendo Pro Controller
+with `uhid` and reads its motion through the packaged engine; it needs sudo and
+says nothing about Bluetooth or real hardware.
 
 ## Publishing a release
 
