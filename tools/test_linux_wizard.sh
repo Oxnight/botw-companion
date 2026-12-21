@@ -153,7 +153,8 @@ for ((attempt = 1; attempt <= 240; attempt++)); do
 done
 [[ "$identity" == *session_token* ]] || fail "La nouvelle version installée n'a pas démarré."
 grep -F "Assistant : page installation" "$DATA/launcher.log" >/dev/null || fail "La copie n'a pas été montrée."
-cmp -s "$OLD" "$APPLICATION" || fail "La version installée n'a pas été remplacée."
+# sha256sum exists in every image, unlike cmp.
+[[ "$(sha256sum <"$OLD")" == "$(sha256sum <"$APPLICATION")" ]] || fail "La version installée n'a pas été remplacée."
 token="$(sed -n 's/.*"session_token": *"\([A-Za-z0-9_-]*\)".*/\1/p' <<<"$identity" | sed -n 1p)"
 request POST /api/shutdown "X-BOTW-Session-Token: $token" >/dev/null
 ended
