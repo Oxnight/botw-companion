@@ -148,6 +148,9 @@ jobs:
           cp LICENSE THIRD_PARTY_NOTICES.md DATA_SOURCES.md PRIVACY.md SECURITY.md requirements-runtime.txt /tmp/older/
           echo "1.0.1" >/tmp/older/botw_companion/VERSION
           echo "1.0.0" >/tmp/older/packaging/UPGRADE_BASELINE
+          # Its version predates the published releases, which carry no AppImage: the
+          # update check of the self-test would find a newer release without a package.
+          sed -i '/--package-network-self-test$/d' /tmp/older/tools/build_linux_app.sh
           bash /tmp/older/tools/build_linux_app.sh
           mkdir older
           cp /tmp/older/dist/*.AppImage older/
