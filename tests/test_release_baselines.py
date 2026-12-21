@@ -39,7 +39,7 @@ class UpgradeBaselinePolicyTests(unittest.TestCase):
         self.assertEqual(values["installation_validation"], "bootstrap")
         self.assertEqual(values["prerelease"], "false")
         for prefix in ("upgrade", "minimum_upgrade"):
-            for key in ("version", "tag", "installer_name", "dmg_name"):
+            for key in ("version", "tag", "installer_name", "dmg_name", "appimage_name"):
                 self.assertEqual(values[f"{prefix}_{key}"], "")
 
     def test_first_update_uses_first_stable_without_duplicate_native_run(self):
@@ -64,6 +64,20 @@ class UpgradeBaselinePolicyTests(unittest.TestCase):
         self.assertEqual(values["upgrade_dmg_name"], "BOTW_Companion_1.1.0_macOS_arm64.dmg")
         self.assertEqual(values["minimum_upgrade_tag"], FIRST_STABLE.tag)
         self.assertEqual(values["minimum_upgrade_dmg_name"], FIRST_STABLE.dmg_name)
+
+    def test_linux_upgrades_only_from_releases_that_carry_an_appimage(self):
+        for current, latest, previous, minimum in (
+                ("1.4.0", "1.3.0", "", ""), ("1.5.0", "1.4.0", "1.4.0", ""),
+                ("1.6.0", "1.5.0", "1.5.0", "1.4.0")):
+            self.baseline_path.write_text(latest)
+            with self.subTest(current=current), \
+                    patch("tools.release_metadata.CURRENT_VERSION", ReleaseVersion.parse(current)):
+                values = metadata()
+            self.assertEqual(values["appimage_name"], ReleaseVersion.parse(current).appimage_name)
+            for prefix, expected in (("upgrade", previous), ("minimum_upgrade", minimum)):
+                version = ReleaseVersion.parse(expected) if expected else None
+                self.assertEqual(values[f"{prefix}_appimage_name"], version.appimage_name if version else "")
+                self.assertEqual(values[f"{prefix}_appimage_tag"], version.tag if version else "")
 
     def test_future_prerelease_still_requires_an_older_stable_reference(self):
         previous, minimum = resolve_baselines(ReleaseVersion.parse("1.1.0-rc.1"), FIRST_STABLE)

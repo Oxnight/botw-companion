@@ -178,7 +178,8 @@ Building needs Python's Tk module (`python3.12-tkinter` on AlmaLinux).
 
 `.github/workflows/linux.yml` runs the full suite and the three browser engines,
 starts the sources and the AppImage in several distribution containers, and
-checks that the official Cemu is detected. It does not publish any package.
+checks that the official Cemu is detected. It does not publish any package: the
+release workflow calls it and publishes the AppImage it validated.
 `tools/test_linux_controller.py` creates a simulated Nintendo Pro Controller
 with `uhid` and reads its motion through the packaged engine; it needs sudo and
 says nothing about Bluetooth or real hardware.

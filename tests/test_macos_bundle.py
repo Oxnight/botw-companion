@@ -160,7 +160,7 @@ class MacOSBundleTests(unittest.TestCase):
         self.assertNotIn("CHANGELOG.md", build)
         self.assertNotIn("CHANGELOG.md", validation)
 
-    def test_release_waits_for_windows_and_macos(self):
+    def test_release_waits_for_every_platform(self):
         workflow = (self.root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
         self.assertIn("runs-on: macos-15", workflow)
         self.assertNotIn("runs-on: macos-14", workflow)
@@ -183,7 +183,7 @@ class MacOSBundleTests(unittest.TestCase):
         self.assertIn("trap stop_server EXIT", browser)
         self.assertIn("attempt <= 120", browser)
         self.assertIn("sleep 0.25", browser)
-        self.assertIn("needs: [windows, macos]", workflow)
+        self.assertIn("needs: [windows, macos, linux]", workflow)
         self.assertIn("gh release create", workflow)
         self.assertIn("steps.version.outputs.upgrade_tag", workflow)
         self.assertIn("steps.version.outputs.upgrade_dmg_name", workflow)

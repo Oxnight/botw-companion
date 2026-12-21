@@ -39,13 +39,18 @@ tagging a reviewed commit, run the existing workflow with package validation:
 gh workflow run release.yml --ref master -f validate_packages=true
 ```
 
-This dispatch builds and tests Windows x64 and macOS Apple Silicon packages
-without starting the publish job. Both native jobs must pass. They validate
+This dispatch builds and tests Windows x64, macOS Apple Silicon and Linux
+x86_64 packages without starting the publish job. All three jobs must pass; the
+Linux one is the Linux workflow, called by the release workflow. They validate
 clean installation, package replacement, restart, rollback where supported,
 and preservation of Companion data. Subsequent builds also validate upgrades
 from the selected stable release and the minimum stable reference.
 
-Both native scripts use a shared synthetic user-data fixture for tracking,
+The Linux job upgrades an older AppImage that it builds from the same sources.
+From the release after 1.4.0, it also upgrades the published AppImage of the
+selected stable release; 1.4.0 is the first one and has none before it.
+
+The Windows and macOS scripts use a shared synthetic user-data fixture for tracking,
 routes, preferences and an export. Its schemas match the established data
 formats and need no old executable or network. These tests preserve data
 compatibility alongside the native package replacement and update checks.
@@ -72,10 +77,11 @@ git push origin refs/tags/vX.Y.Z
 ```
 
 The tag workflow requires the version, annotated tag, checked-out commit, and
-workflow commit to agree. It rebuilds and validates both native packages before
-creating a draft with exactly two assets: the Windows Setup executable and
-Apple Silicon DMG. Their sizes and SHA-256 digests must match GitHub metadata
-before publication. No checksum text file is published. GitHub provides source
+workflow commit to agree. It rebuilds and validates the three packages before
+creating a draft with exactly three assets: the Windows Setup executable, the
+Apple Silicon DMG and the Linux AppImage. Their sizes and SHA-256 digests must
+match GitHub metadata before publication, and GitHub must have given each one a
+type that the application accepts. No checksum text file is published. GitHub provides source
 archives separately.
 
 Alpha, beta, and release-candidate versions are prereleases. Versions without a
@@ -83,8 +89,8 @@ suffix are stable and become the latest release. A failed verification removes
 only the release created by that run and leaves its tag in place.
 
 Never move a published tag or replace its assets. Publish a new version when
-bytes change. After publication, confirm the release status and download both
-assets. Current packages use an ad hoc macOS signature and no commercial
+bytes change. After publication, confirm the release status and download the
+three assets. Current packages use an ad hoc macOS signature and no commercial
 Windows signature; notarization and trusted signing are not provided.
 
 See [UPDATE_SECURITY.md](UPDATE_SECURITY.md) for the release and client trust

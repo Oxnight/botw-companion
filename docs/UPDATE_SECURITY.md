@@ -3,9 +3,11 @@
 ## Trusted inputs
 
 Updates trust the reviewed repository, its release maintainers, GitHub's HTTPS
-service and asset metadata, and the packages built by the native workflow.
+service and asset metadata, and the packages built by the release workflows.
 Action references are pinned to full commit SHAs. Release authority belongs to
-the `github-release` environment and the tag-only publish job.
+the `github-release` environment and the tag-only publish job. The AppImage is built in the
+`almalinux:8` container image pinned by digest, with packages from the signed
+AlmaLinux repositories that this image configures.
 
 A SHA-256 match establishes that downloaded bytes match the release asset.
 It does not independently authenticate a publisher or protect against a
@@ -21,8 +23,9 @@ rights: an application folder that is not writable is reported.
 
 ## Release pipeline threats
 
-Publication requires both native jobs, an annotated tag matching the single
-version source, and exactly the expected Windows and macOS assets. The workflow
+Publication requires the Windows, macOS and Linux jobs, an annotated tag
+matching the single version source, and exactly the expected Windows, macOS and
+Linux assets, each with a type that the client accepts. The workflow
 uploads a draft, verifies sizes and digests against local build output, publishes
 it, and verifies its public metadata again. A failed run removes only the
 release it created, without deleting the tag. Pull requests do not publish or

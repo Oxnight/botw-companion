@@ -96,6 +96,7 @@ class ReleaseSecurityTests(unittest.TestCase):
         self.assertIn("--title", draft)
         self.assertIn("steps.version.outputs.installer_name", draft)
         self.assertIn("steps.version.outputs.dmg_name", draft)
+        self.assertIn("steps.version.outputs.appimage_name", draft)
         self.assertIn('"${release_type[@]}"', draft)
         self.assertNotIn("--notes-file", workflow)
         self.assertEqual(workflow.count("--generate-notes"), 1)
@@ -171,6 +172,7 @@ class ReleaseSecurityTests(unittest.TestCase):
         for asset_id, name, content_type in (
             (1001, CURRENT_VERSION.installer_name, "application/x-msdownload"),
             (1002, CURRENT_VERSION.dmg_name, "application/x-apple-diskimage"),
+            (1003, CURRENT_VERSION.appimage_name, "application/vnd.appimage"),
         ):
             path = assets / name
             path.write_bytes((name + "\n").encode("utf-8"))
@@ -216,10 +218,36 @@ class ReleaseSecurityTests(unittest.TestCase):
             payload, assets = self._release_fixture(Path(directory) / "second")
             payload["assets"].append(json.loads(json.dumps(payload["assets"][0])))
             payload["assets"][-1]["name"] = "unexpected.txt"
-            with self.assertRaisesRegex(ReleaseAssetError, "exactly two"):
+            with self.assertRaisesRegex(ReleaseAssetError, "exactly three"):
                 verify_release_assets(
                     payload, assets, "Oxnight/botw-companion", published=False
                 )
+
+    def test_release_asset_verifier_refuses_what_the_application_would_refuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            payload, assets = self._release_fixture(Path(directory))
+            payload["assets"][0]["content_type"] = "application/vnd.appimage"
+            with self.assertRaisesRegex(ReleaseAssetError, "media type"):
+                verify_release_assets(
+                    payload, assets, "Oxnight/botw-companion", published=False
+                )
+            payload, assets = self._release_fixture(Path(directory) / "linux")
+            payload["assets"][2]["content_type"] = "application/x-executable"
+            with self.assertRaisesRegex(ReleaseAssetError, "media type"):
+                verify_release_assets(
+                    payload, assets, "Oxnight/botw-companion", published=False
+                )
+
+    def test_release_calls_the_linux_workflow_before_publishing(self):
+        release = (self.root / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        linux = (self.root / ".github/workflows/linux.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: ./.github/workflows/linux.yml", release)
+        self.assertIn("needs: [windows, macos, linux]", release)
+        self.assertIn("  workflow_call:\n", linux)
+        for action, reference in re.findall(r"^\s*(?:- )?uses:\s*([^@\s]+)@([^\s#]+)", linux, re.MULTILINE):
+            with self.subTest(action=action):
+                self.assertRegex(reference, r"^[0-9a-f]{40}$")
+        self.assertNotIn("contents: write", linux)
 
     def test_release_asset_verifier_rejects_untrusted_or_mixed_draft_urls(self):
         with tempfile.TemporaryDirectory() as directory:

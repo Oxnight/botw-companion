@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from botw_companion.versioning import CURRENT_VERSION, ReleaseVersion  # noqa: E402
-from tools.upgrade_baselines import resolve_baselines  # noqa: E402
+from tools.upgrade_baselines import linux_baselines, resolve_baselines  # noqa: E402
 
 
 def metadata() -> dict[str, str]:
@@ -31,6 +31,7 @@ def metadata() -> dict[str, str]:
         "macos_bundle_version": current.macos_bundle,
         "installer_name": current.installer_name,
         "dmg_name": current.dmg_name,
+        "appimage_name": current.appimage_name,
         "windows_artifact": current.windows_artifact,
         "macos_artifact": current.macos_artifact,
         "release_title": current.title,
@@ -43,6 +44,12 @@ def metadata() -> dict[str, str]:
             f"{prefix}_tag": reference.tag if reference else "",
             f"{prefix}_installer_name": reference.installer_name if reference else "",
             f"{prefix}_dmg_name": reference.dmg_name if reference else "",
+        })
+    # The oldest Linux application in use can be newer than the oldest one elsewhere.
+    for prefix, reference in zip(("upgrade", "minimum_upgrade"), linux_baselines(previous)):
+        values.update({
+            f"{prefix}_appimage_name": reference.appimage_name if reference else "",
+            f"{prefix}_appimage_tag": reference.tag if reference else "",
         })
     return values
 

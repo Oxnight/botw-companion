@@ -368,6 +368,8 @@ def audit() -> list[str]:
         "--generate-notes",
         "release-assets/${{ steps.version.outputs.installer_name }}",
         "release-assets/${{ steps.version.outputs.dmg_name }}",
+        "release-assets/${{ steps.version.outputs.appimage_name }}",
+        "uses: ./.github/workflows/linux.yml",
         "tools/verify_release_ref.py",
         "tools/verify_release_assets.py",
         "tools/release_lookup.py",

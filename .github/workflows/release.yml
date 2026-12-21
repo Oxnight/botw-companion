@@ -349,10 +349,48 @@ jobs:
           compression-level: 0
           retention-days: 14
 
+  # The Linux workflow also runs on its own for pushes and pull requests: here
+  # it is only called when packages are built.
+  linux:
+    name: Linux package
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.validate_packages)
+    uses: ./.github/workflows/linux.yml
+
+  # Publication only runs on a tag: a validation run gathers the three packages the
+  # same way, so that a missing or misnamed artifact shows before a tag is spent.
+  assets:
+    name: Gather the three packages
+    if: github.event_name == 'workflow_dispatch' && inputs.validate_packages
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download the Windows and macOS installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: BOTW-Companion-*-{Windows-x64,macOS-arm64}
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download the AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BOTW-Companion-Linux-x86_64
+          path: release-assets
+
+      - name: Expect one package per platform
+        shell: bash
+        run: |
+          ls -l release-assets
+          for suffix in _Setup.exe _macOS_arm64.dmg _Linux_x86_64.AppImage; do
+            test "$(find release-assets -maxdepth 1 -type f -name "*$suffix" | wc -l)" = "1"
+          done
+          test "$(find release-assets -maxdepth 1 -type f | wc -l)" = "3"
+
   publish:
     name: Publish the GitHub release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos]
+    needs: [windows, macos, linux]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
@@ -398,12 +436,19 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Verify both platforms
+      - name: Download the validated AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BOTW-Companion-Linux-x86_64
+          path: release-assets
+
+      - name: Verify the three platforms
         shell: bash
         run: |
           test -f "release-assets/${{ steps.version.outputs.installer_name }}"
           test -f "release-assets/${{ steps.version.outputs.dmg_name }}"
-          test "$(find release-assets -maxdepth 1 -type f | wc -l | tr -d ' ')" = "2"
+          test -f "release-assets/${{ steps.version.outputs.appimage_name }}"
+          test "$(find release-assets -maxdepth 1 -type f | wc -l | tr -d ' ')" = "3"
 
       - name: Create the draft GitHub release
         id: create_release
@@ -429,6 +474,7 @@ jobs:
           gh release create "${{ steps.version.outputs.tag }}" \
             "release-assets/${{ steps.version.outputs.installer_name }}" \
             "release-assets/${{ steps.version.outputs.dmg_name }}" \
+            "release-assets/${{ steps.version.outputs.appimage_name }}" \
             --draft \
             --verify-tag \
             "${release_type[@]}" \
