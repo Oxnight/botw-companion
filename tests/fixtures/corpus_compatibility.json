@@ -51998,7 +51998,7 @@
     "Aucun navigateur compatible n’a été trouvé. Installe Firefox depuis le mode Bureau.",
     "BOTW Companion a été mis à jour. Relance-le depuis ta bibliothèque Steam.",
     "Steam capte les manettes avant le Companion. Dans les paramètres Manette de Steam, désactive Steam Input pour ce type de manette, puis rebranche-la.",
-    "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, rebranche-la, puis réessaie.",
+    "Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son gyroscope. Autorise les manettes depuis le menu de BOTW Companion, ou lance l’AppImage avec --autoriser-manettes, rebranche-la, puis réessaie.",
     "Connexion HTTPS GitHub vérifiée depuis l'application Linux",
     "Tu peux fermer cet onglet. Relance BOTW Companion de la même façon que tu l’as ouvert.",
     "Accès à la manette refusé. Ouvre « Autoriser les manettes » depuis le menu de BOTW Companion, ou lance l’AppImage avec --autoriser-manettes, puis rebranche la manette. Sur Steam Deck, fais-le une fois en mode Bureau."

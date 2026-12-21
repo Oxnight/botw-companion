@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from botw_companion.i18n.presentation import translate_text
+from botw_companion import linux_installer
 from botw_companion.linux_desktop import desktop_entry
 from botw_companion.platforms.linux import restart_environment
 from botw_companion.linux_updates import LinuxUpdateError, LinuxUpdateInstaller
@@ -120,6 +121,16 @@ class LinuxReleaseSelectionTests(unittest.TestCase):
             "size": 1, "digest": "sha256:" + "0" * 64,
         })
         self.assertEqual(target.filename, version.appimage_name)
+
+
+class RestartContractTests(unittest.TestCase):
+    def test_the_relay_names_the_variable_that_silences_the_setup_window(self):
+        package = Path(linux_installer.__file__).parent
+        relay = (package / "linux_update_relay.sh").read_text(encoding="utf-8")
+        installer = Path(linux_installer.__file__).read_text(encoding="utf-8")
+        name = "BOTW_COMPANION_UPDATE_RESTART"
+        self.assertIn(f'{name}=1 nohup "$APPLICATION" --port "$PORT"', relay)
+        self.assertIn(f'environ.get("{name}") == "1"', installer)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,10 @@ _VERSION_PATTERN = re.compile(
 )
 
 
+# The types that a publishing system gives to an AppImage, accepted for Linux only.
+APPIMAGE_CONTENT_TYPES = frozenset({"application/vnd.appimage", "application/x-iso9660-appimage"})
+
+
 @dataclass(frozen=True)
 class ReleaseVersion:
     display: str

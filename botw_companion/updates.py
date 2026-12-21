@@ -15,7 +15,7 @@ from urllib.request import Request
 from .platforms import platform_id
 from .persistence import decode_json
 from .secure_transport import CertificateBundleError, network_failure_reason, secure_urlopen
-from .versioning import CURRENT_VERSION, ReleaseVersion
+from .versioning import APPIMAGE_CONTENT_TYPES, CURRENT_VERSION, ReleaseVersion
 
 
 REPOSITORY = "Oxnight/botw-companion"
@@ -267,6 +267,8 @@ class UpdateChecker:
             "application/x-msdownload",
             "application/x-apple-diskimage",
         }
+        if target == "linux":
+            allowed_types |= APPIMAGE_CONTENT_TYPES
         if not isinstance(content_type, str) or content_type not in allowed_types:
             raise UpdateCheckError("Type de paquet de mise à jour non reconnu")
 

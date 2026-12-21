@@ -160,6 +160,29 @@ class UpdateCheckerTests(unittest.TestCase):
         )
         self.assertEqual(checker.check()["status"], "unavailable")
 
+    def test_the_types_given_to_an_appimage_are_accepted(self):
+        # The publishing system types the file from its own database.
+        for content_type in ("application/octet-stream", "application/vnd.appimage",
+                             "application/x-iso9660-appimage"):
+            with self.subTest(content_type=content_type):
+                candidate = release("0.40.0-alpha.8")
+                name = ReleaseVersion.parse("0.40.0-alpha.8").appimage_name
+                asset = candidate["assets"][0]
+                asset.update(name=name, content_type=content_type,
+                             browser_download_url=asset["browser_download_url"].rsplit("/", 1)[0] + "/" + name)
+                checker, _ = self.checker(
+                    [candidate], current=ReleaseVersion.parse("0.40.0-alpha.7"), system="Linux"
+                )
+                self.assertEqual(checker.check()["filename"], name)
+
+    def test_the_appimage_types_stay_refused_for_windows(self):
+        candidate = release("0.40.0-alpha.8")
+        candidate["assets"][0]["content_type"] = "application/vnd.appimage"
+        checker, _ = self.checker(
+            [candidate], current=ReleaseVersion.parse("0.40.0-alpha.7"), system="Windows"
+        )
+        self.assertEqual(checker.check()["status"], "unavailable")
+
     def test_missing_digest_wrong_type_and_excessive_size_are_rejected(self):
         mutations = (
             lambda asset: asset.pop("digest"),

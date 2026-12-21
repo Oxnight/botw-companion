@@ -11,8 +11,9 @@ PROC_ROOT = Path("/proc")
 # SteamOS mounts SD cards here, with or without a user directory.
 REMOVABLE_ROOT = Path("/run/media")
 CEMU_FLATPAK = "info.cemu.Cemu"
-# Candidate identifiers, not yet checked against a real installation.
-RYUJINX_FLATPAKS = ("org.ryujinx.Ryujinx", "io.github.ryubing.Ryujinx")
+# The first is the historical identifier, the two others are listed by Flathub. Their data
+# folder follows the Flatpak default, not yet checked against a real installation.
+RYUJINX_FLATPAKS = ("org.ryujinx.Ryujinx", "app.ryujinx.Ryujinx", "io.github.ryubing.Ryujinx")
 # Nintendo's USB and Bluetooth vendor identifier, as written by the kernel.
 NINTENDO_VENDOR = ":0000057E:"
 HIDRAW_ROOT = Path("/sys/class/hidraw")
