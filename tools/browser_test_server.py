@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from botw_companion import server as companion_server
 from botw_companion.analyzer import analyze
 from botw_companion.blood_moon import blood_moon_status
 from botw_companion.manual_tracking import ManualTrackingStore
@@ -235,10 +237,36 @@ def build_report() -> dict:
     return report
 
 
+def timed_server(server_class):
+    """Log when each API request reaches the server and how long it takes.
+
+    A browser flow that times out can then tell a slow answer from a request
+    that never arrived.
+    """
+    class TimedServer(server_class):
+        def finish_request(self, request, client_address):
+            class TimedHandler(self.RequestHandlerClass):
+                def handle_one_request(handler):
+                    arrived = datetime.now(timezone.utc)
+                    started = time.monotonic()
+                    try:
+                        super().handle_one_request()
+                    finally:
+                        words = getattr(handler, "requestline", "").split()
+                        if len(words) > 1 and words[1].startswith("/api/"):
+                            print(f"{arrived:%H:%M:%S.%f} {words[0]} {words[1].split('?')[0]} "
+                                  f"{time.monotonic() - started:.2f}s", flush=True)
+
+            TimedHandler(request, client_address, self)
+
+    return TimedServer
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=18765)
     arguments = parser.parse_args()
+    companion_server.LoopbackThreadingHTTPServer = timed_server(companion_server.LoopbackThreadingHTTPServer)
     report = build_report()
     with tempfile.TemporaryDirectory(prefix="botw-companion-browser-") as directory:
         root = Path(directory)

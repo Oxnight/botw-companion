@@ -1,6 +1,10 @@
 import copy
+import threading
+import time
 import unittest
+from unittest.mock import patch
 
+from botw_companion.i18n import presentation
 from botw_companion.i18n.presentation import Presenter, present, translate_text
 from botw_companion.resources import load_completion_standard
 
@@ -58,6 +62,32 @@ class ProfilePresentationTests(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(translate_text(source, 'en'), expected)
                 self.assertEqual(translate_text(source, 'fr'), source)
+
+
+class PreparationTests(unittest.TestCase):
+    def test_simultaneous_first_requests_prepare_the_tables_once(self):
+        built = []
+
+        class SlowPresenter:
+            def __init__(self, locale):
+                built.append(locale)
+                time.sleep(0.05)
+
+            def _compound_rules(self):
+                pass
+
+            def _dynamic_rules(self):
+                pass
+
+        presentation.presenter.cache_clear()
+        self.addCleanup(presentation.presenter.cache_clear)
+        with patch.object(presentation, "Presenter", SlowPresenter):
+            threads = [threading.Thread(target=presentation.presenter, args=("en", "test")) for _ in range(5)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=10)
+        self.assertEqual(built, ["en"])
 
 
 if __name__ == '__main__':

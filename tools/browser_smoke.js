@@ -470,6 +470,20 @@ async function waitForVisualStyle(page) {
   }));
 }
 
+// The last API requests of a page, in UTC as the test server logs them.
+function recordNetwork(page) {
+  const timeline = page.networkTimeline = [];
+  const note = (state, request) => {
+    const path = new URL(request.url()).pathname;
+    if (!path.startsWith("/api/")) return;
+    timeline.push(`${new Date().toISOString().slice(11, 23)} ${state} ${request.method()} ${path}`);
+    if (timeline.length > 40) timeline.shift();
+  };
+  page.on("request", request => note("sent", request));
+  page.on("requestfinished", request => note("done", request));
+  page.on("requestfailed", request => note(`failed (${request.failure()?.errorText})`, request));
+}
+
 async function waitForApplicationReady(page) {
   try {
     await page.waitForLoadState("load", {timeout: 45000});
@@ -491,7 +505,8 @@ async function waitForApplicationReady(page) {
     })).catch(() => ({url: page.url(), documentReplaced: true}));
     const engine = page.context().browser()?.browserType().name() || "browser";
     await saveDiagnosticScreenshot(page, engine, "application-not-ready");
-    throw new Error(`Application readiness failed at ${currentStage}: ${JSON.stringify(state)}; ${String(error)}`);
+    throw new Error(`Application readiness failed at ${currentStage}: ${JSON.stringify(state)}; ` +
+      `network: ${JSON.stringify(page.networkTimeline || [])}; ${String(error)}`);
   }
 }
 
@@ -538,6 +553,7 @@ async function runDesktop(browser, baseUrl, browserName) {
   context.setDefaultTimeout(ACTION_TIMEOUT_MS);
   context.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
   const page = await context.newPage();
+  recordNetwork(page);
   page.baseUrl = baseUrl;
   const errors = [];
   const failedRequests = [];
@@ -1166,6 +1182,7 @@ async function runBilingual(browser, baseUrl, browserName) {
   // whole bilingual path with the old external dependency unavailable.
   await context.route("**/style.css", route => route.abort());
   const page = await context.newPage();
+  recordNetwork(page);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const external = [];
