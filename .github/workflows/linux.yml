@@ -1,8 +1,9 @@
 name: Linux tests
 
-# Linux is not published yet. This workflow is separate from the release
-# workflow so that it cannot block a Windows or macOS publication.
+# Every push and pull request runs it on its own. The release workflow calls it
+# when packages are built: a release then needs the AppImage validated here.
 on:
+  workflow_call:
   push:
     branches: [master]
   pull_request:
@@ -10,8 +11,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: linux-${{ github.ref }}
-  cancel-in-progress: true
+  # The workflow name keeps a call from the release workflow out of the group of a push.
+  group: linux-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 permissions:
   contents: read
@@ -114,9 +116,11 @@ jobs:
   package:
     name: Build the Linux AppImage
     runs-on: ubuntu-24.04
-    # The build system fixes the oldest glibc that can run the application.
-    container: almalinux:8
-    timeout-minutes: 45
+    # The build system fixes the oldest glibc that can run the application. It goes
+    # into the published file, so it is pinned like the other build inputs. Refresh:
+    # docker buildx imagetools inspect almalinux:8
+    container: almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
+    timeout-minutes: 75
     env:
       PYTHONUTF8: "1"
       PYTHONUNBUFFERED: "1"
@@ -134,6 +138,31 @@ jobs:
       - name: Build the AppImage
         timeout-minutes: 20
         run: bash tools/build_linux_app.sh
+
+      # An update is only proven from an older application: build one from the same sources.
+      - name: Build an older AppImage
+        timeout-minutes: 20
+        run: |
+          mkdir /tmp/older
+          cp -a botw_companion tools third_party linux linux_entry.py packaging licenses macos windows /tmp/older/
+          cp LICENSE THIRD_PARTY_NOTICES.md DATA_SOURCES.md PRIVACY.md SECURITY.md requirements-runtime.txt /tmp/older/
+          echo "1.0.1" >/tmp/older/botw_companion/VERSION
+          echo "1.0.0" >/tmp/older/packaging/UPGRADE_BASELINE
+          # Its version predates the published releases, which carry no AppImage: the
+          # update check of the self-test would find a newer release without a package.
+          sed -i '/--package-network-self-test$/d' /tmp/older/tools/build_linux_app.sh
+          bash /tmp/older/tools/build_linux_app.sh
+          mkdir older
+          cp /tmp/older/dist/*.AppImage older/
+
+      - name: Preserve the older AppImage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: BOTW-Companion-Linux-older
+          path: older/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
       - name: Preserve the AppImage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -176,12 +205,18 @@ jobs:
           name: BOTW-Companion-Linux-x86_64
           path: appimage
 
+      - name: Download the older AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BOTW-Companion-Linux-older
+          path: older
+
       - name: Test without FUSE
         timeout-minutes: 15
         run: >-
           docker run --rm --env APPIMAGE_EXTRACT_AND_RUN=1 --env BOTW_PROJECT_ROOT=/source
           --volume "$PWD:/source:ro" "${{ matrix.image }}"
-          bash -c 'bash /source/tools/test_linux_appimage.sh /source/appimage/*.AppImage'
+          bash -c 'bash /source/tools/test_linux_appimage.sh /source/appimage/*.AppImage /source/older/*.AppImage'
 
   appimage-fuse:
     name: AppImage mounted on the host
@@ -200,12 +235,33 @@ jobs:
           name: BOTW-Companion-Linux-x86_64
           path: appimage
 
+      - name: Download the older AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BOTW-Companion-Linux-older
+          path: older
+
       - name: Test the mounted application
         timeout-minutes: 15
         env:
           BOTW_EXPECT_MOUNT: "1"
           BOTW_PROJECT_ROOT: ${{ github.workspace }}
-        run: bash tools/test_linux_appimage.sh appimage/*.AppImage
+        run: bash tools/test_linux_appimage.sh appimage/*.AppImage older/*.AppImage
+
+      # Once an AppImage has been published, the same test starts from it.
+      - name: Upgrade from the published releases
+        timeout-minutes: 20
+        env:
+          BOTW_PROJECT_ROOT: ${{ github.workspace }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for prefix in upgrade minimum_upgrade; do
+            name="$(python3 tools/release_metadata.py --field "${prefix}_appimage_name")"
+            [[ -n "$name" ]] || continue
+            gh release download "$(python3 tools/release_metadata.py --field "${prefix}_appimage_tag")" \
+              --repo "${{ github.repository }}" --pattern "$name" --dir "published/$prefix"
+            bash tools/test_linux_appimage.sh appimage/*.AppImage "published/$prefix/$name"
+          done
 
   cemu:
     name: Detect the official Cemu

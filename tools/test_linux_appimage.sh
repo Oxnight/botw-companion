@@ -3,7 +3,7 @@
 # no Python, curl or desktop: menu entry, server, second launch and shutdown.
 set -euo pipefail
 
-[[ $# -eq 1 && -f "$1" ]] || { echo "Usage : $0 chemin/vers/application.AppImage" >&2; exit 2; }
+[[ $# -ge 1 && $# -le 2 && -f "$1" ]] || { echo "Usage : $0 application.AppImage [ancienne.AppImage]" >&2; exit 2; }
 readonly PORT=18780
 readonly WORK="$(mktemp -d)"
 readonly APPLICATION="$WORK/Jeux et outils/BOTW Companion.AppImage"
@@ -204,14 +204,17 @@ grep -F "data:text/html" "$KIOSK" >/dev/null || fail "L'erreur n'est pas affich�
 rm -f "$DATA/botw-companion/launcher.json"
 echo "Mode Jeu validé avec un navigateur simulé."
 
-# Assisted update through the relay: replacement, failed restart and interruption.
-# The application replaces itself, as no earlier AppImage is published yet.
+# Assisted update through the relay: upgrade from the older AppImage given as second
+# argument, replacement, failed restart and interruption.
 if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
   readonly UPDATES="$DATA/botw-companion/updates"
   readonly PACKAGE_VERSION="$(sed -n 1p "$BOTW_PROJECT_ROOT/botw_companion/VERSION")"
   readonly NAME="BOTW_Companion_${PACKAGE_VERSION}_Linux_x86_64.AppImage"
   readonly STATE="$UPDATES/installation-linux.json"
 
+  RELAY="$BOTW_PROJECT_ROOT/botw_companion/linux_update_relay.sh"
+
+  # The arguments are those of the 1.4.0 installer: a later relay test must keep them.
   relay() {
     mkdir -p "$UPDATES"
     cp "$1" "$UPDATES/$NAME"
@@ -220,7 +223,7 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
     size="$(stat -c '%s' "$UPDATES/$NAME")"
     printf '{"ready": true, "version": "%s", "filename": "%s", "size": %s, "digest": "sha256:%s"}\n' \
       "$PACKAGE_VERSION" "$NAME" "$size" "$digest" >"$UPDATES/$NAME.metadata.json"
-    bash "$BOTW_PROJECT_ROOT/botw_companion/linux_update_relay.sh" --test-mode \
+    bash "$RELAY" ${TEST_MODE:+"$TEST_MODE"} \
       --root "$UPDATES" --package "$UPDATES/$NAME" --metadata "$UPDATES/$NAME.metadata.json" \
       --version "$PACKAGE_VERSION" --runtime-version "$PACKAGE_VERSION" --current-version "$PACKAGE_VERSION" --digest "$digest" --size "$size" \
       --parent-pid 0 --application "$APPLICATION" --port "$PORT" --log "$UPDATES/installation.log" \
@@ -242,6 +245,36 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
   }
 
   printf 'player data\n' >"$DATA/botw-companion/player-marker"
+  TEST_MODE=--test-mode
+  if [[ $# -eq 2 ]]; then
+    # The restart a player gets: the new version comes back by itself and asks
+    # nothing, although the assistant never ran. A dialog would be recorded.
+    readonly ASKED="$WORK/asked"
+    mkdir -p "$WORK/upgrade-bin"
+    printf '#!/bin/sh\necho "$*" >>"%s"\nexit 1\n' "$ASKED" >"$WORK/upgrade-bin/zenity"
+    chmod 755 "$WORK/upgrade-bin/zenity"
+    cp "$2" "$APPLICATION"
+    chmod 755 "$APPLICATION"
+    previous="$("$APPLICATION" --package-self-test | cut -d ' ' -f 3)"
+    [[ "$previous" != "$PACKAGE_VERSION" ]] || fail "L'ancienne application n'est pas plus ancienne."
+    rm -f "$DATA/botw-companion/installation.json"
+    # A real update is run by the relay of the installed, older application.
+    mkdir -p "$WORK/previous"
+    (cd "$WORK/previous" && "$APPLICATION" --appimage-extract >/dev/null)
+    RELAY="$WORK/previous/squashfs-root/usr/lib/botw-companion/_internal/botw_companion/linux_update_relay.sh"
+    [[ -f "$RELAY" ]] || fail "Le relais de l'ancienne application est introuvable."
+    TEST_MODE="" PATH="$WORK/upgrade-bin:$PATH" DISPLAY=:4747 relay "$1" --current-version "$previous" ||
+      { cat "$UPDATES/installation.log" >&2; fail "La mise à jour depuis $previous a échoué."; }
+    expect_state succeeded false "la mise à jour depuis $previous"
+    [[ "$(sha256sum <"$APPLICATION")" == "$(sha256sum <"$1")" ]] || fail "L'ancienne application est restée."
+    grep -F "\"version\": \"$PACKAGE_VERSION\"" <<<"$(request GET /api/version)" >/dev/null ||
+      fail "La nouvelle version ne répond pas."
+    [[ ! -e "$ASKED" ]] || fail "La mise à jour a posé une question : $(cat "$ASKED")"
+    stop_server
+    echo "Mise à jour depuis la version $previous validée."
+    TEST_MODE=--test-mode
+    RELAY="$BOTW_PROJECT_ROOT/botw_companion/linux_update_relay.sh"
+  fi
   relay "$1" || { cat "$UPDATES/installation.log" >&2; fail "La mise à jour a échoué."; }
   expect_state succeeded false "la mise à jour"
   [[ ! -e "$UPDATES/$NAME" ]] || fail "Le paquet installé n'a pas été nettoyé."

@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from botw_companion.versioning import CURRENT_VERSION  # noqa: E402
+from botw_companion.versioning import APPIMAGE_CONTENT_TYPES, CURRENT_VERSION  # noqa: E402
 
 
 DIGEST_PATTERN = re.compile(r"sha256:[0-9a-f]{64}")
@@ -94,7 +94,9 @@ def verify_release_assets(
 ) -> None:
     if REPOSITORY_PATTERN.fullmatch(repository) is None:
         raise ReleaseAssetError("invalid GitHub repository name")
-    expected_names = {CURRENT_VERSION.installer_name, CURRENT_VERSION.dmg_name}
+    expected_names = {
+        CURRENT_VERSION.installer_name, CURRENT_VERSION.dmg_name, CURRENT_VERSION.appimage_name,
+    }
     if payload.get("tag_name") != CURRENT_VERSION.tag:
         raise ReleaseAssetError("release tag does not match the packaged version")
     if payload.get("name") != CURRENT_VERSION.title:
@@ -118,8 +120,8 @@ def verify_release_assets(
         f"{api_prefix}/{release_id}/assets",
     )
     assets = payload.get("assets")
-    if not isinstance(assets, list) or len(assets) != 2:
-        raise ReleaseAssetError("release must contain exactly two uploaded assets")
+    if not isinstance(assets, list) or len(assets) != 3:
+        raise ReleaseAssetError("release must contain exactly three uploaded assets")
     by_name = {
         asset.get("name"): asset for asset in assets if isinstance(asset, dict)
     }
@@ -150,7 +152,12 @@ def verify_release_assets(
             raise ReleaseAssetError(f"GitHub digest is missing or invalid: {name}")
         if digest.casefold() != _sha256(path):
             raise ReleaseAssetError(f"GitHub digest differs from local asset: {name}")
-        if asset.get("content_type") not in ALLOWED_CONTENT_TYPES:
+        # Exactly what the published application accepts: a release it would
+        # refuse to download must never leave the draft state.
+        allowed_types = ALLOWED_CONTENT_TYPES
+        if name == CURRENT_VERSION.appimage_name:
+            allowed_types = ALLOWED_CONTENT_TYPES | APPIMAGE_CONTENT_TYPES
+        if asset.get("content_type") not in allowed_types:
             raise ReleaseAssetError(f"unexpected asset media type: {name}")
         if published:
             expected_url = (
@@ -191,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     except ReleaseAssetError as exc:
         parser.error(str(exc))
-    print("Verified the exact Windows and macOS release assets and GitHub digests.")
+    print("Verified the exact Windows, macOS and Linux release assets and GitHub digests.")
     return 0
 
 

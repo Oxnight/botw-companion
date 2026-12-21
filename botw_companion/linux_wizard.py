@@ -94,6 +94,8 @@ class SetupWindow:
         self.canvas.create_image(0, 0, image=self.back, anchor="nw")
         self.root.title(title)
         self.focusable, self.focus, self.primary = [], 0, None
+        for key in ("<Up>", "<Down>", "<Prior>", "<Next>"):
+            self.root.unbind(key)
 
     def _show(self) -> str:
         """Display the page and wait for the button that leaves it."""
@@ -304,8 +306,17 @@ class SetupWindow:
                             highlightbackground=BORDER, padx=self._px(8), pady=self._px(6), takefocus=False)
         text.insert("1.0", LICENSE_PATH.read_text(encoding="utf-8"))
         text.configure(state="disabled")
+        scrollbar = tkinter.Scrollbar(self.canvas, command=text.yview, width=self._px(12), background=BUTTON,
+                                      activebackground=BORDER, troughcolor=FIELD, borderwidth=0,
+                                      highlightthickness=0, takefocus=False)
+        text.configure(yscrollcommand=scrollbar.set)
         self.canvas.create_window(self._px(44), self._px(76), window=text, anchor="nw",
-                                  width=self._px(508), height=self._px(238))
+                                  width=self._px(496), height=self._px(238))
+        self.canvas.create_window(self._px(540), self._px(76), window=scrollbar, anchor="nw",
+                                  width=self._px(12), height=self._px(238))
+        for key, amount, unit in (("<Up>", -1, "units"), ("<Down>", 1, "units"),
+                                  ("<Prior>", -1, "pages"), ("<Next>", 1, "pages")):
+            self.root.bind(key, lambda _event, amount=amount, unit=unit: text.yview_scroll(amount, unit))
 
     def copy(self, language: str, work) -> None:
         """Run a copy behind the progress page; work receives the progress call."""

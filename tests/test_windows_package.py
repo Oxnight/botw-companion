@@ -236,6 +236,7 @@ class WindowsPackageTests(unittest.TestCase):
         self.assertIn("steps.version.outputs.minimum_upgrade_installer_name", workflow)
         self.assertIn("steps.version.outputs.installer_name", workflow)
         self.assertIn("steps.version.outputs.dmg_name", workflow)
+        self.assertIn("steps.version.outputs.appimage_name", workflow)
         self.assertIn("--generate-notes", workflow)
         self.assertNotIn("--notes-file", workflow)
         self.assertIn('release_type=()', workflow)
@@ -253,7 +254,7 @@ class WindowsPackageTests(unittest.TestCase):
         self.assertIn("--draft", workflow)
         self.assertIn("tools/verify_release_ref.py", workflow)
         self.assertIn("tools/verify_release_assets.py", workflow)
-        self.assertIn("needs: [windows, macos]", workflow)
+        self.assertIn("needs: [windows, macos, linux]", workflow)
 
     def test_browser_suite_covers_the_complete_user_path(self):
         script = (self.root / "tools" / "browser_smoke.js").read_text(encoding="utf-8")
