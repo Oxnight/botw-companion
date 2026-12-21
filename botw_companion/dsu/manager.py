@@ -288,8 +288,8 @@ class DsuManager:
                     "désactive Steam Input pour ce type de manette, puis rebranche-la.")
         if kernel_driven_controllers():
             return ("Le pilote Nintendo de Linux (hid_nintendo) gère cette manette sans exposer son "
-                    "gyroscope. Autorise les manettes depuis le menu de BOTW Companion, "
-                    "rebranche-la, puis réessaie.")
+                    "gyroscope. Autorise les manettes depuis le menu de BOTW Companion, ou lance "
+                    "l’AppImage avec --autoriser-manettes, rebranche-la, puis réessaie.")
         return None
 
     def controllers(self, *, force: bool = False) -> list[dict]:

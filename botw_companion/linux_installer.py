@@ -144,6 +144,9 @@ class NativeDialogs:
             self.inform("linux-setup-done", language)
         return Answer(mode)
 
+    def copy(self, _language: str, work) -> None:
+        work(lambda _fraction: None)
+
     def confirm(self, identity: str, language: str) -> bool:
         return confirm(self.tool, message(identity, language), run=self.run)
 
@@ -229,6 +232,8 @@ def set_up(environ: Mapping[str, str], data_root: Path, *, game_mode: bool, logg
            windows=front_end) -> Path | str | None:
     """Run the assistant once, then keep the menu entry right. Never blocks a launch.
 
+    Nothing is asked in Game Mode, nor when an update restarts the application.
+
     Return the installed copy when the application must restart from it, so that
     this session and its updates use the installed file and not the download,
     or QUIT when the player does not want it opened now.
@@ -237,11 +242,12 @@ def set_up(environ: Mapping[str, str], data_root: Path, *, game_mode: bool, logg
     if not application or not mounted:
         return None
     icon = Path(mounted) / f"{APPLICATION_ID}.png"
+    silent = game_mode or environ.get("BOTW_COMPANION_UPDATE_RESTART") == "1"
     shown = []
 
     def interface():
         if not shown:
-            shown.append(None if game_mode else windows(environ, icon, logger, which=which, run=run))
+            shown.append(None if silent else windows(environ, icon, logger, which=which, run=run))
         return shown[0]
 
     try:
@@ -267,9 +273,10 @@ def _set_up(application: Path, icon: Path, environ: Mapping[str, str], data_root
         if application.resolve() != target.resolve():
             # A newer file downloaded by hand: offer what an installer would do.
             ui = interface() if _is_newer(record.get("version")) else None
-            if ui is None or not ui.confirm("linux-setup-replace-question", saved_language(data_root)):
+            language = saved_language(data_root)
+            if ui is None or not ui.confirm("linux-setup-replace-question", language):
                 return None
-            _copy_application(application, target)
+            ui.copy(language, lambda progress: _copy_application(application, target, progress))
             _write_record(data_root, "installed", desktop_shortcut=shortcut)
             install_menu_entry(target, icon, extracted=extracted, environ=environ, home=home)
             return target

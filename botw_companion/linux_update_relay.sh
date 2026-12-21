@@ -137,7 +137,8 @@ launch_application() {
   if [[ "$TEST_MODE" == "1" || "$VERIFY_ONLY" == "1" ]]; then
     "$APPLICATION" --server --port "$PORT" --sans-navigateur >>"$LOG" 2>&1 &
   else
-    nohup "$APPLICATION" --port "$PORT" >>"$LOG" 2>&1 &
+    # An update restarts the application: the setup window must not hold it back.
+    BOTW_COMPANION_UPDATE_RESTART=1 nohup "$APPLICATION" --port "$PORT" >>"$LOG" 2>&1 &
   fi
   LAUNCHED_PID=$!
 }

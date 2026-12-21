@@ -295,7 +295,7 @@ class SetupWindow:
                 return Answer("portable")
             page += 1 if pressed == "next" else -1
         mode = "desktop" if shortcut else "menu"
-        self._installing(language, title, mode, install)
+        self.copy(language, lambda progress: install(mode, progress))
         return Answer(mode, launch=self._finished(language, title))
 
     def _license(self) -> None:
@@ -307,8 +307,9 @@ class SetupWindow:
         self.canvas.create_window(self._px(44), self._px(76), window=text, anchor="nw",
                                   width=self._px(508), height=self._px(238))
 
-    def _installing(self, language: str, title: str, mode: str, install) -> None:
-        self._page("installation", title)
+    def copy(self, language: str, work) -> None:
+        """Run a copy behind the progress page; work receives the progress call."""
+        self._page("installation", message("linux-setup-title", language))
         self._heading(message("linux-setup-installing-heading", language),
                       message("linux-setup-installing-text", language))
         self.canvas.create_rectangle(self._px(44), self._px(120), self._px(552), self._px(134),
@@ -317,14 +318,14 @@ class SetupWindow:
                                            fill=ACCENT, outline="")
         done, failure = [0.0], []
 
-        def work() -> None:
+        def run() -> None:
             try:
-                install(mode, lambda fraction: done.__setitem__(0, fraction))
+                work(lambda fraction: done.__setitem__(0, fraction))
             except OSError as exc:
                 failure.append(exc)
 
         # The copy runs aside so that the window keeps answering.
-        worker = threading.Thread(target=work, daemon=True)
+        worker = threading.Thread(target=run, daemon=True)
 
         def watch() -> None:
             self.canvas.coords(bar, self._px(44), self._px(120),

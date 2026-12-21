@@ -22,7 +22,7 @@ from .persistence import atomic_write_json, read_json
 from .platforms import companion_data_dir
 from .secure_transport import CertificateBundleError, secure_redirect_opener
 from .updates import MAX_ASSET_BYTES, UpdateChecker
-from .versioning import ReleaseVersion
+from .versioning import APPIMAGE_CONTENT_TYPES, ReleaseVersion
 
 
 CHUNK_BYTES = 256 * 1024
@@ -445,11 +445,14 @@ class UpdateDownloadManager:
             if status not in {200, 206}:
                 raise UpdateDownloadError("Réponse de téléchargement inattendue")
             media_type = (_header(response, "Content-Type") or "application/octet-stream").split(";", 1)[0].strip().casefold()
-            if media_type not in {
+            allowed_types = {
                 "application/octet-stream",
                 "application/x-msdownload",
                 "application/x-apple-diskimage",
-            }:
+            }
+            if target.filename.endswith(".AppImage"):
+                allowed_types |= APPIMAGE_CONTENT_TYPES
+            if media_type not in allowed_types:
                 raise UpdateDownloadError("Le serveur n’a pas renvoyé un paquet d’installation")
             if status == 206:
                 content_range = _header(response, "Content-Range")

@@ -65,6 +65,12 @@ class Window:
                 install(self.answer.mode, lambda _fraction: None)
         return self.answer
 
+    def copy(self, _language, work):
+        work(lambda _fraction: None)
+
+    def confirm(self, _identity, _language):
+        return True
+
     def close(self):
         self.closed = True
 
@@ -156,6 +162,12 @@ class LinuxInstallerTests(unittest.TestCase):
     def test_without_a_dialog_tool_the_menu_entry_is_still_created(self):
         self.run_set_up(Player(), tool=False)
         self.assertIn(str(self.download), entry_path(self.environ, self.home).read_text(encoding="utf-8"))
+        self.assertFalse((self.data / RECORD_NAME).exists())
+
+    def test_an_update_restart_asks_nothing(self):
+        player = Player("fr", "menu")
+        self.run_set_up(player, environ={**self.environ, "BOTW_COMPANION_UPDATE_RESTART": "1"})
+        self.assertEqual(player.asked, [])
         self.assertFalse((self.data / RECORD_NAME).exists())
 
     def test_game_mode_shows_no_window(self):

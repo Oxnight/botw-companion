@@ -142,7 +142,8 @@ for ((attempt = 1; attempt <= 80; attempt++)); do
   sleep 0.25
 done
 launcher=""
-wizard "$APPLICATION" --desinstaller || fail "La désinstallation a échoué."
+# The menu entry starts the installed copy, which therefore removes its own file.
+wizard "$INSTALLED" --desinstaller || fail "La désinstallation a échoué."
 [[ ! -e "$INSTALLED" && ! -e "$WIZARD/home/Desktop/fr.oxnight.botw-companion.desktop" &&
   ! -e "$WIZARD/home/.local/share/applications/fr.oxnight.botw-companion.desktop" ]] ||
   fail "La désinstallation a laissé des fichiers."

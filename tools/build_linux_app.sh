@@ -63,6 +63,13 @@ manifest["sdl_sha256"] = hashlib.sha256((root / "libSDL3.so.0").read_bytes()).he
 (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 PY
 
+# Display and font libraries belong to the player's system: an old copy breaks on a newer one.
+for library in libX11.so.6 libxcb.so.1 libfontconfig.so.1 libfreetype.so.6 libGL.so.1 libwayland-client.so.0; do
+  [[ -z "$(find "$INTERNAL" -name "$library")" ]] || { echo "Bibliothèque du système embarquée : $library" >&2; exit 1; }
+done
+echo "Bibliothèques embarquées :"
+find "$INTERNAL" -maxdepth 1 \( -name '*.so' -o -name '*.so.*' \) -exec basename {} \; | sort
+
 # Ship the license files of every distribution library that was bundled.
 while IFS= read -r library; do
   if package="$(rpm -qf --queryformat '%{NAME}' "/usr/lib64/$(basename "$library")" 2>/dev/null)"; then

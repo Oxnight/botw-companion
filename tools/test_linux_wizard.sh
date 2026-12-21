@@ -115,7 +115,8 @@ for language in fr en ru; do
 
   # The answer of the confirmation starts on "No": move to "Yes" first.
   : >"$HOME/.local/share/botw-companion/launcher.log"
-  "$APPLICATION" --desinstaller >>"$WORK/$language.out" 2>&1 &
+  # The menu entry starts the installed copy, which therefore removes its own file.
+  "$HOME/Applications/BOTW_Companion.AppImage" --desinstaller >>"$WORK/$language.out" 2>&1 &
   launcher=$!
   page question "$language-8-desinstaller" Tab space
   page information "$language-9-desinstalle" Return
@@ -124,6 +125,61 @@ for language in fr en ru; do
     ! -e "$HOME/Desktop/fr.oxnight.botw-companion.desktop" ]] || fail "Désinstallation incomplète."
   echo "Assistant validé en « $language »."
 done
+
+# A newer download replaces the installed version after consent, then takes over.
+request() {
+  local method="$1" path="$2" header="${3:-}"
+  exec 3<>/dev/tcp/127.0.0.1/18790 || return 1
+  printf '%s %s HTTP/1.1\r\nHost: 127.0.0.1:18790\r\nConnection: close\r\nContent-Length: 0\r\n' "$method" "$path" >&3
+  [[ -z "$header" ]] || printf '%s\r\n' "$header" >&3
+  printf '\r\n' >&3
+  cat <&3
+  exec 3<&-
+}
+export HOME="$WORK/replace"
+readonly DATA="$HOME/.local/share/botw-companion" OLD="$HOME/Applications/BOTW_Companion.AppImage"
+mkdir -p "$DATA" "$HOME/Applications"
+printf 'previous version' >"$OLD"
+printf '{"mode": "installed", "version": "0.9.0"}' >"$DATA/installation.json"
+printf '{"language": "fr"}' >"$DATA/presentation.json"
+"$APPLICATION" --port 18790 >"$WORK/replace.out" 2>&1 &
+launcher=$!
+page question replace-1-question Tab space
+identity=""
+for ((attempt = 1; attempt <= 240; attempt++)); do
+  identity="$(request GET /api/version 2>/dev/null || true)"
+  [[ "$identity" == *session_token* ]] && break
+  sleep 0.5
+done
+[[ "$identity" == *session_token* ]] || fail "La nouvelle version installée n'a pas démarré."
+grep -F "Assistant : page installation" "$DATA/launcher.log" >/dev/null || fail "La copie n'a pas été montrée."
+cmp -s "$OLD" "$APPLICATION" || fail "La version installée n'a pas été remplacée."
+token="$(sed -n 's/.*"session_token": *"\([A-Za-z0-9_-]*\)".*/\1/p' <<<"$identity" | sed -n 1p)"
+request POST /api/shutdown "X-BOTW-Session-Token: $token" >/dev/null
+ended
+echo "Remplacement de la version installée validé."
+
+# A high density display draws the window with the artwork at 200 %.
+kill "$display"
+wait "$display" 2>/dev/null || true
+Xvfb "$DISPLAY" -screen 0 2560x1600x24 -dpi 192 -nolisten tcp >/dev/null 2>&1 &
+display=$!
+sleep 2
+export HOME="$WORK/dense"
+mkdir -p "$HOME/Desktop"
+"$APPLICATION" --port 18790 >"$WORK/dense.out" 2>&1 &
+launcher=$!
+page langue dense-1-langue Return
+page bienvenue dense-2-bienvenue Return
+page licence dense-3-licence space Return
+page dossier dense-4-dossier Return
+page options dense-5-options Return
+page pret dense-6-pret Return
+page fin dense-7-fin space Return
+ended
+[[ "$(identify -format '%w' "$SCREENSHOTS/dense-2-bienvenue.png")" == 1192 ]] ||
+  fail "La fenêtre n'est pas dessinée à 200 %."
+echo "Assistant validé à 200 %."
 
 chmod 644 "$SCREENSHOTS"/*.png
 echo "Fenêtre d'installation validée sur $(bash -c '. /etc/os-release && echo "$PRETTY_NAME"')."
