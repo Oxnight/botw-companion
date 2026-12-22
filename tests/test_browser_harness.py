@@ -1,14 +1,42 @@
+from contextlib import redirect_stdout
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from io import StringIO
 from pathlib import Path
 import subprocess
+import threading
 import unittest
 
-from tools.browser_test_server import BrowserTestDsu, BrowserTestSync, build_report
+from tools.browser_test_server import BrowserTestDsu, BrowserTestSync, build_report, timed_server
 
 
 class BrowserHarnessTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.report = build_report()
+
+    def test_the_server_logs_when_an_api_request_arrived_and_how_long_it_took(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, _format, *_args):
+                pass
+
+        server = timed_server(HTTPServer)(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        output = StringIO()
+        with redirect_stdout(output):
+            for path in ("/api/version?1", "/style.css"):
+                thread = threading.Thread(target=server.handle_request)
+                thread.start()
+                connection = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+                connection.request("GET", path)
+                connection.getresponse().read()
+                connection.close()
+                thread.join(timeout=10)
+        self.assertRegex(output.getvalue(), r"^\d\d:\d\d:\d\d\.\d{6} GET /api/version \d+\.\d\ds\n$")
 
     def test_update_fixture_localization_bootstrap(self):
         result = subprocess.run(

@@ -2,6 +2,7 @@ from functools import lru_cache
 from importlib.resources import files
 import json
 import re
+import threading
 from . import message, resolve, default_locale, locale_info, settings, immutable
 
 TECHNICAL_FIELDS = frozenset({
@@ -180,9 +181,25 @@ class Presenter:
             return [self.present(child, field) for child in value]
         return self.translate_text(value) if isinstance(value, str) else value
 
+# lru_cache does not stop two threads from computing the same value. The first
+# requests of a page arrive together, so each would prepare the same tables.
+_PREPARATION = threading.Lock()
+
+
 @lru_cache(maxsize=16)
+def _prepared_presenter(locale, revision):
+    prepared = Presenter(locale)
+    prepared._compound_rules()
+    prepared._dynamic_rules()
+    return prepared
+
+
 def presenter(locale, revision=None):
-    return Presenter(locale)
+    with _PREPARATION:
+        return _prepared_presenter(locale, revision)
+
+
+presenter.cache_clear = _prepared_presenter.cache_clear
 
 
 def translate_text(value, locale=None):
