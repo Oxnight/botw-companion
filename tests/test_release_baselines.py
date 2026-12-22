@@ -214,6 +214,17 @@ class ReleaseValidationTests(unittest.TestCase):
                 p.write_text('APPLICATION_VERSION = '+value+'\n')
                 self.assertEqual(len(literal_version_errors(root, FIRST_STABLE)), 1)
 
+    def test_the_first_releases_of_the_policy_are_references_not_application_versions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "tools/upgrade_baselines.py"
+            path.parent.mkdir()
+            for name, value in (("FIRST_STABLE", "1.0.0"), ("FIRST_LINUX", "1.4.0")):
+                path.write_text(f'{name} = ReleaseVersion.parse("{value}")\n')
+                self.assertEqual(literal_version_errors(root, ReleaseVersion.parse(value)), [])
+            path.write_text('APPLICATION = ReleaseVersion.parse("1.4.0")\n')
+            self.assertEqual(len(literal_version_errors(root, ReleaseVersion.parse("1.4.0"))), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

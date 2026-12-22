@@ -166,7 +166,7 @@ add it to `tools/audit_distribution.py`.
 
 ## Building for Linux x86_64
 
-Linux packages are not published yet. On AlmaLinux 8 with Python 3.12,
+The Linux package is published as a beta. On AlmaLinux 8 with Python 3.12,
 `bash tools/build_linux_app.sh` creates the AppImage in `dist/`. The build
 system decides the oldest glibc that can run it, so do not build a distributed
 package on a newer system. `bash tools/test_linux_appimage.sh <file>` starts it
