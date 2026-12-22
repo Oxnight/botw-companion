@@ -19,13 +19,19 @@ Download the current version from
 | --- | --- |
 | Windows 10/11 x64 | the file ending in `_Setup.exe` |
 | macOS 14 or later on Apple Silicon | the file ending in `_macOS_arm64.dmg` |
+| Linux x86_64, beta | the file ending in `_Linux_x86_64.AppImage` |
 
-Both packages are self-contained. They include Python, the offline data and
+All packages are self-contained. They include Python, the offline data and
 map, JoyConDSU, SDL3, icons, and the launcher. Players do not need to clone the
 repository or install development tools.
 
+Linux support is in beta: it is tested automatically on several distributions
+with a simulated controller, but not yet on real hardware such as a Steam Deck
+or Joy-Con over Bluetooth. Please report any problem.
+
 See the [installation and update guide](docs/INSTALLATION.md) for complete
-instructions, including SmartScreen and Gatekeeper warnings.
+instructions, including SmartScreen and Gatekeeper warnings and the Linux and
+Steam Deck notes.
 
 ## Features
 

@@ -214,7 +214,7 @@ if [[ -n "${BOTW_PROJECT_ROOT:-}" ]]; then
 
   RELAY="$BOTW_PROJECT_ROOT/botw_companion/linux_update_relay.sh"
 
-  # The arguments are those of the 1.4.0 installer: a later relay test must keep them.
+  # The arguments are those of the first Linux installer: a later relay test must keep them.
   relay() {
     mkdir -p "$UPDATES"
     cp "$1" "$UPDATES/$NAME"

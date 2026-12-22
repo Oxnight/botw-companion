@@ -10,7 +10,7 @@ the repository and installing development tools are not required.
 | --- | --- | --- |
 | Windows | `_Setup.exe` | Windows 10 version 1809 or later, Windows 11, x64 processor |
 | macOS | `_macOS_arm64.dmg` | macOS 14 or later, Apple Silicon only |
-| Linux (not published yet) | `_Linux_x86_64.AppImage` | x86_64 processor, glibc 2.28 or later, desktop session or Steam Deck |
+| Linux (beta) | `_Linux_x86_64.AppImage` | x86_64 processor, glibc 2.28 or later, desktop session or Steam Deck |
 
 The packages include Python, offline data and maps, JoyConDSU, SDL3, licenses,
 icons, and the launcher. Python, Git, Node.js, CMake, Homebrew, Xcode, Visual
@@ -49,10 +49,13 @@ The macOS package uses an ad hoc signature and is not notarized. If macOS blocks
 it, attempt to open it once, confirm that the DMG came from the official
 Releases page, then use **System Settings > Privacy & Security > Open Anyway**.
 
-## Linux x86_64
+## Linux x86_64 (beta)
 
-Linux packages are not published yet. The package is one AppImage for
-distributions with glibc 2.28 or later. It is tested in Ubuntu, Debian,
+Linux support is a beta. It is tested automatically, but not yet on real
+hardware: a physical Linux PC, a Steam Deck, and Joy-Con over Bluetooth have
+not been tried. Please report problems with your distribution and desktop.
+
+The package is one AppImage for distributions with glibc 2.28 or later. It is tested in Ubuntu, Debian,
 AlmaLinux, Fedora, openSUSE Tumbleweed, and Arch Linux containers; other
 distributions, including Linux Mint and SteamOS, have not been run.
 

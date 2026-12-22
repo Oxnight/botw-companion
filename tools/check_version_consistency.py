@@ -99,7 +99,9 @@ def literal_version_errors(root: Path, version: ReleaseVersion) -> list[str]:
         except (UnicodeDecodeError, OSError):
             continue
         if path == root / "tools" / "upgrade_baselines.py":
-            text = re.sub(r'^FIRST_STABLE = ReleaseVersion\.parse\("[^"\n]+"\)$', "", text, flags=re.MULTILINE)
+            # The first releases of the compatibility policy are references, not the application version.
+            text = re.sub(r'^FIRST_(?:STABLE|LINUX) = ReleaseVersion\.parse\("[^"\n]+"\)$', "", text,
+                          flags=re.MULTILINE)
         if path == root / "third_party" / "JoyConDSU" / "CMakeLists.txt":
             # JoyConDSU has its own project version; keep scanning the other literals.
             text = re.sub(
